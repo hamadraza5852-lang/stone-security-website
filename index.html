@@ -44,6 +44,7 @@ input::placeholder{color:#cbd5e1}
 .savedItem{background:#14305a;border:1px solid #2a4a7a;border-radius:14px;margin:12px 15px;padding:14px;font-size:14px;line-height:1.7;word-break:break-all}
 .savedItem b{color:#facc15}
 #connectMsg{color:#facc15;font-size:14px;text-align:center;line-height:1.6;min-height:22px}
+#adminMsg{color:#facc15;font-size:14px;text-align:center;line-height:1.6;min-height:22px}
 </style>
 </head>
 <body>
@@ -67,6 +68,7 @@ input::placeholder{color:#cbd5e1}
     <div id="userEmail"></div>
     <button class="btnBig" onclick="openReports()">MY REPORTS</button>
     <button class="btnBig" onclick="openConnect()">CONNECT WEBSITE</button>
+    <button id="adminBtn" class="btnBig hide" onclick="openAdmin()">ADMIN - ON / OFF</button>
     <button class="btnBack" onclick="logout()">LOGOUT</button>
   </div>
   <div class="card">
@@ -99,6 +101,15 @@ input::placeholder{color:#cbd5e1}
   <div id="reportsList"></div>
   <div style="padding:0 15px">
     <button class="btnBack" onclick="closeReports()">← BACK</button>
+  </div>
+</div>
+
+<div id="pageAdmin" class="hide">
+  <div class="top"><h1 style="font-size:22px">STONE SECURITY</h1><p>Admin - ON / OFF</p></div>
+  <p id="adminMsg"></p>
+  <div id="adminList"></div>
+  <div style="padding:0 15px">
+    <button class="btnBack" onclick="closeAdmin()">← BACK</button>
   </div>
 </div>
 
@@ -148,6 +159,7 @@ input::placeholder{color:#cbd5e1}
 <script>
 var SUPABASE_URL = "https://ferbmxwqnawvhkhegjso.supabase.co";
 var SUPABASE_KEY = "sb_publishable_IT4STBhn5HDDPcfKHbOilQ_dFHnsoQn";
+var ADMIN_EMAIL = "hamadraza5852+stone@gmail.com";
 var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 var CURRENT_USER = null;
 var LAST_URL="", LAST_GRADE="", LAST_SCORE=0, LAST_SECURE=0, LAST_RISK=0, LAST_CHECKS=[];
@@ -174,6 +186,25 @@ window.addEventListener('load', async function(){
   checkUser();
 });
 
+async function ensureSubscription(){
+  if(!CURRENT_USER) return;
+  try{
+    await sb.from('subscriptions').insert({
+      user_id: CURRENT_USER.id,
+      email: CURRENT_USER.email,
+      status: 'on'
+    });
+  }catch(e){}
+}
+async function isAccountOn(){
+  if(!CURRENT_USER) return true;
+  if(CURRENT_USER.email === ADMIN_EMAIL) return true;
+  try{
+    var r = await sb.from('subscriptions').select('status').eq('user_id', CURRENT_USER.id).single();
+    if(r.error || !r.data) return true;
+    return r.data.status !== 'off';
+  }catch(e){ return true; }
+}
 async function checkUser(){
   try{
     var r = await sb.auth.getSession();
@@ -181,6 +212,12 @@ async function checkUser(){
       CURRENT_USER = r.data.session.user;
       document.getElementById('userEmail').innerText = "Logged in: " + CURRENT_USER.email;
       document.getElementById('userBar').classList.remove('hide');
+      if(CURRENT_USER.email === ADMIN_EMAIL){
+        document.getElementById('adminBtn').classList.remove('hide');
+      }else{
+        document.getElementById('adminBtn').classList.add('hide');
+      }
+      ensureSubscription();
     }else{
       CURRENT_USER = null;
       document.getElementById('userBar').classList.add('hide');
@@ -232,6 +269,54 @@ async function logout(){
   await sb.auth.signOut();
   CURRENT_USER = null;
   document.getElementById('userBar').classList.add('hide');
+}
+
+async function openAdmin(){
+  document.getElementById('page1').classList.add('hide');
+  document.getElementById('pageAdmin').classList.remove('hide');
+  loadAdmin();
+}
+function closeAdmin(){
+  document.getElementById('pageAdmin').classList.add('hide');
+  document.getElementById('page1').classList.remove('hide');
+}
+async function loadAdmin(){
+  var list = document.getElementById('adminList');
+  list.innerHTML = '<p class="small">Loading...</p>';
+  try{
+    var r = await sb.from('subscriptions')
+      .select('user_id, email, status, expires_at, created_at')
+      .order('created_at', { ascending: true });
+    if(r.error){ list.innerHTML = '<p class="small">' + r.error.message + '</p>'; return; }
+    if(!r.data || r.data.length === 0){
+      list.innerHTML = '<p class="small">No users yet.</p>';
+      return;
+    }
+    var h = "";
+    for(var i=0;i<r.data.length;i++){
+      var st = r.data[i].status === 'off' ? 'OFF' : 'ON';
+      var next = r.data[i].status === 'off' ? 'on' : 'off';
+      var btnText = r.data[i].status === 'off' ? 'TURN ON' : 'TURN OFF';
+      h += '<div class="savedItem"><b>' + (r.data[i].email || '') + '</b><br>' +
+        'Status: ' + st + '<br>' +
+        '<button class="btnBig" onclick="toggleSub(\'' + r.data[i].user_id + '\',\'' + next + '\')">' + btnText + '</button></div>';
+    }
+    list.innerHTML = h;
+  }catch(e){
+    list.innerHTML = '<p class="small">Could not load.</p>';
+  }
+}
+async function toggleSub(userId, newStatus){
+  var msg = document.getElementById('adminMsg');
+  msg.innerText = "Saving...";
+  try{
+    var r = await sb.from('subscriptions').update({status:newStatus}).eq('user_id', userId);
+    if(r.error){ msg.innerText = r.error.message; return; }
+    msg.innerText = "Done. Account is now " + newStatus.toUpperCase() + ".";
+    loadAdmin();
+  }catch(e){
+    msg.innerText = "Could not save.";
+  }
 }
 
 async function saveReport(){
@@ -308,6 +393,10 @@ function closeConnect(){
 }
 async function connectWebsite(){
   var msg = document.getElementById('connectMsg');
+  if(!(await isAccountOn())){
+    msg.innerText = "Your account is OFF. Please contact STONE SECURITY.";
+    return;
+  }
   var raw = document.getElementById('connectUrl').value.trim().toLowerCase();
   if(!raw){ msg.innerText = "Enter your website"; return; }
   if(raw.indexOf('http') !== 0) raw = 'https://' + raw;
@@ -369,6 +458,10 @@ async function hmacHex(key, message){
 }
 async function verifyWebsite(id, website, key){
   var msg = document.getElementById('connectMsg');
+  if(!(await isAccountOn())){
+    msg.innerText = "Your account is OFF. Please contact STONE SECURITY.";
+    return;
+  }
   msg.innerText = "Verifying...";
   var nonce = Math.random().toString(36).slice(2) + Date.now().toString(36);
   try{
@@ -417,6 +510,10 @@ async function tryFetch(u){
 async function checkSite(){
   if(!(await hasInternet())){ showNoInternet(); return; }
   hideNoInternet();
+  if(CURRENT_USER && !(await isAccountOn())){
+    alert('Your account is OFF. Please contact STONE SECURITY.');
+    return;
+  }
   var raw=document.getElementById('urlInput').value.trim();
   if(!raw){ alert('Enter the link'); return; }
   var url=raw;
