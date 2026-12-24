@@ -41,6 +41,8 @@ input::placeholder{color:#cbd5e1}
 #noInternet p{color:#cbd5e1;line-height:1.6}
 #authMsg{color:#facc15;font-size:14px;text-align:center;line-height:1.6;min-height:22px}
 #userBar{background:#14305a;border:1px solid #2a4a7a;border-radius:14px;margin:15px;padding:14px;text-align:center;font-size:14px}
+.savedItem{background:#14305a;border:1px solid #2a4a7a;border-radius:14px;margin:12px 15px;padding:14px;font-size:14px;line-height:1.7}
+.savedItem b{color:#facc15}
 </style>
 </head>
 <body>
@@ -62,6 +64,7 @@ input::placeholder{color:#cbd5e1}
   </div>
   <div id="userBar" class="hide">
     <div id="userEmail"></div>
+    <button class="btnBig" onclick="openReports()">MY REPORTS</button>
     <button class="btnBack" onclick="logout()">LOGOUT</button>
   </div>
   <div class="card">
@@ -89,6 +92,14 @@ input::placeholder{color:#cbd5e1}
   </div>
 </div>
 
+<div id="pageReports" class="hide">
+  <div class="top"><h1 style="font-size:22px">STONE SECURITY</h1><p>My Saved Reports</p></div>
+  <div id="reportsList"></div>
+  <div style="padding:0 15px">
+    <button class="btnBack" onclick="closeReports()">← BACK</button>
+  </div>
+</div>
+
 <div id="page2" class="hide">
   <div id="page2Top">
     <div class="top"><h1 style="font-size:22px">STONE SECURITY</h1><p>Website Security Check - Full Report</p></div>
@@ -110,6 +121,7 @@ input::placeholder{color:#cbd5e1}
       <div class="foot">For full support and fix, contact on WhatsApp:<br><b>WhatsApp: +923403212362</b><br>STONE SECURITY - Only Check</div>
     </div>
     <div style="padding:0 15px 30px">
+      <p id="saveMsg" class="small"></p>
       <button class="btnBig" onclick="downloadPDF()">DOWNLOAD PDF REPORT</button>
       <p id="dlMsg" class="small"></p>
     </div>
@@ -204,6 +216,61 @@ async function logout(){
   await sb.auth.signOut();
   CURRENT_USER = null;
   document.getElementById('userBar').classList.add('hide');
+}
+
+async function saveReport(){
+  var msg = document.getElementById('saveMsg');
+  if(!CURRENT_USER){
+    msg.innerText = "Login to save this report in your account.";
+    return;
+  }
+  try{
+    var r = await sb.from('reports').insert({
+      user_id: CURRENT_USER.id,
+      website: LAST_URL,
+      grade: LAST_GRADE,
+      score: LAST_SCORE,
+      secure_count: LAST_SECURE,
+      risk_count: LAST_RISK,
+      checks: LAST_CHECKS
+    });
+    if(r.error){ msg.innerText = "Report not saved: " + r.error.message; }
+    else{ msg.innerText = "Report saved in your account."; }
+  }catch(e){
+    msg.innerText = "Report not saved.";
+  }
+}
+async function openReports(){
+  document.getElementById('page1').classList.add('hide');
+  document.getElementById('pageReports').classList.remove('hide');
+  var list = document.getElementById('reportsList');
+  list.innerHTML = '<p class="small">Loading reports...</p>';
+  try{
+    var r = await sb.from('reports')
+      .select('website, grade, score, secure_count, risk_count, created_at')
+      .order('created_at', { ascending: false })
+      .limit(50);
+    if(r.error){ list.innerHTML = '<p class="small">' + r.error.message + '</p>'; return; }
+    if(!r.data || r.data.length === 0){
+      list.innerHTML = '<p class="small">No saved reports yet. Check a website first.</p>';
+      return;
+    }
+    var h = "";
+    for(var i=0;i<r.data.length;i++){
+      var d = new Date(r.data[i].created_at);
+      h += '<div class="savedItem"><b>' + r.data[i].website + '</b><br>' +
+        'Grade: ' + r.data[i].grade + ' | Score: ' + r.data[i].score + '/100<br>' +
+        'Secure: ' + r.data[i].secure_count + ' | Risk: ' + r.data[i].risk_count + '<br>' +
+        d.toLocaleString() + '</div>';
+    }
+    list.innerHTML = h;
+  }catch(e){
+    list.innerHTML = '<p class="small">Reports could not load.</p>';
+  }
+}
+function closeReports(){
+  document.getElementById('pageReports').classList.add('hide');
+  document.getElementById('page1').classList.remove('hide');
 }
 
 async function openScanner(){
@@ -382,6 +449,7 @@ async function checkSite(){
   render('list2', checks.slice(50,100));
   document.getElementById('reportWrap').classList.remove('hide');
   document.getElementById('reportWrap').scrollIntoView();
+  saveReport();
 }
 function downloadPDF(){
   try{
