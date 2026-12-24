@@ -73,7 +73,7 @@ input::placeholder{color:#cbd5e1}
       <p class="label">WEBSITE SECURITY CHECK</p>
       <input id="urlInput" placeholder="Enter the link">
       <div style="height:12px"></div>
-      <button class="btnBig" onclick="checkSite()">CHECK NOW - 58 CHECKS</button>
+      <button class="btnBig" onclick="checkSite()">CHECK NOW - 78 CHECKS</button>
       <button class="btnBack" onclick="goHome()">← BACK</button>
     </div>
   </div>
@@ -217,7 +217,27 @@ async function checkSite(){
     ["55. X-Content-Type-Options Check", C()],
     ["56. Referrer Policy Check", C()],
     ["57. Permissions Policy Check", C()],
-    ["58. Content Security Policy Check", C()]
+    ["58. Content Security Policy Check", C()],
+    ["59. Admin Page Exposed", C()],
+    ["60. Config File Exposed", C()],
+    ["61. Database File Exposed", C()],
+    ["62. Log File Exposed", C()],
+    ["63. PHP Info Exposed", C()],
+    ["64. Server Status Page Exposed", C()],
+    ["65. Upload Folder Exposed", C()],
+    ["66. Test Page Exposed", C()],
+    ["67. WordPress Detected", C()],
+    ["68. WordPress Version Exposed", C()],
+    ["69. WordPress Login Page Exposed", C()],
+    ["70. WordPress User Enumeration", C()],
+    ["71. WordPress XML-RPC Enabled", C()],
+    ["72. WordPress Readme Exposed", C()],
+    ["73. WordPress Uploads Listing", C()],
+    ["74. WordPress Plugin Folder Exposed", C()],
+    ["75. MX Record Missing", C()],
+    ["76. CAA Record Missing", C()],
+    ["77. Subdomain Takeover Risk", C()],
+    ["78. Email Spoofing Risk", C()]
   ];
   try{
     var sr = await fetch('https://stone-security-server.vercel.app/check?url=' + encodeURIComponent(url));
@@ -248,8 +268,8 @@ async function checkSite(){
     for(var i=0;i<arr.length;i++){ h+='<div class="row"><span>'+arr[i][0]+'</span><span class="tag '+arr[i][1]+'">'+arr[i][1]+'</span></div>'; }
     document.getElementById(id).innerHTML=h;
   }
-  render('list1', checks.slice(0,29));
-  render('list2', checks.slice(29,58));
+  render('list1', checks.slice(0,39));
+  render('list2', checks.slice(39,78));
   document.getElementById('reportWrap').classList.remove('hide');
   document.getElementById('reportWrap').scrollIntoView();
 }
@@ -265,7 +285,7 @@ function downloadPDF(){
     var y=40;
     for(var i=0;i<LAST_CHECKS.length;i++){
       if(y>280){ doc.addPage(); y=12; }
-      doc.text((i+1)+". "+LAST_CHECKS[i][0]+" - "+LAST_CHECKS[i][1], 10, y);
+      doc.text(LAST_CHECKS[i][0]+" - "+LAST_CHECKS[i][1], 10, y);
       y+=6;
     }
     doc.text("WhatsApp: +923403212362", 10, y+6);
