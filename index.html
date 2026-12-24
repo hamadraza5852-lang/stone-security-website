@@ -73,7 +73,7 @@ input::placeholder{color:#cbd5e1}
       <p class="label">WEBSITE SECURITY CHECK</p>
       <input id="urlInput" placeholder="Enter the link">
       <div style="height:12px"></div>
-      <button class="btnBig" onclick="checkSite()">CHECK NOW - 52 CHECKS</button>
+      <button class="btnBig" onclick="checkSite()">CHECK NOW - 58 CHECKS</button>
       <button class="btnBack" onclick="goHome()">← BACK</button>
     </div>
   </div>
@@ -211,7 +211,13 @@ async function checkSite(){
     ["49. Subresource Integrity Missing", C()],
     ["50. Weak Cache Control", C()],
     ["51. API Documentation Exposure", C()],
-    ["52. Rate Limiting Missing", C()]
+    ["52. Rate Limiting Missing", C()],
+    ["53. HSTS Header Check", C()],
+    ["54. X-Frame-Options Check", C()],
+    ["55. X-Content-Type-Options Check", C()],
+    ["56. Referrer Policy Check", C()],
+    ["57. Permissions Policy Check", C()],
+    ["58. Content Security Policy Check", C()]
   ];
   try{
     var sr = await fetch('https://stone-security-server.vercel.app/check?url=' + encodeURIComponent(url));
@@ -242,8 +248,8 @@ async function checkSite(){
     for(var i=0;i<arr.length;i++){ h+='<div class="row"><span>'+arr[i][0]+'</span><span class="tag '+arr[i][1]+'">'+arr[i][1]+'</span></div>'; }
     document.getElementById(id).innerHTML=h;
   }
-  render('list1', checks.slice(0,26));
-  render('list2', checks.slice(26,52));
+  render('list1', checks.slice(0,29));
+  render('list2', checks.slice(29,58));
   document.getElementById('reportWrap').classList.remove('hide');
   document.getElementById('reportWrap').scrollIntoView();
 }
