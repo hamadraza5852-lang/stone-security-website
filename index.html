@@ -73,7 +73,7 @@ input::placeholder{color:#cbd5e1}
       <p class="label">WEBSITE SECURITY CHECK</p>
       <input id="urlInput" placeholder="Enter the link">
       <div style="height:12px"></div>
-      <button class="btnBig" onclick="checkSite()">CHECK NOW - 78 CHECKS</button>
+      <button class="btnBig" onclick="checkSite()">CHECK NOW - 100 CHECKS</button>
       <button class="btnBack" onclick="goHome()">← BACK</button>
     </div>
   </div>
@@ -237,7 +237,29 @@ async function checkSite(){
     ["75. MX Record Missing", C()],
     ["76. CAA Record Missing", C()],
     ["77. Subdomain Takeover Risk", C()],
-    ["78. Email Spoofing Risk", C()]
+    ["78. Email Spoofing Risk", C()],
+    ["79. HTTP to HTTPS Redirect Missing", C()],
+    ["80. HSTS Preload Missing", C()],
+    ["81. Clickjacking Frame Protection Missing", C()],
+    ["82. CORS Wildcard Exposure", C()],
+    ["83. Server Version Exposed", C()],
+    ["84. X-Powered-By Exposed", C()],
+    ["85. DS Store File Exposed", C()],
+    ["86. Robots Sensitive Path Exposed", C()],
+    ["87. Open Redirect Risk", C()],
+    ["88. Insecure Form Action", C()],
+    ["89. Password Form GET Method", C()],
+    ["90. Password Autocomplete Enabled", C()],
+    ["91. External Script Without SRI", C()],
+    ["92. Outdated jQuery Version", C()],
+    ["93. Meta Generator Exposed", C()],
+    ["94. Email Address Exposed", C()],
+    ["95. Internal IP Exposed in Page", C()],
+    ["96. API Key Pattern Exposed", C()],
+    ["97. Private Key Exposed in Page", C()],
+    ["98. Debug Mode Enabled", C()],
+    ["99. Source Map Exposed", C()],
+    ["100. .well-known Security.txt Missing", C()]
   ];
   try{
     var sr = await fetch('https://stone-security-server.vercel.app/check?url=' + encodeURIComponent(url));
@@ -268,8 +290,8 @@ async function checkSite(){
     for(var i=0;i<arr.length;i++){ h+='<div class="row"><span>'+arr[i][0]+'</span><span class="tag '+arr[i][1]+'">'+arr[i][1]+'</span></div>'; }
     document.getElementById(id).innerHTML=h;
   }
-  render('list1', checks.slice(0,39));
-  render('list2', checks.slice(39,78));
+  render('list1', checks.slice(0,50));
+  render('list2', checks.slice(50,100));
   document.getElementById('reportWrap').classList.remove('hide');
   document.getElementById('reportWrap').scrollIntoView();
 }
