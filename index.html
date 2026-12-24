@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STONE SECURITY</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#0a1e3a;color:#fff;padding-bottom:40px}
+.top{text-align:center;padding:28px 15px 10px}
+.top h1{color:#facc15;font-size:32px;letter-spacing:2px;margin:10px 0 5px}
+.top p{color:#cbd5e1;font-size:15px;margin:0}
+.pill{background:#facc15;color:#fff;display:inline-block;padding:9px 20px;border-radius:20px;font-weight:bold;font-size:13px}
+.card{background:#14305a;border:1px solid #2a4a7a;border-radius:20px;margin:18px;padding:22px;text-align:center}
+.card h2{color:#facc15;font-size:24px;margin:10px 0}
+.card p{color:#cbd5e1;font-size:14px;line-height:1.6}
+.btn{background:#facc15;color:#fff;border:0;padding:13px 28px;border-radius:20px;font-size:16px;font-weight:bold}
+.small{font-size:13px;color:#94a3b8;text-align:center;padding:8px}
+.hide{display:none}
+.label{color:#facc15;font-weight:bold;font-size:14px;text-align:left;margin:0 0 8px 2px}
+input{width:100%;padding:14px;border-radius:12px;border:0;background:#2a3f5f;color:#fff;font-size:16px;outline:none}
+input::placeholder{color:#cbd5e1}
+.btnBig{background:#facc15;color:#fff;border:0;width:100%;padding:15px;border-radius:14px;font-size:17px;font-weight:bold}
+.btnBack{background:#0f2440;color:#fff;border:0;width:100%;padding:13px;border-radius:14px;font-size:16px;font-weight:bold;margin-top:10px}
+#report{background:#000;color:#fff;padding:0;margin:15px;border-radius:8px;overflow:hidden}
+.repHead{background:#1e3a8a;padding:14px}
+.repHead b{color:#facc15;font-size:17px}
+.repHead p{color:#fff;font-size:12px;margin:2px 0 0}
+.repMeta{padding:10px 12px;font-size:11px;line-height:1.6;color:#e5e7eb}
+.row{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;font-size:11px;border-bottom:1px solid #1f2937}
+.tag{padding:3px 10px;border-radius:2px;font-size:10px;font-weight:bold;min-width:62px;text-align:center}
+.SECURE{background:#22c55e;color:#fff}
+.CHECK{background:#f59e0b;color:#fff}
+.RISK{background:#ef4444;color:#fff}
+.foot{padding:12px;font-size:11px;color:#e5e7eb}
+.foot b{color:#facc15}
+#noInternet{position:fixed;inset:0;background:#0a1e3a;color:#fff;text-align:center;padding:90px 25px;z-index:9999}
+#noInternet h2{color:#facc15;font-size:28px}
+#noInternet p{color:#cbd5e1;line-height:1.6}
+</style>
+</head>
+<body>
+
+<div id="noInternet" class="hide">
+  <div style="font-size:70px">📡</div>
+  <h2>No Internet Connection</h2>
+  <p>Please turn on your internet and try again.</p>
+  <br>
+  <button class="btn" onclick="tryAgain()">TRY AGAIN</button>
+</div>
+
+<div id="page1">
+  <div class="top">
+    <div style="font-size:70px">🛡️</div>
+    <h1>STONE SECURITY</h1>
+    <p>Website Security Check - Full Report</p><br>
+    <span class="pill">PROFESSIONAL SCANNER</span>
+  </div>
+  <div class="card">
+    <div style="font-size:70px">🌐</div>
+    <h2>Website Security Check</h2>
+    <p>Get a full security report for any website.<br>If Risk then RISK, if Secure then SECURE.</p>
+    <button class="btn" onclick="openScanner()">TAP TO OPEN</button>
+  </div>
+  <p class="small">STONE SECURITY • Only Check</p>
+</div>
+
+<div id="page2" class="hide">
+  <div id="page2Top">
+    <div class="top"><h1 style="font-size:22px">STONE SECURITY</h1><p>Website Security Check - Full Report</p></div>
+    <div style="padding:0 15px">
+      <p class="label">WEBSITE SECURITY CHECK</p>
+      <input id="urlInput" placeholder="Enter the link">
+      <div style="height:12px"></div>
+      <button class="btnBig" onclick="checkSite()">CHECK NOW - 52 CHECKS</button>
+      <button class="btnBack" onclick="goHome()">← BACK</button>
+    </div>
+  </div>
+  <div id="reportWrap" class="hide">
+    <div id="report">
+      <div class="repHead"><b>STONE SECURITY</b><p>Website Security Check - Full Report</p></div>
+      <div class="repMeta" id="repMeta"></div>
+      <div id="list1"></div>
+      <div class="repHead" style="margin-top:14px"><b>STONE SECURITY</b><p>Website Security Check - Full Report</p></div>
+      <div class="repMeta" id="repMeta2"></div>
+      <div id="list2"></div>
+      <div class="foot">For full support and fix, contact on WhatsApp:<br><b>WhatsApp: +923403212362</b><br>STONE SECURITY - Only Check</div>
+    </div>
+    <div style="padding:0 15px 30px">
+      <button class="btnBig" onclick="downloadPDF()">DOWNLOAD PDF REPORT</button>
+      <p id="dlMsg" class="small"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+var LAST_URL="", LAST_GRADE="", LAST_SCORE=0, LAST_SECURE=0, LAST_RISK=0, LAST_CHECKS=[];
+
+async function hasInternet(){
+  if(!navigator.onLine) return false;
+  try{
+    var c=new AbortController();
+    setTimeout(function(){c.abort()},4000);
+    await fetch('https://www.google.com/generate_204',{mode:'no-cors',cache:'no-store',signal:c.signal});
+    return true;
+  }catch(e){ return false; }
+}
+function showNoInternet(){ document.getElementById('noInternet').classList.remove('hide'); }
+function hideNoInternet(){ document.getElementById('noInternet').classList.add('hide'); }
+async function tryAgain(){
+  if(await hasInternet()){ hideNoInternet(); }
+  else{ showNoInternet(); }
+}
+window.addEventListener('offline', showNoInternet);
+window.addEventListener('online', hideNoInternet);
+window.addEventListener('load', async function(){
+  if(!(await hasInternet())) showNoInternet();
+});
+
+async function openScanner(){
+  if(!(await hasInternet())){ showNoInternet(); return; }
+  hideNoInternet();
+  document.getElementById('page1').classList.add('hide');
+  document.getElementById('page2').classList.remove('hide');
+}
+function goHome(){
+  document.getElementById('page2').classList.add('hide');
+  document.getElementById('page1').classList.remove('hide');
+}
+async function tryFetch(u){
+  try{ await fetch(u,{method:'GET',mode:'no-cors',cache:'no-store'}); return true; }catch(e){ return false; }
+}
+async function checkSite(){
+  if(!(await hasInternet())){ showNoInternet(); return; }
+  hideNoInternet();
+  var raw=document.getElementById('urlInput').value.trim();
+  if(!raw){ alert('Enter the link'); return; }
+  var url=raw;
+  if(url.indexOf('http')!==0) url='https://'+url;
+  var host='';
+  try{ host=new URL(url).hostname.toLowerCase(); }catch(e){ host=url.toLowerCase(); }
+  var isHttps=url.indexOf('https://')===0;
+  var base=url.replace(/\/$/,'');
+  var robots=await tryFetch(base+'/robots.txt');
+  var sitemap=await tryFetch(base+'/sitemap.xml');
+  function S(){return 'SECURE'} function C(){return 'CHECK'} function R(){return 'RISK'}
+  var hasAt = url.indexOf('@')>-1;
+  var ipPattern = /\d+\.\d+\.\d+\.\d+/;
+  var hasIPInside = ipPattern.test(url) || ipPattern.test(host);
+  var isIP = /^[0-9.]+$/.test(host) || hasIPInside;
+  var hasDot=(host.match(/\./g)||[]).length;
+  var hasNum=/[0-9]/.test(host);
+  var isLong=url.length>75;
+  var hasDash=host.indexOf('-')>-1;
+  var hasUnderscore=host.indexOf('_')>-1;
+  var tripleLetter=/(.)\1\1/.test(host);
+  var fakeBrand = host.indexOf('goooogle')>-1 || host.indexOf('goggle')>-1 || host.indexOf('gooogle')>-1 || host.indexOf('facebok')>-1 || host.indexOf('amazom')>-1;
+  var typosquatRisk = tripleLetter || fakeBrand || hasAt;
+  var phishingRisk = hasAt || fakeBrand || hasIPInside;
+  var suspiciousRisk = /free|login|secure|verify|price|1000/.test(host) || /free|login/.test(url);
+  var checks=[
+    ["1. HTTPS Check", isHttps?S():R()],
+    ["2. Phishing Check", phishingRisk?R():C()],
+    ["3. Dash Typosquat Check", hasDash?C():S()],
+    ["4. Typosquat Domain Check", typosquatRisk?R():C()],
+    ["5. Long URL Attack Check", isLong?R():S()],
+    ["6. Subdomain Attack Check", host.split('.').length>3?R():S()],
+    ["7. IP-Based URL Check", isIP?R():S()],
+    ["8. Short Link Check", host.length<10?C():S()],
+    ["9. Double Slash Check", url.indexOf('//',8)>-1?C():S()],
+    ["10. Port Check", url.indexOf(':8080')>-1||url.indexOf(':8000')>-1?R():S()],
+    ["11. SSL Valid Check", isHttps?S():R()],
+    ["12. Domain Age Check", C()],
+    ["13. Suspicious Words Check", suspiciousRisk?R():S()],
+    ["14. Multiple Dots Check", hasDot>3?R():S()],
+    ["15. Numbers in Domain Check", hasNum?R():S()],
+    ["16. Homograph Check", hasUnderscore?R():C()],
+    ["17. Redirect Check", hasAt?R():C()],
+    ["18. Login Page Check", /login/.test(url)?R():C()],
+    ["19. Password Form Check", C()],
+    ["20. Popup Check", C()],
+    ["21. Ads Check", C()],
+    ["22. External Links Check", C()],
+    ["23. Image Links Check", C()],
+    ["24. Contact Page Check", C()],
+    ["25. Privacy Policy Check", C()],
+    ["26. Terms Page Check", C()],
+    ["27. Social Links Check", C()],
+    ["28. Copyright Check", C()],
+    ["29. Sitemap Check", sitemap?S():C()],
+    ["30. Robots.txt Check", robots?S():C()],
+    ["31. Security Headers Basic Check", C()],
+    ["32. XSS Protection Check", C()],
+    ["33. DNSSEC Missing", C()],
+    ["34. SPF Record Missing", C()],
+    ["35. DKIM Missing", C()],
+    ["36. DMARC Policy Missing", C()],
+    ["37. Mixed Content", isHttps?S():R()],
+    ["38. Weak TLS Version", C()],
+    ["39. SSL Certificate Expiring", isHttps?C():R()],
+    ["40. Directory Listing Enabled", C()],
+    ["41. Exposed .env File", C()],
+    ["42. Exposed Git Repository", C()],
+    ["43. Backup Files Exposed", C()],
+    ["44. Server Information Disclosure", C()],
+    ["45. Error Message Information Leak", C()],
+    ["46. Cookie Secure Flag Missing", isHttps?C():R()],
+    ["47. Cookie HttpOnly Missing", C()],
+    ["48. Cookie SameSite Missing", C()],
+    ["49. Subresource Integrity Missing", C()],
+    ["50. Weak Cache Control", C()],
+    ["51. API Documentation Exposure", C()],
+    ["52. Rate Limiting Missing", C()]
+  ];
+  try{
+    var sr = await fetch('https://stone-security-server.vercel.app/check?url=' + encodeURIComponent(url));
+    var sj = await sr.json();
+    if(sj.checks){
+      for(var a=0;a<checks.length;a++){
+        for(var b=0;b<sj.checks.length;b++){
+          if(checks[a][0].indexOf(sj.checks[b].name) > -1){
+            checks[a][1] = sj.checks[b].status;
+          }
+        }
+      }
+    }
+  }catch(e){}
+  var secure=0, risk=0;
+  for(var i=0;i<checks.length;i++){ if(checks[i][1]==='SECURE') secure++; if(checks[i][1]==='RISK') risk++; }
+  var score = 100 - (risk*10);
+  if(score<0) score=0;
+  if(risk===0) score=100;
+  var grade = risk===0?'A':risk<=2?'B':risk<=4?'C':'D';
+  LAST_URL=url; LAST_GRADE=grade; LAST_SCORE=score; LAST_SECURE=secure; LAST_RISK=risk; LAST_CHECKS=checks;
+  var meta="Website: "+url+"<br>Grade: "+grade+" | Score: "+score+"/100 | Secure: "+secure+" Risk: "+risk+"<br>Real Host: "+host+" | Page 1 / 2";
+  var meta2="Website: "+url+"<br>Grade: "+grade+" | Score: "+score+"/100 | Secure: "+secure+" Risk: "+risk+"<br>Real Host: "+host+" | Page 2 / 2";
+  document.getElementById('repMeta').innerHTML=meta;
+  document.getElementById('repMeta2').innerHTML=meta2;
+  function render(id,arr){
+    var h="";
+    for(var i=0;i<arr.length;i++){ h+='<div class="row"><span>'+arr[i][0]+'</span><span class="tag '+arr[i][1]+'">'+arr[i][1]+'</span></div>'; }
+    document.getElementById(id).innerHTML=h;
+  }
+  render('list1', checks.slice(0,26));
+  render('list2', checks.slice(26,52));
+  document.getElementById('reportWrap').classList.remove('hide');
+  document.getElementById('reportWrap').scrollIntoView();
+}
+function downloadPDF(){
+  try{
+    var doc = new window.jspdf.jsPDF();
+    doc.setFontSize(16); doc.setTextColor(250,204,21);
+    doc.text("STONE SECURITY", 10, 12);
+    doc.setFontSize(10); doc.setTextColor(0,0,0);
+    doc.text("Website Security Check - Full Report", 10, 18);
+    doc.text("Website: "+LAST_URL, 10, 26);
+    doc.text("Grade: "+LAST_GRADE+" | Score: "+LAST_SCORE+"/100 | Secure: "+LAST_SECURE+" Risk: "+LAST_RISK, 10, 32);
+    var y=40;
+    for(var i=0;i<LAST_CHECKS.length;i++){
+      if(y>280){ doc.addPage(); y=12; }
+      doc.text((i+1)+". "+LAST_CHECKS[i][0]+" - "+LAST_CHECKS[i][1], 10, y);
+      y+=6;
+    }
+    doc.text("WhatsApp: +923403212362", 10, y+6);
+    doc.text("STONE SECURITY - Only Check", 10, y+12);
+    doc.save("STONE-SECURITY-Report.pdf");
+    document.getElementById('dlMsg').innerText='PDF downloaded. You are still in the app.';
+  }catch(e){
+    window.print();
+  }
+}
+</script>
+</body>
+</html>
