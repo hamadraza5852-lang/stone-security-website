@@ -120,7 +120,7 @@ input::placeholder{color:#cbd5e1}
     <input id="connectUrl" placeholder="Enter your website, example.com">
     <p id="connectMsg"></p>
     <button class="btnBig" onclick="connectWebsite()">CONNECT</button>
-    <p class="small">After CONNECT, install the STONE SECURITY WordPress plugin on your website, paste the secret key in the plugin, then press VERIFY below.</p>
+    <p class="small">WordPress: install the STONE SECURITY plugin and paste the Secret Key.<br>cPanel, Netlify, Vercel, GitHub Pages: upload stone-security.txt with the Verify Code inside.<br>Shopify, Wix, Blogger: add the Verify Code meta tag, or add a DNS TXT record with the Verify Code.<br>Then press VERIFY below.</p>
   </div>
   <div id="connectedList"></div>
   <div style="padding:0 15px">
@@ -383,6 +383,20 @@ function makeSiteKey(){
   }
   return key;
 }
+async function sha256Hex(text){
+  var enc = new TextEncoder();
+  var hash = await crypto.subtle.digest('SHA-256', enc.encode(text));
+  var bytes = new Uint8Array(hash);
+  var hex = "";
+  for(var i=0;i<bytes.length;i++){
+    hex += bytes[i].toString(16).padStart(2,'0');
+  }
+  return hex;
+}
+async function verifyCodeFor(key){
+  var hex = await sha256Hex(key);
+  return "stone-verify-" + hex.slice(0,32);
+}
 async function openConnect(){
   document.getElementById('page1').classList.add('hide');
   document.getElementById('pageConnect').classList.remove('hide');
@@ -435,9 +449,14 @@ async function loadConnected(){
     }
     var h = "";
     for(var i=0;i<r.data.length;i++){
+      var vcode = await verifyCodeFor(r.data[i].site_key);
       h += '<div class="savedItem"><b>' + r.data[i].website_url + '</b><br>' +
         'Status: ' + r.data[i].status + '<br>' +
         'Secret Key: ' + r.data[i].site_key + '<br>' +
+        'Verify Code: ' + vcode + '<br>' +
+        'File: stone-security.txt with Verify Code inside<br>' +
+        'Meta: &lt;meta name="stone-security" content="' + vcode + '"&gt;<br>' +
+        'DNS TXT: ' + vcode + '<br>' +
         '<button class="btnBig" onclick="verifyWebsite(\'' + r.data[i].id + '\',\'' + r.data[i].website_url + '\',\'' + r.data[i].site_key + '\')">VERIFY</button>' +
         '<button class="btnBack" onclick="removeConnected(\'' + r.data[i].id + '\')">REMOVE</button></div>';
     }
@@ -468,24 +487,34 @@ async function verifyWebsite(id, website, key){
   try{
     var res = await fetch(website + '/wp-json/stone-security/v1/verify?nonce=' + encodeURIComponent(nonce));
     var data = await res.json();
-    if(!data.ok || !data.proof){
-      msg.innerText = "Plugin not found or key not saved in plugin.";
+    if(data.ok && data.proof){
+      var expected = await hmacHex(key, nonce);
+      if(expected === data.proof){
+        var r1 = await sb.from('connected_websites').update({status:'connected'}).eq('id', id);
+        if(r1.error){ msg.innerText = r1.error.message; return; }
+        msg.innerText = "Connected. WordPress " + data.wordpress_version +
+          " | Plugins: " + data.plugins_active + "/" + data.plugins_total +
+          " | Plugin updates: " + data.plugin_updates +
+          " | Admins: " + data.admins;
+        loadConnected();
+        return;
+      }
+    }
+  }catch(e){}
+  try{
+    var vcode = await verifyCodeFor(key);
+    var res2 = await fetch('https://stone-security-server.vercel.app/verify-site?url=' + encodeURIComponent(website) + '&code=' + encodeURIComponent(vcode));
+    var data2 = await res2.json();
+    if(data2.ok){
+      var r2 = await sb.from('connected_websites').update({status:'connected'}).eq('id', id);
+      if(r2.error){ msg.innerText = r2.error.message; return; }
+      msg.innerText = "Connected by " + data2.method + ".";
+      loadConnected();
       return;
     }
-    var expected = await hmacHex(key, nonce);
-    if(expected !== data.proof){
-      msg.innerText = "Key does not match. Check the key in the plugin.";
-      return;
-    }
-    var r = await sb.from('connected_websites').update({status:'connected'}).eq('id', id);
-    if(r.error){ msg.innerText = r.error.message; return; }
-    msg.innerText = "Connected. WordPress " + data.wordpress_version +
-      " | Plugins: " + data.plugins_active + "/" + data.plugins_total +
-      " | Plugin updates: " + data.plugin_updates +
-      " | Admins: " + data.admins;
-    loadConnected();
+    msg.innerText = "Code not found. Add the plugin key, stone-security.txt file, meta tag, or DNS TXT record, then press VERIFY again.";
   }catch(e){
-    msg.innerText = "Could not reach the plugin. Install the STONE SECURITY plugin and save the key first.";
+    msg.innerText = "Could not verify. Try again.";
   }
 }
 async function removeConnected(id){
