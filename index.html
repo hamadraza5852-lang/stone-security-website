@@ -41,8 +41,9 @@ input::placeholder{color:#cbd5e1}
 #noInternet p{color:#cbd5e1;line-height:1.6}
 #authMsg{color:#facc15;font-size:14px;text-align:center;line-height:1.6;min-height:22px}
 #userBar{background:#14305a;border:1px solid #2a4a7a;border-radius:14px;margin:15px;padding:14px;text-align:center;font-size:14px}
-.savedItem{background:#14305a;border:1px solid #2a4a7a;border-radius:14px;margin:12px 15px;padding:14px;font-size:14px;line-height:1.7}
+.savedItem{background:#14305a;border:1px solid #2a4a7a;border-radius:14px;margin:12px 15px;padding:14px;font-size:14px;line-height:1.7;word-break:break-all}
 .savedItem b{color:#facc15}
+#connectMsg{color:#facc15;font-size:14px;text-align:center;line-height:1.6;min-height:22px}
 </style>
 </head>
 <body>
@@ -65,6 +66,7 @@ input::placeholder{color:#cbd5e1}
   <div id="userBar" class="hide">
     <div id="userEmail"></div>
     <button class="btnBig" onclick="openReports()">MY REPORTS</button>
+    <button class="btnBig" onclick="openConnect()">CONNECT WEBSITE</button>
     <button class="btnBack" onclick="logout()">LOGOUT</button>
   </div>
   <div class="card">
@@ -97,6 +99,20 @@ input::placeholder{color:#cbd5e1}
   <div id="reportsList"></div>
   <div style="padding:0 15px">
     <button class="btnBack" onclick="closeReports()">← BACK</button>
+  </div>
+</div>
+
+<div id="pageConnect" class="hide">
+  <div class="top"><h1 style="font-size:22px">STONE SECURITY</h1><p>Connect Your Website</p></div>
+  <div style="padding:0 15px">
+    <p class="label">YOUR WEBSITE</p>
+    <input id="connectUrl" placeholder="Enter your website, example.com">
+    <p id="connectMsg"></p>
+    <button class="btnBig" onclick="connectWebsite()">CONNECT</button>
+  </div>
+  <div id="connectedList"></div>
+  <div style="padding:0 15px">
+    <button class="btnBack" onclick="closeConnect()">← BACK</button>
   </div>
 </div>
 
@@ -270,6 +286,79 @@ async function openReports(){
 function closeReports(){
   document.getElementById('pageReports').classList.add('hide');
   document.getElementById('page1').classList.remove('hide');
+}
+
+function makeSiteKey(){
+  var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  var key = "STONE-";
+  for(var i=0;i<12;i++){
+    key += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return key;
+}
+async function openConnect(){
+  document.getElementById('page1').classList.add('hide');
+  document.getElementById('pageConnect').classList.remove('hide');
+  loadConnected();
+}
+function closeConnect(){
+  document.getElementById('pageConnect').classList.add('hide');
+  document.getElementById('page1').classList.remove('hide');
+}
+async function connectWebsite(){
+  var msg = document.getElementById('connectMsg');
+  var raw = document.getElementById('connectUrl').value.trim().toLowerCase();
+  if(!raw){ msg.innerText = "Enter your website"; return; }
+  if(raw.indexOf('http') !== 0) raw = 'https://' + raw;
+  var host = raw;
+  try{ host = new URL(raw).hostname; }catch(e){}
+  var website = 'https://' + host;
+  var key = makeSiteKey();
+  msg.innerText = "Connecting...";
+  try{
+    var r = await sb.from('connected_websites').insert({
+      user_id: CURRENT_USER.id,
+      website_url: website,
+      site_key: key,
+      status: 'pending'
+    });
+    if(r.error){ msg.innerText = r.error.message; return; }
+    msg.innerText = "Website added. Your secret key is below. Keep it safe.";
+    document.getElementById('connectUrl').value = "";
+    loadConnected();
+  }catch(e){
+    msg.innerText = "Could not connect. Try again.";
+  }
+}
+async function loadConnected(){
+  var list = document.getElementById('connectedList');
+  list.innerHTML = '<p class="small">Loading...</p>';
+  try{
+    var r = await sb.from('connected_websites')
+      .select('id, website_url, site_key, status, created_at')
+      .order('created_at', { ascending: false });
+    if(r.error){ list.innerHTML = '<p class="small">' + r.error.message + '</p>'; return; }
+    if(!r.data || r.data.length === 0){
+      list.innerHTML = '<p class="small">No connected website yet.</p>';
+      return;
+    }
+    var h = "";
+    for(var i=0;i<r.data.length;i++){
+      h += '<div class="savedItem"><b>' + r.data[i].website_url + '</b><br>' +
+        'Status: ' + r.data[i].status + '<br>' +
+        'Secret Key: ' + r.data[i].site_key + '<br>' +
+        '<button class="btnBack" onclick="removeConnected(\'' + r.data[i].id + '\')">REMOVE</button></div>';
+    }
+    list.innerHTML = h;
+  }catch(e){
+    list.innerHTML = '<p class="small">Could not load.</p>';
+  }
+}
+async function removeConnected(id){
+  try{
+    await sb.from('connected_websites').delete().eq('id', id);
+    loadConnected();
+  }catch(e){}
 }
 
 async function openScanner(){
@@ -492,7 +581,6 @@ function downloadPDF(){
     var siteText = LAST_URL.length > 62 ? LAST_URL.slice(0,62) : LAST_URL;
     doc.text("Website: " + siteText, 12, 54);
     doc.text("Date: " + new Date().toLocaleString(), 12, 61);
-
     var cx = 48, cy = 96, radius = 27;
     doc.setLineWidth(7);
     doc.setDrawColor(226,232,240);
@@ -504,10 +592,8 @@ function downloadPDF(){
     for(var a=0; a<steps; a++){
       var ang1 = (-90 + a) * Math.PI / 180;
       var ang2 = (-90 + a + 1.4) * Math.PI / 180;
-      doc.line(
-        cx + radius * Math.cos(ang1), cy + radius * Math.sin(ang1),
-        cx + radius * Math.cos(ang2), cy + radius * Math.sin(ang2)
-      );
+      doc.line(cx + radius * Math.cos(ang1), cy + radius * Math.sin(ang1),
+               cx + radius * Math.cos(ang2), cy + radius * Math.sin(ang2));
     }
     doc.setFontSize(30);
     doc.setTextColor(10,30,58);
@@ -517,7 +603,6 @@ function downloadPDF(){
     doc.text("/ 100", cx, cy + 10, {align:'center'});
     doc.setFontSize(10);
     doc.text("Security Score", cx, cy + 38, {align:'center'});
-
     doc.setFontSize(13);
     doc.setTextColor(10,30,58);
     doc.text("Grade: " + LAST_GRADE, 96, 76);
@@ -540,14 +625,12 @@ function downloadPDF(){
       doc.setTextColor(100,116,139);
       doc.text("checks", 152, by + 9);
     }
-
     doc.setFontSize(14);
     doc.setTextColor(10,30,58);
     doc.text("100 Security Checks", 12, 148);
     doc.setDrawColor(0,174,239);
     doc.setLineWidth(1);
     doc.line(12,151,198,151);
-
     var y = 160;
     for(var i=0;i<LAST_CHECKS.length;i++){
       if(y > 272){
