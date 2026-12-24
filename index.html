@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>STONE SECURITY</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
 body{margin:0;background:#0a1e3a;color:#fff;padding-bottom:40px}
@@ -19,9 +20,9 @@ body{margin:0;background:#0a1e3a;color:#fff;padding-bottom:40px}
 .small{font-size:13px;color:#94a3b8;text-align:center;padding:8px}
 .hide{display:none}
 .label{color:#facc15;font-weight:bold;font-size:14px;text-align:left;margin:0 0 8px 2px}
-input{width:100%;padding:14px;border-radius:12px;border:0;background:#2a3f5f;color:#fff;font-size:16px;outline:none}
+input{width:100%;padding:14px;border-radius:12px;border:0;background:#2a3f5f;color:#fff;font-size:16px;outline:none;margin-bottom:12px}
 input::placeholder{color:#cbd5e1}
-.btnBig{background:#facc15;color:#fff;border:0;width:100%;padding:15px;border-radius:14px;font-size:17px;font-weight:bold}
+.btnBig{background:#facc15;color:#fff;border:0;width:100%;padding:15px;border-radius:14px;font-size:17px;font-weight:bold;margin-top:4px}
 .btnBack{background:#0f2440;color:#fff;border:0;width:100%;padding:13px;border-radius:14px;font-size:16px;font-weight:bold;margin-top:10px}
 #report{background:#000;color:#fff;padding:0;margin:15px;border-radius:8px;overflow:hidden}
 .repHead{background:#1e3a8a;padding:14px}
@@ -38,6 +39,8 @@ input::placeholder{color:#cbd5e1}
 #noInternet{position:fixed;inset:0;background:#0a1e3a;color:#fff;text-align:center;padding:90px 25px;z-index:9999}
 #noInternet h2{color:#facc15;font-size:28px}
 #noInternet p{color:#cbd5e1;line-height:1.6}
+#authMsg{color:#facc15;font-size:14px;text-align:center;line-height:1.6;min-height:22px}
+#userBar{background:#14305a;border:1px solid #2a4a7a;border-radius:14px;margin:15px;padding:14px;text-align:center;font-size:14px}
 </style>
 </head>
 <body>
@@ -57,13 +60,33 @@ input::placeholder{color:#cbd5e1}
     <p>Website Security Check - Full Report</p><br>
     <span class="pill">PROFESSIONAL SCANNER</span>
   </div>
+  <div id="userBar" class="hide">
+    <div id="userEmail"></div>
+    <button class="btnBack" onclick="logout()">LOGOUT</button>
+  </div>
   <div class="card">
     <div style="font-size:70px">🌐</div>
     <h2>Website Security Check</h2>
     <p>Get a full security report for any website.<br>If Risk then RISK, if Secure then SECURE.</p>
     <button class="btn" onclick="openScanner()">TAP TO OPEN</button>
+    <div style="height:14px"></div>
+    <button class="btn" onclick="openAuth()">COMPANY LOGIN</button>
   </div>
   <p class="small">STONE SECURITY • Only Check</p>
+</div>
+
+<div id="pageAuth" class="hide">
+  <div class="top"><h1 style="font-size:22px">STONE SECURITY</h1><p>Company Login</p></div>
+  <div style="padding:0 15px">
+    <p class="label">EMAIL</p>
+    <input id="authEmail" type="email" placeholder="Enter your email">
+    <p class="label">PASSWORD</p>
+    <input id="authPassword" type="password" placeholder="Enter your password">
+    <p id="authMsg"></p>
+    <button class="btnBig" onclick="login()">LOGIN</button>
+    <button class="btnBig" onclick="signup()">CREATE ACCOUNT</button>
+    <button class="btnBack" onclick="closeAuth()">← BACK</button>
+  </div>
 </div>
 
 <div id="page2" class="hide">
@@ -72,7 +95,6 @@ input::placeholder{color:#cbd5e1}
     <div style="padding:0 15px">
       <p class="label">WEBSITE SECURITY CHECK</p>
       <input id="urlInput" placeholder="Enter the link">
-      <div style="height:12px"></div>
       <button class="btnBig" onclick="checkSite()">CHECK NOW - 100 CHECKS</button>
       <button class="btnBack" onclick="goHome()">← BACK</button>
     </div>
@@ -95,6 +117,11 @@ input::placeholder{color:#cbd5e1}
 </div>
 
 <script>
+var SUPABASE_URL = "https://ferbmxwqnawvhkhegjso.supabase.co";
+var SUPABASE_KEY = "sb_publishable_IT4STBhn5HDDPcfKHbOilQ_dFHnsoQn";
+var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+var CURRENT_USER = null;
+
 var LAST_URL="", LAST_GRADE="", LAST_SCORE=0, LAST_SECURE=0, LAST_RISK=0, LAST_CHECKS=[];
 
 async function hasInternet(){
@@ -116,7 +143,68 @@ window.addEventListener('offline', showNoInternet);
 window.addEventListener('online', hideNoInternet);
 window.addEventListener('load', async function(){
   if(!(await hasInternet())) showNoInternet();
+  checkUser();
 });
+
+async function checkUser(){
+  try{
+    var r = await sb.auth.getSession();
+    if(r.data && r.data.session && r.data.session.user){
+      CURRENT_USER = r.data.session.user;
+      document.getElementById('userEmail').innerText = "Logged in: " + CURRENT_USER.email;
+      document.getElementById('userBar').classList.remove('hide');
+    }else{
+      CURRENT_USER = null;
+      document.getElementById('userBar').classList.add('hide');
+    }
+  }catch(e){}
+}
+function openAuth(){
+  document.getElementById('page1').classList.add('hide');
+  document.getElementById('pageAuth').classList.remove('hide');
+}
+function closeAuth(){
+  document.getElementById('pageAuth').classList.add('hide');
+  document.getElementById('page1').classList.remove('hide');
+}
+function authValues(){
+  return {
+    email: document.getElementById('authEmail').value.trim(),
+    password: document.getElementById('authPassword').value
+  };
+}
+async function signup(){
+  var v = authValues();
+  var msg = document.getElementById('authMsg');
+  if(!v.email || !v.password){ msg.innerText = "Enter email and password"; return; }
+  if(v.password.length < 6){ msg.innerText = "Password must be at least 6 letters"; return; }
+  msg.innerText = "Creating account...";
+  var r = await sb.auth.signUp({ email: v.email, password: v.password });
+  if(r.error){ msg.innerText = r.error.message; return; }
+  if(r.data && r.data.session){
+    msg.innerText = "Account created. You are logged in.";
+    await checkUser();
+    closeAuth();
+  }else{
+    msg.innerText = "Account created. Check your email and confirm, then login.";
+  }
+}
+async function login(){
+  var v = authValues();
+  var msg = document.getElementById('authMsg');
+  if(!v.email || !v.password){ msg.innerText = "Enter email and password"; return; }
+  msg.innerText = "Logging in...";
+  var r = await sb.auth.signInWithPassword({ email: v.email, password: v.password });
+  if(r.error){ msg.innerText = r.error.message; return; }
+  msg.innerText = "Login successful.";
+  await checkUser();
+  closeAuth();
+}
+async function logout(){
+  await sb.auth.signOut();
+  CURRENT_USER = null;
+  document.getElementById('userBar').classList.add('hide');
+}
 
 async function openScanner(){
   if(!(await hasInternet())){ showNoInternet(); return; }
