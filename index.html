@@ -197,7 +197,7 @@ async function ensureSubscription(){
   }catch(e){}
 }
 async function isAccountOn(){
-  if(!CURRENT_USER) return true;
+  if(!CURRENT_USER) return false;
   if(CURRENT_USER.email === ADMIN_EMAIL) return true;
   try{
     var r = await sb.from('subscriptions').select('status').eq('user_id', CURRENT_USER.id).single();
@@ -226,6 +226,7 @@ async function checkUser(){
 }
 function openAuth(){
   document.getElementById('page1').classList.add('hide');
+  document.getElementById('page2').classList.add('hide');
   document.getElementById('pageAuth').classList.remove('hide');
 }
 function closeAuth(){
@@ -497,6 +498,16 @@ async function removeConnected(id){
 async function openScanner(){
   if(!(await hasInternet())){ showNoInternet(); return; }
   hideNoInternet();
+  await checkUser();
+  if(!CURRENT_USER){
+    alert('Please login first.');
+    openAuth();
+    return;
+  }
+  if(!(await isAccountOn())){
+    alert('Your account is OFF. Please contact STONE SECURITY.');
+    return;
+  }
   document.getElementById('page1').classList.add('hide');
   document.getElementById('page2').classList.remove('hide');
 }
@@ -510,7 +521,12 @@ async function tryFetch(u){
 async function checkSite(){
   if(!(await hasInternet())){ showNoInternet(); return; }
   hideNoInternet();
-  if(CURRENT_USER && !(await isAccountOn())){
+  if(!CURRENT_USER){
+    alert('Please login first.');
+    openAuth();
+    return;
+  }
+  if(!(await isAccountOn())){
     alert('Your account is OFF. Please contact STONE SECURITY.');
     return;
   }
