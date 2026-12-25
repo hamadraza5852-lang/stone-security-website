@@ -122,8 +122,8 @@ input::placeholder{color:#cbd5e1}
       <option value="Vercel">Vercel</option>
       <option value="Netlify">Netlify</option>
       <option value="GitHub Pages">GitHub Pages</option>
-      <option value="【entity-Shopify¦canonical_name=Shopify】">【entity-Shopify¦canonical_name=Shopify】</option>
-      <option value="【entity-Wix¦canonical_name=Wix】">【entity-Wix¦canonical_name=Wix】</option>
+      <option value=" Shopify"> Shopify</option>
+      <option value=" Wix"> Wix</option>
       <option value="Blogger">Blogger</option>
       <option value="Other">Other</option>
     </select>
@@ -347,7 +347,7 @@ async function saveReport(){
       checks: LAST_CHECKS
     });
     if(r.error){ msg.innerText = "Report not saved: " + r.error.message; }
-    else{ msg.innerText = "Report saved in your account."; }
+    else{ msg.innerText = "Report saved in MY REPORTS."; }
   }catch(e){
     msg.innerText = "Report not saved.";
   }
@@ -481,7 +481,7 @@ async function checkSite(){
   var secure=0, risk=0;
   for(var i=0;i<checks.length;i++){ if(checks[i][1]==='SECURE') secure++; if(checks[i][1]==='RISK') risk++; }
   var score = secure;
-  var grade = risk===0?'A':risk<=5?'B':risk<=10?'C':'D';
+  var grade = score>=90?'A':score>=80?'B':score>=70?'C':'D';
   LAST_URL=url; LAST_PLATFORM=platform; LAST_GRADE=grade; LAST_SCORE=score; LAST_SECURE=secure; LAST_RISK=risk; LAST_CHECKS=checks;
   var meta="Website: "+url+"<br>Platform: "+platform+"<br>Grade: "+grade+" | Score: "+score+"/100 | Secure: "+secure+" Risk: "+risk+"<br>Real Host: "+host+" | Page 1 / 2";
   var meta2="Website: "+url+"<br>Platform: "+platform+"<br>Grade: "+grade+" | Score: "+score+"/100 | Secure: "+secure+" Risk: "+risk+"<br>Real Host: "+host+" | Page 2 / 2";
@@ -532,14 +532,14 @@ function downloadPDF(){
     header(pageNo);
     doc.setFontSize(15);
     doc.setTextColor(10,30,58);
-    doc.text("Is Your Website Really Secure?", 12, 46);
+    doc.text("Is Your Website Really Secure?", 12, 44);
     doc.setFontSize(11);
     doc.setTextColor(71,85,105);
     var siteText = LAST_URL.length > 62 ? LAST_URL.slice(0,62) : LAST_URL;
-    doc.text("Website: " + siteText, 12, 54);
-    doc.text("Platform: " + LAST_PLATFORM, 12, 61);
-    doc.text("Date: " + new Date().toLocaleString(), 12, 68);
-    var cx = 48, cy = 96, radius = 27;
+    doc.text("Website: " + siteText, 12, 52);
+    doc.text("Platform: " + LAST_PLATFORM, 12, 59);
+    doc.text("Date: " + new Date().toLocaleString(), 12, 66);
+    var cx = 48, cy = 106, radius = 25;
     doc.setLineWidth(7);
     doc.setDrawColor(226,232,240);
     doc.circle(cx, cy, radius, 'S');
@@ -560,16 +560,16 @@ function downloadPDF(){
     doc.setTextColor(100,116,139);
     doc.text("/ 100", cx, cy + 10, {align:'center'});
     doc.setFontSize(10);
-    doc.text("Security Score", cx, cy + 38, {align:'center'});
+    doc.text("Security Score", cx, cy + 36, {align:'center'});
     doc.setFontSize(13);
     doc.setTextColor(10,30,58);
-    doc.text("Grade: " + LAST_GRADE, 96, 76);
+    doc.text("Grade: " + LAST_GRADE, 96, 84);
     var boxes = [
       ["SECURE", LAST_SECURE, 34,197,94],
       ["RISK", LAST_RISK, 239,68,68]
     ];
     for(var b=0;b<boxes.length;b++){
-      var by = 84 + b * 17;
+      var by = 92 + b * 17;
       doc.setFillColor(boxes[b][2], boxes[b][3], boxes[b][4]);
       doc.roundedRect(96, by, 34, 12, 2, 2, 'F');
       doc.setFontSize(10);
@@ -584,11 +584,11 @@ function downloadPDF(){
     }
     doc.setFontSize(14);
     doc.setTextColor(10,30,58);
-    doc.text("100 Security Checks", 12, 148);
+    doc.text("100 Security Checks", 12, 154);
     doc.setDrawColor(0,174,239);
     doc.setLineWidth(1);
-    doc.line(12,151,198,151);
-    var y = 160;
+    doc.line(12,157,198,157);
+    var y = 166;
     for(var i=0;i<LAST_CHECKS.length;i++){
       if(y > 272){
         doc.addPage();
