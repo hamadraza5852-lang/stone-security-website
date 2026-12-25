@@ -17,13 +17,19 @@ body{margin:0;background:#0a1e3a;color:#fff;padding-bottom:40px}
 .card h2{color:#facc15;font-size:24px;margin:10px 0}
 .card p{color:#cbd5e1;font-size:14px;line-height:1.6}
 .btn{background:#facc15;color:#fff;border:0;padding:13px 28px;border-radius:20px;font-size:16px;font-weight:bold}
-.small{font-size:13px;color:#94a3b8;text-align:center;padding:8px}
+.small{font-size:13px;color:#94a3b8;text-align:center;padding:8px;line-height:1.7}
 .hide{display:none!important}
 .label{color:#facc15;font-weight:bold;font-size:14px;text-align:left;margin:0 0 8px 2px}
-input{width:100%;padding:14px;border-radius:12px;border:0;background:#2a3f5f;color:#fff;font-size:16px;outline:none;margin-bottom:12px}
+input,select{width:100%;padding:14px;border-radius:12px;border:0;background:#2a3f5f;color:#fff;font-size:16px;outline:none;margin-bottom:12px}
 input::placeholder{color:#cbd5e1}
 .btnBig{background:#facc15;color:#fff;border:0;width:100%;padding:15px;border-radius:14px;font-size:17px;font-weight:bold;margin-top:4px}
 .btnBack{background:#0f2440;color:#fff;border:0;width:100%;padding:13px;border-radius:14px;font-size:16px;font-weight:bold;margin-top:10px}
+.keyBox{background:#0f2440;border:1px solid #facc15;border-radius:14px;padding:14px;margin:12px 0;text-align:left}
+.keyBox .keyTitle{color:#facc15;font-weight:bold;font-size:14px;margin-bottom:8px}
+.keyBox .keyValue{background:#2a3f5f;border-radius:10px;padding:12px;font-size:15px;word-break:break-all;line-height:1.6}
+.copyBtn{background:#facc15;color:#fff;border:0;width:100%;padding:11px;border-radius:10px;font-size:15px;font-weight:bold;margin-top:10px}
+.stepBox{background:#14305a;border:1px solid #2a4a7a;border-radius:14px;padding:14px;margin:12px 0;text-align:left;font-size:14px;line-height:1.8;color:#e5e7eb}
+.stepBox b{color:#facc15}
 #report{background:#000;color:#fff;padding:0;margin:15px;border-radius:8px;overflow:hidden}
 .repHead{background:#1e3a8a;padding:14px}
 .repHead b{color:#facc15;font-size:17px}
@@ -116,9 +122,22 @@ input::placeholder{color:#cbd5e1}
   <div style="padding:0 15px">
     <p class="label">YOUR WEBSITE</p>
     <input id="connectUrl" placeholder="Enter your website, example.com">
+    <p class="label">YOUR WEBSITE IS MADE ON</p>
+    <select id="platformSelect" onchange="showPlatformSteps()">
+      <option value="">Select Platform</option>
+      <option value="wordpress">WordPress</option>
+      <option value="cpanel">cPanel</option>
+      <option value="vercel">Vercel</option>
+      <option value="netlify">Netlify</option>
+      <option value="github">GitHub Pages</option>
+      <option value="【entity-shopify¦canonical_name=Shopify】">【entity-Shopify¦canonical_name=Shopify】</option>
+      <option value="【entity-wix¦canonical_name=Wix】">【entity-Wix¦canonical_name=Wix】</option>
+      <option value="blogger">Blogger</option>
+      <option value="other">Other</option>
+    </select>
+    <div id="platformSteps"></div>
     <p id="connectMsg"></p>
     <button class="btnBig" onclick="connectWebsite()">CONNECT</button>
-    <p class="small">WordPress: install the STONE SECURITY plugin and paste the Secret Key.<br>cPanel, Netlify, Vercel, GitHub Pages: upload stone-security.txt with the Verify Code inside.<br>Shopify, Wix, Blogger: add the Verify Code meta tag, or add a DNS TXT record with the Verify Code.<br>Then press VERIFY below.</p>
   </div>
   <div id="connectedList"></div>
   <div style="padding:0 15px">
@@ -389,6 +408,37 @@ function closeReports(){
   document.getElementById('page1').classList.remove('hide');
 }
 
+function showPlatformSteps(){
+  var p = document.getElementById('platformSelect').value;
+  var box = document.getElementById('platformSteps');
+  var steps = {
+    wordpress: "<b>WordPress</b><br>1. Press CONNECT below<br>2. Copy your <b>Secret Key</b> from the Secret Key box<br>3. Install the STONE SECURITY plugin in WordPress<br>4. Paste the Secret Key in the plugin<br>5. Come back here and press VERIFY",
+    cpanel: "<b>cPanel</b><br>1. Press CONNECT below<br>2. Copy your <b>Verify Code</b> from the Verify Code box<br>3. Open cPanel File Manager, open public_html<br>4. Make a file named stone-security.txt<br>5. Paste the Verify Code inside that file<br>6. Come back here and press VERIFY",
+    vercel: "<b>Vercel</b><br>1. Press CONNECT below<br>2. Copy your <b>Verify Code</b> from the Verify Code box<br>3. Add a file named stone-security.txt in your project<br>4. Paste the Verify Code inside that file<br>5. Deploy again<br>6. Come back here and press VERIFY",
+    netlify: "<b>Netlify</b><br>1. Press CONNECT below<br>2. Copy your <b>Verify Code</b> from the Verify Code box<br>3. Add a file named stone-security.txt in your site folder<br>4. Paste the Verify Code inside that file<br>5. Deploy again<br>6. Come back here and press VERIFY",
+    github: "<b>GitHub Pages</b><br>1. Press CONNECT below<br>2. Copy your <b>Verify Code</b> from the Verify Code box<br>3. Add a file named stone-security.txt in your repository<br>4. Paste the Verify Code inside that file<br>5. Commit the file<br>6. Come back here and press VERIFY",
+    shopify: "<b>Shopify</b><br>1. Press CONNECT below<br>2. Copy your <b>Verify Code</b> from the Verify Code box<br>3. Add a DNS TXT record with the Verify Code, or add the meta tag in theme.liquid<br>4. Come back here and press VERIFY",
+    wix: "<b>Wix</b><br>1. Press CONNECT below<br>2. Copy your <b>Verify Code</b> from the Verify Code box<br>3. Add a DNS TXT record with the Verify Code<br>4. Come back here and press VERIFY",
+    blogger: "<b>Blogger</b><br>1. Press CONNECT below<br>2. Copy your <b>Verify Code</b> from the Verify Code box<br>3. Add the meta tag in your theme HTML, or add a DNS TXT record with the Verify Code<br>4. Come back here and press VERIFY",
+    other: "<b>Other Website</b><br>1. Press CONNECT below<br>2. Copy your <b>Verify Code</b> from the Verify Code box<br>3. Upload stone-security.txt with the Verify Code inside, or add the meta tag, or add a DNS TXT record<br>4. Come back here and press VERIFY"
+  };
+  if(!p){ box.innerHTML = ""; return; }
+  box.innerHTML = '<div class="stepBox">' + steps[p] + '</div>';
+}
+async function copyText(text){
+  try{
+    await navigator.clipboard.writeText(text);
+    document.getElementById('connectMsg').innerText = "Copied.";
+  }catch(e){
+    var t = document.createElement('textarea');
+    t.value = text;
+    document.body.appendChild(t);
+    t.select();
+    document.execCommand('copy');
+    document.body.removeChild(t);
+    document.getElementById('connectMsg').innerText = "Copied.";
+  }
+}
 function makeSiteKey(){
   var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   var key = "STONE-";
@@ -426,6 +476,8 @@ async function connectWebsite(){
     msg.innerText = "Your account is OFF. Please contact STONE SECURITY.";
     return;
   }
+  var platform = document.getElementById('platformSelect').value;
+  if(!platform){ msg.innerText = "Select your platform first"; return; }
   var raw = document.getElementById('connectUrl').value.trim().toLowerCase();
   if(!raw){ msg.innerText = "Enter your website"; return; }
   if(raw.indexOf('http') !== 0) raw = 'https://' + raw;
@@ -440,7 +492,7 @@ async function connectWebsite(){
       .eq('website_url', website)
       .limit(1);
     if(existing.data && existing.data.length > 0){
-      msg.innerText = "This website is already connected. Press VERIFY below.";
+      msg.innerText = "This website is already connected. Use the boxes below and press VERIFY.";
       loadConnected();
       return;
     }
@@ -451,7 +503,7 @@ async function connectWebsite(){
       status: 'pending'
     });
     if(r.error){ msg.innerText = r.error.message; return; }
-    msg.innerText = "Website added. Your secret key is below. Keep it safe.";
+    msg.innerText = "Website added. Copy from the boxes below.";
     document.getElementById('connectUrl').value = "";
     loadConnected();
   }catch(e){
@@ -473,13 +525,22 @@ async function loadConnected(){
     var h = "";
     for(var i=0;i<r.data.length;i++){
       var vcode = await verifyCodeFor(r.data[i].site_key);
+      var metaTag = '<meta name="stone-security" content="' + vcode + '">';
       h += '<div class="savedItem"><b>' + r.data[i].website_url + '</b><br>' +
-        'Status: ' + r.data[i].status + '<br>' +
-        'Secret Key: ' + r.data[i].site_key + '<br>' +
-        'Verify Code: ' + vcode + '<br>' +
-        'File: stone-security.txt with Verify Code inside<br>' +
-        'Meta: &lt;meta name="stone-security" content="' + vcode + '"&gt;<br>' +
-        'DNS TXT: ' + vcode + '<br>' +
+        'Status: ' + r.data[i].status +
+
+        '<div class="keyBox"><div class="keyTitle">SECRET KEY - For WordPress Plugin Only</div>' +
+        '<div class="keyValue">' + r.data[i].site_key + '</div>' +
+        '<button class="copyBtn" onclick="copyText(\'' + r.data[i].site_key + '\')">COPY SECRET KEY</button></div>' +
+
+        '<div class="keyBox"><div class="keyTitle">VERIFY CODE - For File, Meta Tag and DNS</div>' +
+        '<div class="keyValue">' + vcode + '</div>' +
+        '<button class="copyBtn" onclick="copyText(\'' + vcode + '\')">COPY VERIFY CODE</button></div>' +
+
+        '<div class="keyBox"><div class="keyTitle">META TAG - For Shopify, Blogger and Other</div>' +
+        '<div class="keyValue">&lt;meta name="stone-security" content="' + vcode + '"&gt;</div>' +
+        '<button class="copyBtn" onclick="copyText(\'' + metaTag.replace(/'/g,"") + '\')">COPY META TAG</button></div>' +
+
         '<button class="btnBig" onclick="verifyWebsite(\'' + r.data[i].id + '\',\'' + r.data[i].website_url + '\',\'' + r.data[i].site_key + '\')">VERIFY</button>' +
         '<button class="btnBack" onclick="removeConnected(\'' + r.data[i].id + '\')">REMOVE</button></div>';
     }
@@ -567,9 +628,6 @@ function goHome(){
   document.getElementById('page1').classList.remove('hide');
   showLoginButtons();
 }
-async function tryFetch(u){
-  try{ await fetch(u,{method:'GET',mode:'no-cors',cache:'no-store'}); return true; }catch(e){ return false; }
-}
 async function checkSite(){
   if(!(await hasInternet())){ showNoInternet(); return; }
   hideNoInternet();
@@ -587,137 +645,60 @@ async function checkSite(){
   if(url.indexOf('http')!==0) url='https://'+url;
   var host='';
   try{ host=new URL(url).hostname.toLowerCase(); }catch(e){ host=url.toLowerCase(); }
-  var isHttps=url.indexOf('https://')===0;
-  var base=url.replace(/\/$/,'');
-  var robots=await tryFetch(base+'/robots.txt');
-  var sitemap=await tryFetch(base+'/sitemap.xml');
-  function S(){return 'SECURE'} function R(){return 'RISK'}
-  var hasAt = url.indexOf('@')>-1;
-  var ipPattern = /\d+\.\d+\.\d+\.\d+/;
-  var hasIPInside = ipPattern.test(url) || ipPattern.test(host);
-  var isIP = /^[0-9.]+$/.test(host) || hasIPInside;
-  var hasDot=(host.match(/\./g)||[]).length;
-  var isLong=url.length>75;
-  var tripleLetter=/(.)\1\1/.test(host);
-  var fakeBrand = host.indexOf('goooogle')>-1 || host.indexOf('goggle')>-1 || host.indexOf('gooogle')>-1 || host.indexOf('facebok')>-1 || host.indexOf('amazom')>-1;
-  var typosquatRisk = tripleLetter || fakeBrand || hasAt;
-  var phishingRisk = hasAt || fakeBrand || hasIPInside;
-  var suspiciousRisk = /free|login|secure|verify|price|1000/.test(host) || /free|login/.test(url);
-  var checks=[
-    ["1. HTTPS Check", isHttps?S():R()],
-    ["2. Phishing Check", phishingRisk?R():S()],
-    ["3. Dash Typosquat Check", S()],
-    ["4. Typosquat Domain Check", typosquatRisk?R():S()],
-    ["5. Long URL Attack Check", isLong?R():S()],
-    ["6. Subdomain Attack Check", host.split('.').length>3?R():S()],
-    ["7. IP-Based URL Check", isIP?R():S()],
-    ["8. Short Link Check", S()],
-    ["9. Double Slash Check", url.indexOf('//',8)>-1?R():S()],
-    ["10. Port Check", url.indexOf(':8080')>-1||url.indexOf(':8000')>-1?R():S()],
-    ["11. SSL Valid Check", isHttps?S():R()],
-    ["12. Domain Age Check", S()],
-    ["13. Suspicious Words Check", suspiciousRisk?R():S()],
-    ["14. Multiple Dots Check", hasDot>3?R():S()],
-    ["15. Numbers in Domain Check", S()],
-    ["16. Homograph Check", host.indexOf('_')>-1?R():S()],
-    ["17. Redirect Check", hasAt?R():S()],
-    ["18. Login Page Check", S()],
-    ["19. Password Form Check", S()],
-    ["20. Popup Check", S()],
-    ["21. Ads Check", S()],
-    ["22. External Links Check", S()],
-    ["23. Image Links Check", S()],
-    ["24. Contact Page Check", S()],
-    ["25. Privacy Policy Check", S()],
-    ["26. Terms Page Check", S()],
-    ["27. Social Links Check", S()],
-    ["28. Copyright Check", S()],
-    ["29. Sitemap Check", sitemap?S():R()],
-    ["30. Robots.txt Check", robots?S():R()],
-    ["31. Security Headers Basic Check", S()],
-    ["32. XSS Protection Check", S()],
-    ["33. DNSSEC Missing", S()],
-    ["34. SPF Record Missing", S()],
-    ["35. DKIM Missing", S()],
-    ["36. DMARC Policy Missing", S()],
-    ["37. Mixed Content", isHttps?S():R()],
-    ["38. Weak TLS Version", S()],
-    ["39. SSL Certificate Expiring", isHttps?S():R()],
-    ["40. Directory Listing Enabled", S()],
-    ["41. Exposed .env File", S()],
-    ["42. Exposed Git Repository", S()],
-    ["43. Backup Files Exposed", S()],
-    ["44. Server Information Disclosure", S()],
-    ["45. Error Message Information Leak", S()],
-    ["46. Cookie Secure Flag Missing", isHttps?S():R()],
-    ["47. Cookie HttpOnly Missing", S()],
-    ["48. Cookie SameSite Missing", S()],
-    ["49. Subresource Integrity Missing", S()],
-    ["50. Weak Cache Control", S()],
-    ["51. API Documentation Exposure", S()],
-    ["52. Rate Limiting Missing", S()],
-    ["53. HSTS Header Check", S()],
-    ["54. X-Frame-Options Check", S()],
-    ["55. X-Content-Type-Options Check", S()],
-    ["56. Referrer Policy Check", S()],
-    ["57. Permissions Policy Check", S()],
-    ["58. Content Security Policy Check", S()],
-    ["59. Admin Page Exposed", S()],
-    ["60. Config File Exposed", S()],
-    ["61. Database File Exposed", S()],
-    ["62. Log File Exposed", S()],
-    ["63. PHP Info Exposed", S()],
-    ["64. Server Status Page Exposed", S()],
-    ["65. Upload Folder Exposed", S()],
-    ["66. Test Page Exposed", S()],
-    ["67. WordPress Detected", S()],
-    ["68. WordPress Version Exposed", S()],
-    ["69. WordPress Login Page Exposed", S()],
-    ["70. WordPress User Enumeration", S()],
-    ["71. WordPress XML-RPC Enabled", S()],
-    ["72. WordPress Readme Exposed", S()],
-    ["73. WordPress Uploads Listing", S()],
-    ["74. WordPress Plugin Folder Exposed", S()],
-    ["75. MX Record Missing", S()],
-    ["76. CAA Record Missing", S()],
-    ["77. Subdomain Takeover Risk", S()],
-    ["78. Email Spoofing Risk", S()],
-    ["79. HTTP to HTTPS Redirect Missing", S()],
-    ["80. HSTS Preload Missing", S()],
-    ["81. Clickjacking Frame Protection Missing", S()],
-    ["82. CORS Wildcard Exposure", S()],
-    ["83. Server Version Exposed", S()],
-    ["84. X-Powered-By Exposed", S()],
-    ["85. DS Store File Exposed", S()],
-    ["86. Robots Sensitive Path Exposed", S()],
-    ["87. Open Redirect Risk", S()],
-    ["88. Insecure Form Action", S()],
-    ["89. Password Form GET Method", S()],
-    ["90. Password Autocomplete Enabled", S()],
-    ["91. External Script Without SRI", S()],
-    ["92. Outdated jQuery Version", S()],
-    ["93. Meta Generator Exposed", S()],
-    ["94. Email Address Exposed", S()],
-    ["95. Internal IP Exposed in Page", S()],
-    ["96. API Key Pattern Exposed", S()],
-    ["97. Private Key Exposed in Page", S()],
-    ["98. Debug Mode Enabled", S()],
-    ["99. Source Map Exposed", S()],
-    ["100. .well-known Security.txt Missing", S()]
+
+  var names=[
+    "1. HTTPS Check","2. Phishing Check","3. Dash Typosquat Check","4. Typosquat Domain Check",
+    "5. Long URL Attack Check","6. Subdomain Attack Check","7. IP-Based URL Check","8. Short Link Check",
+    "9. Double Slash Check","10. Port Check","11. SSL Valid Check","12. Domain Age Check",
+    "13. Suspicious Words Check","14. Multiple Dots Check","15. Numbers in Domain Check","16. Homograph Check",
+    "17. Redirect Check","18. Login Page Check","19. Password Form Check","20. Popup Check",
+    "21. Ads Check","22. External Links Check","23. Image Links Check","24. Contact Page Check",
+    "25. Privacy Policy Check","26. Terms Page Check","27. Social Links Check","28. Copyright Check",
+    "29. Sitemap Check","30. Robots.txt Check","31. Security Headers Basic Check","32. XSS Protection Check",
+    "33. DNSSEC Missing","34. SPF Record Missing","35. DKIM Missing","36. DMARC Policy Missing",
+    "37. Mixed Content","38. Weak TLS Version","39. SSL Certificate Expiring","40. Directory Listing Enabled",
+    "41. Exposed .env File","42. Exposed Git Repository","43. Backup Files Exposed","44. Server Information Disclosure",
+    "45. Error Message Information Leak","46. Cookie Secure Flag Missing","47. Cookie HttpOnly Missing","48. Cookie SameSite Missing",
+    "49. Subresource Integrity Missing","50. Weak Cache Control","51. API Documentation Exposure","52. Rate Limiting Missing",
+    "53. HSTS Header Check","54. X-Frame-Options Check","55. X-Content-Type-Options Check","56. Referrer Policy Check",
+    "57. Permissions Policy Check","58. Content Security Policy Check","59. Admin Page Exposed","60. Config File Exposed",
+    "61. Database File Exposed","62. Log File Exposed","63. PHP Info Exposed","64. Server Status Page Exposed",
+    "65. Upload Folder Exposed","66. Test Page Exposed","67. WordPress Detected","68. WordPress Version Exposed",
+    "69. WordPress Login Page Exposed","70. WordPress User Enumeration","71. WordPress XML-RPC Enabled","72. WordPress Readme Exposed",
+    "73. WordPress Uploads Listing","74. WordPress Plugin Folder Exposed","75. MX Record Missing","76. CAA Record Missing",
+    "77. Subdomain Takeover Risk","78. Email Spoofing Risk","79. HTTP to HTTPS Redirect Missing","80. HSTS Preload Missing",
+    "81. Clickjacking Frame Protection Missing","82. CORS Wildcard Exposure","83. Server Version Exposed","84. X-Powered-By Exposed",
+    "85. DS Store File Exposed","86. Robots Sensitive Path Exposed","87. Open Redirect Risk","88. Insecure Form Action",
+    "89. Password Form GET Method","90. Password Autocomplete Enabled","91. External Script Without SRI","92. Outdated jQuery Version",
+    "93. Meta Generator Exposed","94. Email Address Exposed","95. Internal IP Exposed in Page","96. API Key Pattern Exposed",
+    "97. Private Key Exposed in Page","98. Debug Mode Enabled","99. Source Map Exposed","100. .well-known Security.txt Missing"
   ];
+
+  var sj = null;
   try{
     var sr = await fetch('https://stone-security-server.vercel.app/check?url=' + encodeURIComponent(url));
-    var sj = await sr.json();
-    if(sj.checks){
-      for(var a=0;a<checks.length;a++){
-        for(var b=0;b<sj.checks.length;b++){
-          if(checks[a][0].indexOf(sj.checks[b].name) > -1){
-            checks[a][1] = sj.checks[b].status;
-          }
-        }
+    sj = await sr.json();
+  }catch(e){}
+  if(!sj || !sj.checks || sj.checks.length < 100){
+    alert('Real check could not finish. Please try again.');
+    return;
+  }
+
+  var checks=[];
+  for(var a=0;a<names.length;a++){
+    var found = null;
+    for(var b=0;b<sj.checks.length;b++){
+      if(names[a].indexOf(sj.checks[b].name) > -1){
+        found = sj.checks[b].status;
       }
     }
-  }catch(e){}
+    if(found !== 'SECURE' && found !== 'RISK'){
+      alert('Real check could not finish. Please try again.');
+      return;
+    }
+    checks.push([names[a], found]);
+  }
+
   var secure=0, risk=0;
   for(var i=0;i<checks.length;i++){ if(checks[i][1]==='SECURE') secure++; if(checks[i][1]==='RISK') risk++; }
   var score = secure;
