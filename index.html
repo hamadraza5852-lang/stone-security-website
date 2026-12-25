@@ -24,12 +24,6 @@ input,select{width:100%;padding:14px;border-radius:12px;border:0;background:#2a3
 input::placeholder{color:#cbd5e1}
 .btnBig{background:#facc15;color:#fff;border:0;width:100%;padding:15px;border-radius:14px;font-size:17px;font-weight:bold;margin-top:4px}
 .btnBack{background:#0f2440;color:#fff;border:0;width:100%;padding:13px;border-radius:14px;font-size:16px;font-weight:bold;margin-top:10px}
-.keyBox{background:#0f2440;border:1px solid #facc15;border-radius:14px;padding:14px;margin:12px 0;text-align:left}
-.keyBox .keyTitle{color:#facc15;font-weight:bold;font-size:14px;margin-bottom:8px}
-.keyBox .keyValue{background:#2a3f5f;border-radius:10px;padding:12px;font-size:15px;word-break:break-all;line-height:1.6}
-.copyBtn{background:#facc15;color:#fff;border:0;width:100%;padding:11px;border-radius:10px;font-size:15px;font-weight:bold;margin-top:10px}
-.stepBox{background:#14305a;border:1px solid #2a4a7a;border-radius:14px;padding:14px;margin:12px 0;text-align:left;font-size:14px;line-height:1.8;color:#e5e7eb}
-.stepBox b{color:#facc15}
 #report{background:#000;color:#fff;padding:0;margin:15px;border-radius:8px;overflow:hidden}
 .repHead{background:#1e3a8a;padding:14px}
 .repHead b{color:#facc15;font-size:17px}
@@ -48,7 +42,6 @@ input::placeholder{color:#cbd5e1}
 #userBar{background:#14305a;border:1px solid #2a4a7a;border-radius:14px;margin:15px;padding:14px;text-align:center;font-size:14px}
 .savedItem{background:#14305a;border:1px solid #2a4a7a;border-radius:14px;margin:12px 15px;padding:14px;font-size:14px;line-height:1.7;word-break:break-all}
 .savedItem b{color:#facc15}
-#connectMsg{color:#facc15;font-size:14px;text-align:center;line-height:1.6;min-height:22px}
 #adminMsg{color:#facc15;font-size:14px;text-align:center;line-height:1.6;min-height:22px}
 </style>
 </head>
@@ -72,7 +65,6 @@ input::placeholder{color:#cbd5e1}
   <div id="userBar" class="hide">
     <div id="userEmail"></div>
     <button class="btnBig" onclick="openReports()">MY REPORTS</button>
-    <button class="btnBig" onclick="openConnect()">CONNECT WEBSITE</button>
     <button id="adminBtn" class="btnBig hide" onclick="openAdmin()">ADMIN - ON / OFF</button>
     <button class="btnBack" onclick="logout()">LOGOUT</button>
   </div>
@@ -117,39 +109,24 @@ input::placeholder{color:#cbd5e1}
   </div>
 </div>
 
-<div id="pageConnect" class="hide">
-  <div class="top"><h1 style="font-size:22px">STONE SECURITY</h1><p>Connect Your Website</p></div>
-  <div style="padding:0 15px">
-    <p class="label">YOUR WEBSITE</p>
-    <input id="connectUrl" placeholder="Enter your website, example.com">
-    <p class="label">YOUR WEBSITE IS MADE ON</p>
-    <select id="platformSelect" onchange="showPlatformSteps()">
-      <option value="">Select Platform</option>
-      <option value="wordpress">WordPress</option>
-      <option value="cpanel">cPanel</option>
-      <option value="vercel">Vercel</option>
-      <option value="netlify">Netlify</option>
-      <option value="github">GitHub Pages</option>
-      <option value="【entity-shopify¦canonical_name=Shopify】">【entity-Shopify¦canonical_name=Shopify】</option>
-      <option value="【entity-wix¦canonical_name=Wix】">【entity-Wix¦canonical_name=Wix】</option>
-      <option value="blogger">Blogger</option>
-      <option value="other">Other</option>
-    </select>
-    <div id="platformSteps"></div>
-    <p id="connectMsg"></p>
-    <button class="btnBig" onclick="connectWebsite()">CONNECT</button>
-  </div>
-  <div id="connectedList"></div>
-  <div style="padding:0 15px">
-    <button class="btnBack" onclick="closeConnect()">← BACK</button>
-  </div>
-</div>
-
 <div id="page2" class="hide">
   <div class="top"><h1 style="font-size:22px">STONE SECURITY</h1><p>Website Security Check - Full Report</p></div>
   <div style="padding:0 15px">
-    <p class="label">WEBSITE SECURITY CHECK</p>
-    <input id="urlInput" placeholder="Enter the link">
+    <p class="label">YOUR WEBSITE</p>
+    <input id="urlInput" placeholder="Enter your website, example.com">
+    <p class="label">YOUR WEBSITE IS MADE ON</p>
+    <select id="platformSelect">
+      <option value="">Select Platform</option>
+      <option value="WordPress">WordPress</option>
+      <option value="cPanel">cPanel</option>
+      <option value="Vercel">Vercel</option>
+      <option value="Netlify">Netlify</option>
+      <option value="GitHub Pages">GitHub Pages</option>
+      <option value="【entity-Shopify¦canonical_name=Shopify】">【entity-Shopify¦canonical_name=Shopify】</option>
+      <option value="【entity-Wix¦canonical_name=Wix】">【entity-Wix¦canonical_name=Wix】</option>
+      <option value="Blogger">Blogger</option>
+      <option value="Other">Other</option>
+    </select>
     <button class="btnBig" onclick="checkSite()">CHECK NOW - 100 CHECKS</button>
     <button class="btnBack" onclick="goHome()">← BACK</button>
   </div>
@@ -177,7 +154,7 @@ var SUPABASE_KEY = "sb_publishable_IT4STBhn5HDDPcfKHbOilQ_dFHnsoQn";
 var ADMIN_EMAIL = "hamadraza5852+stone@gmail.com";
 var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 var CURRENT_USER = null;
-var LAST_URL="", LAST_GRADE="", LAST_SCORE=0, LAST_SECURE=0, LAST_RISK=0, LAST_CHECKS=[];
+var LAST_URL="", LAST_PLATFORM="", LAST_GRADE="", LAST_SCORE=0, LAST_SECURE=0, LAST_RISK=0, LAST_CHECKS=[];
 
 async function hasInternet(){
   if(!navigator.onLine) return false;
@@ -408,206 +385,6 @@ function closeReports(){
   document.getElementById('page1').classList.remove('hide');
 }
 
-function showPlatformSteps(){
-  var p = document.getElementById('platformSelect').value;
-  var box = document.getElementById('platformSteps');
-  var steps = {
-    wordpress: "<b>WordPress</b><br>1. Press CONNECT below<br>2. Copy your <b>Secret Key</b> from the Secret Key box<br>3. Install the STONE SECURITY plugin in WordPress<br>4. Paste the Secret Key in the plugin<br>5. Come back here and press VERIFY",
-    cpanel: "<b>cPanel</b><br>1. Press CONNECT below<br>2. Copy your <b>Verify Code</b> from the Verify Code box<br>3. Open cPanel File Manager, open public_html<br>4. Make a file named stone-security.txt<br>5. Paste the Verify Code inside that file<br>6. Come back here and press VERIFY",
-    vercel: "<b>Vercel</b><br>1. Press CONNECT below<br>2. Copy your <b>Verify Code</b> from the Verify Code box<br>3. Add a file named stone-security.txt in your project<br>4. Paste the Verify Code inside that file<br>5. Deploy again<br>6. Come back here and press VERIFY",
-    netlify: "<b>Netlify</b><br>1. Press CONNECT below<br>2. Copy your <b>Verify Code</b> from the Verify Code box<br>3. Add a file named stone-security.txt in your site folder<br>4. Paste the Verify Code inside that file<br>5. Deploy again<br>6. Come back here and press VERIFY",
-    github: "<b>GitHub Pages</b><br>1. Press CONNECT below<br>2. Copy your <b>Verify Code</b> from the Verify Code box<br>3. Add a file named stone-security.txt in your repository<br>4. Paste the Verify Code inside that file<br>5. Commit the file<br>6. Come back here and press VERIFY",
-    shopify: "<b>Shopify</b><br>1. Press CONNECT below<br>2. Copy your <b>Verify Code</b> from the Verify Code box<br>3. Add a DNS TXT record with the Verify Code, or add the meta tag in theme.liquid<br>4. Come back here and press VERIFY",
-    wix: "<b>Wix</b><br>1. Press CONNECT below<br>2. Copy your <b>Verify Code</b> from the Verify Code box<br>3. Add a DNS TXT record with the Verify Code<br>4. Come back here and press VERIFY",
-    blogger: "<b>Blogger</b><br>1. Press CONNECT below<br>2. Copy your <b>Verify Code</b> from the Verify Code box<br>3. Add the meta tag in your theme HTML, or add a DNS TXT record with the Verify Code<br>4. Come back here and press VERIFY",
-    other: "<b>Other Website</b><br>1. Press CONNECT below<br>2. Copy your <b>Verify Code</b> from the Verify Code box<br>3. Upload stone-security.txt with the Verify Code inside, or add the meta tag, or add a DNS TXT record<br>4. Come back here and press VERIFY"
-  };
-  if(!p){ box.innerHTML = ""; return; }
-  box.innerHTML = '<div class="stepBox">' + steps[p] + '</div>';
-}
-async function copyText(text){
-  try{
-    await navigator.clipboard.writeText(text);
-    document.getElementById('connectMsg').innerText = "Copied.";
-  }catch(e){
-    var t = document.createElement('textarea');
-    t.value = text;
-    document.body.appendChild(t);
-    t.select();
-    document.execCommand('copy');
-    document.body.removeChild(t);
-    document.getElementById('connectMsg').innerText = "Copied.";
-  }
-}
-function makeSiteKey(){
-  var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  var key = "STONE-";
-  for(var i=0;i<12;i++){
-    key += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
-  return key;
-}
-async function sha256Hex(text){
-  var enc = new TextEncoder();
-  var hash = await crypto.subtle.digest('SHA-256', enc.encode(text));
-  var bytes = new Uint8Array(hash);
-  var hex = "";
-  for(var i=0;i<bytes.length;i++){
-    hex += bytes[i].toString(16).padStart(2,'0');
-  }
-  return hex;
-}
-async function verifyCodeFor(key){
-  var hex = await sha256Hex(key);
-  return "stone-verify-" + hex.slice(0,32);
-}
-async function openConnect(){
-  document.getElementById('page1').classList.add('hide');
-  document.getElementById('pageConnect').classList.remove('hide');
-  loadConnected();
-}
-function closeConnect(){
-  document.getElementById('pageConnect').classList.add('hide');
-  document.getElementById('page1').classList.remove('hide');
-}
-async function connectWebsite(){
-  var msg = document.getElementById('connectMsg');
-  if(!(await isAccountOn())){
-    msg.innerText = "Your account is OFF. Please contact STONE SECURITY.";
-    return;
-  }
-  var platform = document.getElementById('platformSelect').value;
-  if(!platform){ msg.innerText = "Select your platform first"; return; }
-  var raw = document.getElementById('connectUrl').value.trim().toLowerCase();
-  if(!raw){ msg.innerText = "Enter your website"; return; }
-  if(raw.indexOf('http') !== 0) raw = 'https://' + raw;
-  var host = raw;
-  try{ host = new URL(raw).hostname; }catch(e){}
-  var website = 'https://' + host;
-  var key = makeSiteKey();
-  msg.innerText = "Connecting...";
-  try{
-    var existing = await sb.from('connected_websites')
-      .select('id')
-      .eq('website_url', website)
-      .limit(1);
-    if(existing.data && existing.data.length > 0){
-      msg.innerText = "This website is already connected. Use the boxes below and press VERIFY.";
-      loadConnected();
-      return;
-    }
-    var r = await sb.from('connected_websites').insert({
-      user_id: CURRENT_USER.id,
-      website_url: website,
-      site_key: key,
-      status: 'pending'
-    });
-    if(r.error){ msg.innerText = r.error.message; return; }
-    msg.innerText = "Website added. Copy from the boxes below.";
-    document.getElementById('connectUrl').value = "";
-    loadConnected();
-  }catch(e){
-    msg.innerText = "Could not connect. Try again.";
-  }
-}
-async function loadConnected(){
-  var list = document.getElementById('connectedList');
-  list.innerHTML = '<p class="small">Loading...</p>';
-  try{
-    var r = await sb.from('connected_websites')
-      .select('id, website_url, site_key, status, created_at')
-      .order('created_at', { ascending: false });
-    if(r.error){ list.innerHTML = '<p class="small">' + r.error.message + '</p>'; return; }
-    if(!r.data || r.data.length === 0){
-      list.innerHTML = '<p class="small">No connected website yet.</p>';
-      return;
-    }
-    var h = "";
-    for(var i=0;i<r.data.length;i++){
-      var vcode = await verifyCodeFor(r.data[i].site_key);
-      var metaTag = '<meta name="stone-security" content="' + vcode + '">';
-      h += '<div class="savedItem"><b>' + r.data[i].website_url + '</b><br>' +
-        'Status: ' + r.data[i].status +
-
-        '<div class="keyBox"><div class="keyTitle">SECRET KEY - For WordPress Plugin Only</div>' +
-        '<div class="keyValue">' + r.data[i].site_key + '</div>' +
-        '<button class="copyBtn" onclick="copyText(\'' + r.data[i].site_key + '\')">COPY SECRET KEY</button></div>' +
-
-        '<div class="keyBox"><div class="keyTitle">VERIFY CODE - For File, Meta Tag and DNS</div>' +
-        '<div class="keyValue">' + vcode + '</div>' +
-        '<button class="copyBtn" onclick="copyText(\'' + vcode + '\')">COPY VERIFY CODE</button></div>' +
-
-        '<div class="keyBox"><div class="keyTitle">META TAG - For Shopify, Blogger and Other</div>' +
-        '<div class="keyValue">&lt;meta name="stone-security" content="' + vcode + '"&gt;</div>' +
-        '<button class="copyBtn" onclick="copyText(\'' + metaTag.replace(/'/g,"") + '\')">COPY META TAG</button></div>' +
-
-        '<button class="btnBig" onclick="verifyWebsite(\'' + r.data[i].id + '\',\'' + r.data[i].website_url + '\',\'' + r.data[i].site_key + '\')">VERIFY</button>' +
-        '<button class="btnBack" onclick="removeConnected(\'' + r.data[i].id + '\')">REMOVE</button></div>';
-    }
-    list.innerHTML = h;
-  }catch(e){
-    list.innerHTML = '<p class="small">Could not load.</p>';
-  }
-}
-async function hmacHex(key, message){
-  var enc = new TextEncoder();
-  var cryptoKey = await crypto.subtle.importKey('raw', enc.encode(key), {name:'HMAC', hash:'SHA-256'}, false, ['sign']);
-  var sig = await crypto.subtle.sign('HMAC', cryptoKey, enc.encode(message));
-  var bytes = new Uint8Array(sig);
-  var hex = "";
-  for(var i=0;i<bytes.length;i++){
-    hex += bytes[i].toString(16).padStart(2,'0');
-  }
-  return hex;
-}
-async function verifyWebsite(id, website, key){
-  var msg = document.getElementById('connectMsg');
-  if(!(await isAccountOn())){
-    msg.innerText = "Your account is OFF. Please contact STONE SECURITY.";
-    return;
-  }
-  msg.innerText = "Verifying...";
-  var nonce = Math.random().toString(36).slice(2) + Date.now().toString(36);
-  try{
-    var res = await fetch(website + '/wp-json/stone-security/v1/verify?nonce=' + encodeURIComponent(nonce));
-    var data = await res.json();
-    if(data.ok && data.proof){
-      var expected = await hmacHex(key, nonce);
-      if(expected === data.proof){
-        var r1 = await sb.from('connected_websites').update({status:'connected'}).eq('id', id);
-        if(r1.error){ msg.innerText = r1.error.message; return; }
-        msg.innerText = "Connected. WordPress " + data.wordpress_version +
-          " | Plugins: " + data.plugins_active + "/" + data.plugins_total +
-          " | Plugin updates: " + data.plugin_updates +
-          " | Admins: " + data.admins;
-        loadConnected();
-        return;
-      }
-    }
-  }catch(e){}
-  try{
-    var vcode = await verifyCodeFor(key);
-    var res2 = await fetch('https://stone-security-server.vercel.app/verify-site?url=' + encodeURIComponent(website) + '&code=' + encodeURIComponent(vcode));
-    var data2 = await res2.json();
-    if(data2.ok){
-      var r2 = await sb.from('connected_websites').update({status:'connected'}).eq('id', id);
-      if(r2.error){ msg.innerText = r2.error.message; return; }
-      msg.innerText = "Connected by " + data2.method + ".";
-      loadConnected();
-      return;
-    }
-    msg.innerText = "Code not found. Add the plugin key, stone-security.txt file, meta tag, or DNS TXT record, then press VERIFY again.";
-  }catch(e){
-    msg.innerText = "Could not verify. Try again.";
-  }
-}
-async function removeConnected(id){
-  try{
-    await sb.from('connected_websites').delete().eq('id', id);
-    loadConnected();
-  }catch(e){}
-}
-
 async function openScanner(){
   if(!(await hasInternet())){ showNoInternet(); return; }
   hideNoInternet();
@@ -640,7 +417,9 @@ async function checkSite(){
     return;
   }
   var raw=document.getElementById('urlInput').value.trim();
-  if(!raw){ alert('Enter the link'); return; }
+  if(!raw){ alert('Enter your website'); return; }
+  var platform=document.getElementById('platformSelect').value;
+  if(!platform){ alert('Select Platform'); return; }
   var url=raw;
   if(url.indexOf('http')!==0) url='https://'+url;
   var host='';
@@ -703,9 +482,9 @@ async function checkSite(){
   for(var i=0;i<checks.length;i++){ if(checks[i][1]==='SECURE') secure++; if(checks[i][1]==='RISK') risk++; }
   var score = secure;
   var grade = risk===0?'A':risk<=5?'B':risk<=10?'C':'D';
-  LAST_URL=url; LAST_GRADE=grade; LAST_SCORE=score; LAST_SECURE=secure; LAST_RISK=risk; LAST_CHECKS=checks;
-  var meta="Website: "+url+"<br>Grade: "+grade+" | Score: "+score+"/100 | Secure: "+secure+" Risk: "+risk+"<br>Real Host: "+host+" | Page 1 / 2";
-  var meta2="Website: "+url+"<br>Grade: "+grade+" | Score: "+score+"/100 | Secure: "+secure+" Risk: "+risk+"<br>Real Host: "+host+" | Page 2 / 2";
+  LAST_URL=url; LAST_PLATFORM=platform; LAST_GRADE=grade; LAST_SCORE=score; LAST_SECURE=secure; LAST_RISK=risk; LAST_CHECKS=checks;
+  var meta="Website: "+url+"<br>Platform: "+platform+"<br>Grade: "+grade+" | Score: "+score+"/100 | Secure: "+secure+" Risk: "+risk+"<br>Real Host: "+host+" | Page 1 / 2";
+  var meta2="Website: "+url+"<br>Platform: "+platform+"<br>Grade: "+grade+" | Score: "+score+"/100 | Secure: "+secure+" Risk: "+risk+"<br>Real Host: "+host+" | Page 2 / 2";
   document.getElementById('repMeta').innerHTML=meta;
   document.getElementById('repMeta2').innerHTML=meta2;
   function render(id,arr){
@@ -758,7 +537,8 @@ function downloadPDF(){
     doc.setTextColor(71,85,105);
     var siteText = LAST_URL.length > 62 ? LAST_URL.slice(0,62) : LAST_URL;
     doc.text("Website: " + siteText, 12, 54);
-    doc.text("Date: " + new Date().toLocaleString(), 12, 61);
+    doc.text("Platform: " + LAST_PLATFORM, 12, 61);
+    doc.text("Date: " + new Date().toLocaleString(), 12, 68);
     var cx = 48, cy = 96, radius = 27;
     doc.setLineWidth(7);
     doc.setDrawColor(226,232,240);
