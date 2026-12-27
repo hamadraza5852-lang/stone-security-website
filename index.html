@@ -37,6 +37,8 @@ input::placeholder{color:#cbd5e1}
 .repHead p{color:#fff;font-size:12px;margin:2px 0 0}
 .repMeta{padding:10px 12px;font-size:11px;line-height:1.6;color:#e5e7eb;white-space:pre-line}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 12px;font-size:11px;border-bottom:1px solid #1f2937}
+.fix{padding:6px 12px 10px;font-size:11px;line-height:1.6;color:#facc15;background:#1a1205;border-bottom:1px solid #1f2937}
+.fix b{color:#22c55e}
 .tag{padding:3px 10px;border-radius:2px;font-size:10px;font-weight:bold;min-width:62px;text-align:center}
 .SECURE{background:#22c55e;color:#fff}
 .RISK{background:#ef4444;color:#fff}
@@ -57,25 +59,16 @@ input::placeholder{color:#cbd5e1}
 </style>
 </head>
 <body>
-
 <div id="page1">
-  <div class="top">
-    <div style="font-size:70px">&#128737;&#65039;</div>
-    <h1>STONE SECURITY</h1>
-    <p>Website Security Check - Full Report</p><br>
-    <span class="pill">PROFESSIONAL SCANNER</span>
-  </div>
+  <div class="top"><div style="font-size:70px">&#128737;&#65039;</div><h1>STONE SECURITY</h1><p>Website Security Check - Full Report</p><br><span class="pill">PROFESSIONAL SCANNER</span></div>
   <div id="flash" class="flash hide"></div>
   <div id="userBar" class="hide">
-    <div id="userEmail"></div>
-    <div id="accBadge" class="badge off">Checking account...</div>
+    <div id="userEmail"></div><div id="accBadge" class="badge off">Checking account...</div>
     <button class="btnBig" onclick="openReports()">MY REPORTS</button>
     <button id="adminBtn" class="btnBig hide" onclick="openAdmin()">ADMIN - ON / OFF</button>
     <button class="btnBack" onclick="logout()">LOGOUT</button>
   </div>
-  <div class="card">
-    <div style="font-size:70px">&#127760;</div>
-    <h2>Website Security Check</h2>
+  <div class="card"><div style="font-size:70px">&#127760;</div><h2>Website Security Check</h2>
     <p>Get a full security report for a website you own or manage.<br>Every check shows SECURE or RISK.</p>
     <button id="tapBtn" class="btn hide" onclick="openScanner()">TAP TO OPEN</button>
     <button id="signupBtn" class="btn" onclick="openSignup()">CREATE ACCOUNT</button>
@@ -86,12 +79,10 @@ input::placeholder{color:#cbd5e1}
 <div id="pageLogin" class="hide">
   <div class="top"><h1 style="font-size:22px">STONE SECURITY</h1><p>Login</p></div>
   <div style="padding:0 15px">
-    <p class="label">EMAIL</p>
-    <input id="loginEmail" type="email" placeholder="Enter your email" autocomplete="email">
-    <p class="label">PASSWORD</p>
-    <input id="loginPassword" type="password" placeholder="Enter your password" autocomplete="current-password">
+    <p class="label">EMAIL</p><input id="loginEmail" type="email" placeholder="Enter your email" autocomplete="email">
+    <p class="label">PASSWORD</p><input id="loginPassword" type="password" placeholder="Enter your password" autocomplete="current-password">
     <p id="loginMsg" class="msg"></p>
-    <button id="loginGo" class="btnBig" onclick="doLogin()">LOGIN</button>
+    <button class="btnBig" onclick="doLogin()">LOGIN</button>
     <button class="linkbtn" onclick="openForgot()">Forgot password?</button>
     <button class="linkbtn" onclick="openSignup()">New here? Create an account</button>
     <button class="btnBack" onclick="goHome()">&larr; BACK</button>
@@ -101,16 +92,13 @@ input::placeholder{color:#cbd5e1}
 <div id="pageSignup" class="hide">
   <div class="top"><h1 style="font-size:22px">STONE SECURITY</h1><p>Create Account</p></div>
   <div style="padding:0 15px">
-    <p class="label">EMAIL</p>
-    <input id="signupEmail" type="email" placeholder="Enter your email" autocomplete="email">
-    <p class="label">STRONG PASSWORD</p>
-    <input id="signupPassword" type="password" placeholder="Example: Stone@123" autocomplete="new-password" oninput="showPwRules()">
+    <p class="label">EMAIL</p><input id="signupEmail" type="email" placeholder="Enter your email" autocomplete="email">
+    <p class="label">STRONG PASSWORD</p><input id="signupPassword" type="password" placeholder="Example: Stone@123" autocomplete="new-password" oninput="showPwRules()">
     <div class="pwRule" id="pwRules"></div>
-    <p class="label">CONFIRM PASSWORD</p>
-    <input id="signupPassword2" type="password" placeholder="Type the password again" autocomplete="new-password">
+    <p class="label">CONFIRM PASSWORD</p><input id="signupPassword2" type="password" placeholder="Type the password again" autocomplete="new-password">
     <label class="consent"><input id="signupTerms" type="checkbox"><span>I agree to scan only websites that I own or have permission to test.</span></label>
     <p id="signupMsg" class="msg"></p>
-    <button id="signupGo" class="btnBig" onclick="doSignup()">CREATE ACCOUNT</button>
+    <button class="btnBig" onclick="doSignup()">CREATE ACCOUNT</button>
     <button class="linkbtn" onclick="openLogin()">Already have an account? Login</button>
     <button class="btnBack" onclick="goHome()">&larr; BACK</button>
   </div>
@@ -128,8 +116,7 @@ input::placeholder{color:#cbd5e1}
 <div id="pageForgot" class="hide">
   <div class="top"><h1 style="font-size:22px">STONE SECURITY</h1><p>Reset Password</p></div>
   <div style="padding:0 15px">
-    <p class="label">EMAIL</p>
-    <input id="forgotEmail" type="email" placeholder="Enter your account email" autocomplete="email">
+    <p class="label">EMAIL</p><input id="forgotEmail" type="email" placeholder="Enter your account email" autocomplete="email">
     <p id="forgotMsg" class="msg"></p>
     <button class="btnBig" onclick="sendReset()">SEND RESET LINK</button>
     <button class="btnBack" onclick="openLogin()">&larr; BACK TO LOGIN</button>
@@ -138,15 +125,13 @@ input::placeholder{color:#cbd5e1}
 
 <div id="pageReports" class="hide">
   <div class="top"><h1 style="font-size:22px">STONE SECURITY</h1><p>My Saved Reports</p></div>
-  <p id="reportsMsg" class="msg"></p>
-  <div id="reportsList"></div>
+  <p id="reportsMsg" class="msg"></p><div id="reportsList"></div>
   <div style="padding:0 15px"><button class="btnBack" onclick="goHome()">&larr; BACK</button></div>
 </div>
 
 <div id="pageAdmin" class="hide">
   <div class="top"><h1 style="font-size:22px">STONE SECURITY</h1><p>Admin - ON / OFF</p></div>
-  <p id="adminMsg" class="msg"></p>
-  <div id="adminList"></div>
+  <p id="adminMsg" class="msg"></p><div id="adminList"></div>
   <div style="padding:0 15px"><button class="btnBack" onclick="goHome()">&larr; BACK</button></div>
 </div>
 
@@ -163,8 +148,8 @@ input::placeholder{color:#cbd5e1}
       <option value="Vercel">Vercel</option>
       <option value="Netlify">Netlify</option>
       <option value="GitHub Pages">GitHub Pages</option>
-      <option value="【entity-Shopify¦canonical_name=Shopify】">【entity-Shopify¦canonical_name=Shopify】</option>
-      <option value="【entity-Wix¦canonical_name=Wix】">【entity-Wix¦canonical_name=Wix】</option>
+      <option value="Shopify">Shopify</option>
+      <option value="Wix">Wix</option>
       <option value="Blogger">Blogger</option>
       <option value="Other">Other</option>
     </select>
@@ -176,11 +161,9 @@ input::placeholder{color:#cbd5e1}
   <div id="reportWrap" class="hide">
     <div id="report">
       <div class="repHead"><b>STONE SECURITY</b><p>Website Security Check - Full Report</p></div>
-      <div class="repMeta" id="repMeta"></div>
-      <div id="list1"></div>
+      <div class="repMeta" id="repMeta"></div><div id="list1"></div>
       <div class="repHead" style="margin-top:14px"><b>STONE SECURITY</b><p>Website Security Check - Full Report</p></div>
-      <div class="repMeta" id="repMeta2"></div>
-      <div id="list2"></div>
+      <div class="repMeta" id="repMeta2"></div><div id="list2"></div>
       <div class="repHead" style="margin-top:14px"><b>DOMAIN INFORMATION (WHOIS)</b><p>Domain details</p></div>
       <div class="who" id="whoBox"></div>
       <div class="foot"><b>STONE SECURITY</b> - Automated checks. Not a penetration test or a guarantee of security.</div>
@@ -194,21 +177,21 @@ input::placeholder{color:#cbd5e1}
 </div>
 
 <script>
-var SUPABASE_URL = "https://ferbmxwqnawvhkhegjso.supabase.co";
-var SUPABASE_KEY = "sb_publishable_IT4STBhn5HDDPcfKHbOilQ_dFHnsoQn";
-var ADMIN_EMAIL = "hamadraza5852+stone@gmail.com";
-var SERVER_URL = "https://stone-security-server.vercel.app/check";
-var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-var CURRENT_USER = null;
-var LAST_URL = "", LAST_PLATFORM = "", LAST_GRADE = "", LAST_SCORE = 0, LAST_SECURE = 0, LAST_RISK = 0, LAST_CHECKS = [], LAST_WHO = "";
-var SCANNING = false;
+var SUPABASE_URL="https://ferbmxwqnawvhkhegjso.supabase.co";
+var SUPABASE_KEY="sb_publishable_IT4STBhn5HDDPcfKHbOilQ_dFHnsoQn";
+var ADMIN_EMAIL="hamadraza5852+stone@gmail.com";
+var SERVER_URL="https://stone-security-server.vercel.app/check";
+var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+var CURRENT_USER=null;
+var LAST_URL="",LAST_PLATFORM="",LAST_GRADE="",LAST_SCORE=0,LAST_SECURE=0,LAST_RISK=0,LAST_CHECKS=[],LAST_WHO="";
+var SCANNING=false;
 function $(id){return document.getElementById(id);}
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 function clearNode(n){while(n.firstChild)n.removeChild(n.firstChild);}
 function setMsg(id,t){$(id).textContent=t||"";}
 function isEmail(v){return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);}
 function fmtDate(iso){if(!iso)return "";var d=new Date(iso),m=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];return d.getDate()+" "+m[d.getMonth()]+" "+d.getFullYear();}
-function pwProblems(p){var list=[];if(p.length<8)list.push("8+ characters");if(!/[A-Z]/.test(p))list.push("one CAPITAL letter (A-Z)");if(!/[a-z]/.test(p))list.push("one small letter (a-z)");if(!/[0-9]/.test(p))list.push("one number (0-9)");if(!/[^A-Za-z0-9]/.test(p))list.push("one symbol like @ # $ !");return list;}
+function pwProblems(p){var l=[];if(p.length<8)l.push("8+ characters");if(!/[A-Z]/.test(p))l.push("one CAPITAL letter (A-Z)");if(!/[a-z]/.test(p))l.push("one small letter (a-z)");if(!/[0-9]/.test(p))l.push("one number (0-9)");if(!/[^A-Za-z0-9]/.test(p))l.push("one symbol like @ # $ !");return l;}
 function isStrong(p){return pwProblems(p).length===0;}
 function showPwRules(){var p=$("signupPassword").value;var rules=[["8+ characters",p.length>=8],["CAPITAL letter A-Z",/[A-Z]/.test(p)],["small letter a-z",/[a-z]/.test(p)],["number 0-9",/[0-9]/.test(p)],["symbol @ # $ !",/[^A-Za-z0-9]/.test(p)]];var box=$("pwRules");clearNode(box);rules.forEach(function(r){box.appendChild(el("span",r[1]?"ok":"",(r[1]?"✓ ":"✗ ")+r[0]));box.appendChild(document.createElement("br"));});}
 var PAGES=["page1","pageLogin","pageSignup","pageCheckEmail","pageForgot","pageReports","pageAdmin","page2"];
@@ -246,35 +229,102 @@ var NAMES=[
 "81. Clickjacking Frame Protection Missing","82. CORS Wildcard Exposure","83. Server Version Exposed","84. X-Powered-By Exposed","85. DS Store File Exposed","86. Robots Sensitive Path Exposed","87. Open Redirect Risk","88. Insecure Form Action","89. Password Form GET Method","90. Password Autocomplete Enabled",
 "91. External Script Without SRI","92. Outdated jQuery Version","93. Meta Generator Exposed","94. Email Address Exposed","95. Internal IP Exposed in Page","96. API Key Pattern Exposed","97. Private Key Exposed in Page","98. Debug Mode Enabled","99. Source Map Exposed","100. .well-known Security.txt Missing"];
 function normName(s){return String(s||"").replace(/^\s*\d+\s*[.)-]?\s*/,"").trim().toLowerCase();}
-function mapChecks(serverChecks){var exact={};serverChecks.forEach(function(c){exact[normName(c.name)]=String(c.status||"").toUpperCase();});return NAMES.map(function(n,i){var st=exact[normName(n)];if(!st)for(var b=0;b<serverChecks.length;b++)if(n.indexOf(serverChecks[b].name)>-1)st=String(serverChecks[b].status||"").toUpperCase();if(!st&&serverChecks.length===100)st=String(serverChecks[i].status||"").toUpperCase();return[n,st==="SECURE"?"SECURE":"RISK"];});}
-function renderChecks(id,arr){var host=$(id);clearNode(host);arr.forEach(function(c){var row=el("div","row");row.appendChild(el("span","",c[0]));row.appendChild(el("span","tag "+c[1],c[1]));host.appendChild(row);});}
+function mapChecks(sc){var exact={};sc.forEach(function(c){exact[normName(c.name)]=String(c.status||"").toUpperCase();});return NAMES.map(function(n,i){var st=exact[normName(n)];if(!st)for(var b=0;b<sc.length;b++)if(n.indexOf(sc[b].name)>-1)st=String(sc[b].status||"").toUpperCase();if(!st&&sc.length===100)st=String(sc[i].status||"").toUpperCase();return[n,st==="SECURE"?"SECURE":"RISK"];});}
+/* ===== FIX GUIDE: sirf RISK ke neeche ===== */
+function headerWhere(){
+  if(LAST_PLATFORM==="Netlify")return "Add it in your _headers file, then publish again.";
+  if(LAST_PLATFORM==="Vercel")return "Add it in vercel.json headers, then deploy again.";
+  if(LAST_PLATFORM==="WordPress")return "Add it with a security headers plugin or in .htaccess.";
+  if(LAST_PLATFORM==="cPanel")return "Add it in .htaccess in File Manager.";
+  if(LAST_PLATFORM==="GitHub Pages")return "GitHub Pages cannot set custom headers. Use Cloudflare in front of the site to add them.";
+  return "Ask your developer or host to add this header on the server.";
+}
+function fixFor(name){
+  var n=name.toLowerCase();
+  if(n.indexOf("hsts")>-1)return "Add header: Strict-Transport-Security: max-age=31536000; includeSubDomains. "+headerWhere();
+  if(n.indexOf("x-frame")>-1||n.indexOf("clickjacking")>-1)return "Add header: X-Frame-Options: SAMEORIGIN. "+headerWhere();
+  if(n.indexOf("x-content-type")>-1)return "Add header: X-Content-Type-Options: nosniff. "+headerWhere();
+  if(n.indexOf("referrer")>-1)return "Add header: Referrer-Policy: strict-origin-when-cross-origin. "+headerWhere();
+  if(n.indexOf("permissions policy")>-1)return "Add header: Permissions-Policy: camera=(), microphone=(), geolocation=(). "+headerWhere();
+  if(n.indexOf("content security")>-1||n.indexOf("xss")>-1)return "Add a Content-Security-Policy header that only allows scripts from your own site. "+headerWhere();
+  if(n.indexOf("security headers")>-1)return "Add the missing security headers: HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy. "+headerWhere();
+  if(n.indexOf("spf")>-1)return "In your domain DNS, add a TXT record: v=spf1 include:_spf.google.com ~all (change it to your email provider).";
+  if(n.indexOf("dkim")>-1)return "Turn on DKIM in your email provider (【entity-Google Workspace¦canonical_name=Google Workspace】 or 【entity-Microsoft 365¦canonical_name=Microsoft 365】) and add the TXT record it gives you in DNS.";
+  if(n.indexOf("dmarc")>-1||n.indexOf("spoofing")>-1)return "In DNS add a TXT record named _dmarc with value: v=DMARC1; p=quarantine; rua=mailto:you@yourdomain.com";
+  if(n.indexOf("dnssec")>-1)return "Turn on DNSSEC in your domain registrar or Cloudflare DNS settings.";
+  if(n.indexOf("mx record")>-1)return "Add MX records in DNS from your email provider, otherwise email will not arrive.";
+  if(n.indexOf("caa")>-1)return "In DNS add a CAA record naming your certificate provider, for example: 0 issue \"letsencrypt.org\"";
+  if(n.indexOf("ssl")>-1||n.indexOf("https")>-1||n.indexOf("tls")>-1)return "Install or renew a free SSL certificate (Let's Encrypt) and force the site to open on https.";
+  if(n.indexOf("mixed content")>-1)return "Change every http:// link, image and script in your site to https://";
+  if(n.indexOf("redirect")>-1&&n.indexOf("https")>-1)return "Set a permanent redirect so http:// always opens https://";
+  if(n.indexOf("cookie")>-1)return "Set your cookies with Secure, HttpOnly and SameSite=Lax flags in your server or app settings.";
+  if(n.indexOf(".env")>-1||n.indexOf("git")>-1||n.indexOf("backup")>-1||n.indexOf("config")>-1||n.indexOf("database file")>-1||n.indexOf("log file")>-1||n.indexOf("ds store")>-1||n.indexOf("source map")>-1)return "Delete this file from the public website folder right now and change any passwords or keys that were inside it.";
+  if(n.indexOf("directory listing")>-1||n.indexOf("uploads listing")>-1||n.indexOf("folder exposed")>-1)return "Turn off directory listing on the server so visitors cannot see your file list.";
+  if(n.indexOf("admin page")>-1||n.indexOf("login page")>-1)return "Protect the admin/login page with a strong password, two-step verification, and limit login attempts.";
+  if(n.indexOf("wordpress version")>-1||n.indexOf("meta generator")>-1)return "Hide the version number and update WordPress, themes and plugins to the latest version.";
+  if(n.indexOf("user enumeration")>-1)return "Block author listing (?author=1) with a security plugin so usernames stay hidden.";
+  if(n.indexOf("xml-rpc")>-1)return "Disable XML-RPC in WordPress with a security plugin if you do not use it.";
+  if(n.indexOf("readme")>-1)return "Delete readme.html from your WordPress folder.";
+  if(n.indexOf("wordpress")>-1)return "Update WordPress and plugins, remove unused plugins, and use a security plugin.";
+  if(n.indexOf("php info")>-1||n.indexOf("server status")>-1||n.indexOf("test page")>-1||n.indexOf("debug")>-1)return "Remove this page from the live website. It gives attackers information about your server.";
+  if(n.indexOf("server")>-1||n.indexOf("x-powered")>-1||n.indexOf("information")>-1)return "Hide server version headers (Server and X-Powered-By) in your server settings.";
+  if(n.indexOf("cors")>-1)return "Do not allow every website (*). Only allow your own domain in CORS settings.";
+  if(n.indexOf("api")>-1)return "Hide API documentation from the public and protect API keys. Never put secret keys in website code.";
+  if(n.indexOf("api key")>-1||n.indexOf("private key")>-1)return "Remove this key from the page at once and create a new key. The old one must be treated as stolen.";
+  if(n.indexOf("rate limiting")>-1)return "Add rate limiting so one visitor cannot try thousands of requests or passwords.";
+  if(n.indexOf("cache")>-1)return "Set Cache-Control: no-store on login and account pages so private pages are not saved in the browser.";
+  if(n.indexOf("subresource")>-1||n.indexOf("sri")>-1)return "Add an integrity hash to external scripts and styles so changed files are blocked.";
+  if(n.indexOf("jquery")>-1)return "Update jQuery to the latest version. Old versions have known security holes.";
+  if(n.indexOf("robots")>-1)return "Add a robots.txt file, and do not write secret folder names inside it.";
+  if(n.indexOf("sitemap")>-1)return "Add a sitemap.xml file so search engines can find your pages.";
+  if(n.indexOf("security.txt")>-1)return "Add a file at /.well-known/security.txt with your contact email for security reports.";
+  if(n.indexOf("privacy")>-1)return "Add a Privacy Policy page and link it in the footer.";
+  if(n.indexOf("terms")>-1)return "Add a Terms page and link it in the footer.";
+  if(n.indexOf("contact")>-1)return "Add a Contact page with a real email or form so customers can reach you.";
+  if(n.indexOf("password form")>-1||n.indexOf("autocomplete")>-1)return "Send passwords only over https with POST method, and turn autocomplete off on password fields.";
+  if(n.indexOf("form")>-1)return "Make every form send data to an https address on your own site.";
+  if(n.indexOf("email address exposed")>-1)return "Remove plain email addresses from the page or use a contact form, so spam bots cannot collect them.";
+  if(n.indexOf("internal ip")>-1)return "Remove internal IP addresses from the page code.";
+  if(n.indexOf("subdomain takeover")>-1)return "Remove DNS records that point to services you no longer use.";
+  if(n.indexOf("phishing")>-1||n.indexOf("typosquat")>-1||n.indexOf("homograph")>-1||n.indexOf("suspicious")>-1)return "Check this domain name carefully. It looks like a copy of a known brand, which is used for fraud.";
+  if(n.indexOf("popup")>-1||n.indexOf("ads")>-1)return "Remove popups and unknown ad scripts. They can carry harmful code.";
+  if(n.indexOf("external")>-1)return "Only load scripts and links from sites you trust, and remove the ones you do not know.";
+  return "Ask your developer to fix this item, then run the check again to confirm it becomes SECURE.";
+}
+function renderChecks(id,arr){
+  var host=$(id);clearNode(host);
+  arr.forEach(function(c){
+    var row=el("div","row");
+    row.appendChild(el("span","",c[0]));
+    row.appendChild(el("span","tag "+c[1],c[1]));
+    host.appendChild(row);
+    if(c[1]==="RISK"){
+      var f=el("div","fix");
+      f.appendChild(el("b","","FIX: "));
+      f.appendChild(document.createTextNode(fixFor(c[0])));
+      host.appendChild(f);
+    }
+  });
+}
 async function getWhois(host){var parts=host.replace(/^www\./,"").split(".");var domain=parts.slice(-2).join(".");try{var r=await fetch("https://rdap.org/domain/"+encodeURIComponent(domain));if(!r.ok)throw 0;var j=await r.json(),ev={};(j.events||[]).forEach(function(e){ev[e.eventAction]=e.eventDate;});var ns=(j.nameservers||[]).map(function(n){return String(n.ldhName||"").toLowerCase();}).join(", ");return "Domain: "+domain+"\nCreated: "+fmtDate(ev.registration)+"\nUpdated: "+fmtDate(ev["last changed"])+"\nExpires: "+fmtDate(ev.expiration)+"\nNameservers: "+(ns||"Not available")+"\nStatus: "+((j.status||[]).join(", ")||"Not available");}catch(e){return "Domain: "+domain+"\nWHOIS data not available for this domain.";}}
 async function checkSite(){
   if(SCANNING)return;
-  await checkUser();
-  if(!CURRENT_USER)return openLogin();
-  var acc=await loadAccount();
-  if(acc.state!=="on")return alert("Your account is OFF. Please contact STONE SECURITY.");
+  await checkUser();if(!CURRENT_USER)return openLogin();
+  var acc=await loadAccount();if(acc.state!=="on")return alert("Your account is OFF. Please contact STONE SECURITY.");
   var t=$("urlInput").value.trim().replace(/\s+/g,"");
   if(!t)return alert("Enter your website.");
   if(!/^https?:\/\//i.test(t))t="https://"+t;
   var u;try{u=new URL(t);}catch(e){return alert("That does not look like a valid website address.");}
   var platform=$("platformSelect").value;
   if(!platform)return alert("Select Platform");
-  /* ===== PLATFORM MATCH CHECK ===== */
-  var host=u.hostname.toLowerCase();
-  var detected="";
+  var host=u.hostname.toLowerCase(),detected="";
   if(host.endsWith(".netlify.app"))detected="Netlify";
   else if(host.endsWith(".vercel.app"))detected="Vercel";
   else if(host.endsWith(".github.io"))detected="GitHub Pages";
   else if(host.endsWith(".myshopify.com"))detected="Shopify";
   else if(host.endsWith(".wixsite.com"))detected="Wix";
   else if(host.endsWith(".blogspot.com"))detected="Blogger";
-  if(detected&&detected!==platform){
-    $("reportWrap").classList.add("hide");
-    alert("Your selected platform doesn't match.\n\nThis website is on "+detected+", but you selected "+platform+".\n\nPlease select "+detected+" and try again.");
-    return;
-  }
+  if(detected&&detected!==platform){$("reportWrap").classList.add("hide");alert("Your selected platform doesn't match.\n\nThis website is on "+detected+", but you selected "+platform+".\n\nPlease select "+detected+" and try again.");return;}
   if(!$("scanConsent").checked)return alert("Please confirm that you own this website or have permission to scan it.");
   SCANNING=true;var btn=$("scanBtn");btn.disabled=true;btn.textContent="SCANNING... PLEASE WAIT";
   setMsg("scanMsg","Running 100 checks. Do not close the app.");$("reportWrap").classList.add("hide");
@@ -324,6 +374,11 @@ async function downloadPDF(){
     doc.setFontSize(9.5);doc.setTextColor(15,23,42);doc.text(LAST_CHECKS[i][0].slice(0,58),12,y);
     if(LAST_CHECKS[i][1]==="SECURE")doc.setFillColor(34,197,94);else doc.setFillColor(239,68,68);
     doc.roundedRect(172,y-4.5,26,6.5,1,1,"F");doc.setFontSize(8);doc.setTextColor(255,255,255);doc.text(LAST_CHECKS[i][1],185,y,{align:"center"});y+=7.5;
+    if(LAST_CHECKS[i][1]==="RISK"){
+      var lines=doc.splitTextToSize("FIX: "+fixFor(LAST_CHECKS[i][0]),182);
+      if(y+lines.length*4.5>272){doc.addPage();page++;header();y=48;}
+      doc.setFontSize(8.5);doc.setTextColor(146,64,14);doc.text(lines,14,y);y+=lines.length*4.5+2;
+    }
   }
   if(y>240){doc.addPage();page++;header();y=50;}
   y+=8;doc.setFontSize(14);doc.setTextColor(10,30,58);doc.text("Domain Information (WHOIS)",12,y);y+=8;
@@ -332,7 +387,6 @@ async function downloadPDF(){
   if(window.File&&navigator.canShare){var f=new File([blob],name,{type:"application/pdf"});if(navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:"STONE SECURITY Report"});$("dlMsg").textContent="PDF ready.";return;}catch(e){if(e&&e.name==="AbortError")return;}}}
   doc.save(name);$("dlMsg").textContent="PDF created.";
 }
-/* ===== EMAIL ICON + PASSWORD EYE ===== */
 document.querySelectorAll('input[type="email"], input[type="password"]').forEach(function(inp){
   var wrap=document.createElement("div");wrap.className="field";
   inp.parentNode.insertBefore(wrap,inp);wrap.appendChild(inp);
