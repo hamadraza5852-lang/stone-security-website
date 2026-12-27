@@ -163,8 +163,8 @@ input::placeholder{color:#cbd5e1}
       <option value="Vercel">Vercel</option>
       <option value="Netlify">Netlify</option>
       <option value="GitHub Pages">GitHub Pages</option>
-      <option value="Shopify">Shopify</option>
-      <option value="Wix">Wix</option>
+      <option value="【entity-Shopify¦canonical_name=Shopify】">【entity-Shopify¦canonical_name=Shopify】</option>
+      <option value="【entity-Wix¦canonical_name=Wix】">【entity-Wix¦canonical_name=Wix】</option>
       <option value="Blogger">Blogger</option>
       <option value="Other">Other</option>
     </select>
@@ -198,231 +198,43 @@ var SUPABASE_URL = "https://ferbmxwqnawvhkhegjso.supabase.co";
 var SUPABASE_KEY = "sb_publishable_IT4STBhn5HDDPcfKHbOilQ_dFHnsoQn";
 var ADMIN_EMAIL = "hamadraza5852+stone@gmail.com";
 var SERVER_URL = "https://stone-security-server.vercel.app/check";
-
 var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 var CURRENT_USER = null;
 var LAST_URL = "", LAST_PLATFORM = "", LAST_GRADE = "", LAST_SCORE = 0, LAST_SECURE = 0, LAST_RISK = 0, LAST_CHECKS = [], LAST_WHO = "";
 var SCANNING = false;
-
-function $(id) { return document.getElementById(id); }
-function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-function clearNode(n) { while (n.firstChild) n.removeChild(n.firstChild); }
-function setMsg(id, t) { $(id).textContent = t || ""; }
-function isEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
-function fmtDate(iso) { if (!iso) return ""; var d = new Date(iso), m = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]; return d.getDate() + " " + m[d.getMonth()] + " " + d.getFullYear(); }
-
-/* ===== STRONG PASSWORD ===== */
-function pwProblems(p) {
-  var list = [];
-  if (p.length < 8) list.push("8+ characters");
-  if (!/[A-Z]/.test(p)) list.push("one CAPITAL letter (A-Z)");
-  if (!/[a-z]/.test(p)) list.push("one small letter (a-z)");
-  if (!/[0-9]/.test(p)) list.push("one number (0-9)");
-  if (!/[^A-Za-z0-9]/.test(p)) list.push("one symbol like @ # $ !");
-  return list;
-}
-function isStrong(p) { return pwProblems(p).length === 0; }
-function showPwRules() {
-  var p = $("signupPassword").value;
-  var rules = [
-    ["8+ characters", p.length >= 8],
-    ["CAPITAL letter A-Z", /[A-Z]/.test(p)],
-    ["small letter a-z", /[a-z]/.test(p)],
-    ["number 0-9", /[0-9]/.test(p)],
-    ["symbol @ # $ !", /[^A-Za-z0-9]/.test(p)]
-  ];
-  var box = $("pwRules"); clearNode(box);
-  rules.forEach(function(r){
-    var s = el("span", r[1] ? "ok" : "", (r[1] ? "✓ " : "✗ ") + r[0]);
-    box.appendChild(s);
-    box.appendChild(document.createElement("br"));
-  });
-}
-
-var PAGES = ["page1","pageLogin","pageSignup","pageCheckEmail","pageForgot","pageReports","pageAdmin","page2"];
-function showPage(id) { PAGES.forEach(function(p){ $(p).classList.add("hide"); }); $(id).classList.remove("hide"); window.scrollTo(0,0); }
-function goHome() { showPage("page1"); renderUserUI(); }
-function openLogin() { setMsg("loginMsg",""); showPage("pageLogin"); }
-function openSignup() { setMsg("signupMsg",""); showPwRules(); showPage("pageSignup"); }
-function openForgot() { $("forgotEmail").value = $("loginEmail").value; showPage("pageForgot"); }
-function flash(t) { var f = $("flash"); f.textContent = t; f.className = "flash"; setTimeout(function(){ f.className = "flash hide"; }, 8000); }
-function isAdmin() { return !!(CURRENT_USER && CURRENT_USER.email.toLowerCase() === ADMIN_EMAIL); }
-
-async function loadAccount() {
-  if (!CURRENT_USER) return { state: "off" };
-  if (isAdmin()) return { state: "on", expires: null };
-  var r = await sb.from("subscriptions").select("status, expires_at").eq("user_id", CURRENT_USER.id).maybeSingle();
-  if (r.error || !r.data || r.data.status !== "on") return { state: "off" };
-  if (r.data.expires_at && new Date(r.data.expires_at) <= new Date()) return { state: "expired" };
-  return { state: "on", expires: r.data.expires_at };
-}
-
-async function renderUserUI() {
-  if (CURRENT_USER) {
-    $("userEmail").textContent = "Logged in: " + CURRENT_USER.email;
-    $("userBar").classList.remove("hide");
-    $("adminBtn").classList.toggle("hide", !isAdmin());
-    $("tapBtn").classList.remove("hide");
-    $("signupBtn").classList.add("hide");
-    var acc = await loadAccount(), b = $("accBadge");
-    if (acc.state === "on") { b.className = "badge on"; b.textContent = acc.expires ? "Account ON until " + fmtDate(acc.expires) : "Account ON"; }
-    else if (acc.state === "expired") { b.className = "badge off"; b.textContent = "Account EXPIRED - contact STONE SECURITY"; }
-    else { b.className = "badge off"; b.textContent = "Account OFF - contact STONE SECURITY to activate"; }
-  } else {
-    $("userBar").classList.add("hide");
-    $("tapBtn").classList.add("hide");
-    $("signupBtn").classList.remove("hide");
-  }
-}
-
-async function checkUser() {
-  var r = await sb.auth.getSession();
-  CURRENT_USER = (r.data && r.data.session) ? r.data.session.user : null;
-  await renderUserUI();
-}
-sb.auth.onAuthStateChange(function(){ setTimeout(checkUser, 0); });
-window.addEventListener("load", async function(){
-  await checkUser();
-  if (/access_token=/.test(location.hash) && CURRENT_USER) { flash("Email confirmed. You are logged in."); }
-  if (location.hash) { try { history.replaceState(null, "", location.pathname); } catch(e){} }
-});
-
-async function doSignup() {
-  var email = $("signupEmail").value.trim(), p1 = $("signupPassword").value, p2 = $("signupPassword2").value;
-  if (!isEmail(email)) return setMsg("signupMsg", "Enter a valid email address.");
-  if (!isStrong(p1)) return setMsg("signupMsg", "Weak password. Account will not be created. Add: " + pwProblems(p1).join(", ") + ". Example: Stone@123");
-  if (p1 !== p2) return setMsg("signupMsg", "The two passwords do not match.");
-  if (!$("signupTerms").checked) return setMsg("signupMsg", "Please tick the agreement box.");
-  setMsg("signupMsg", "Creating account...");
-  var r = await sb.auth.signUp({ email: email, password: p1, options: { emailRedirectTo: location.origin + location.pathname } });
-  if (r.error) return setMsg("signupMsg", r.error.message);
-  if (r.data.user && r.data.user.identities && r.data.user.identities.length === 0) return setMsg("signupMsg", "This email is already registered. Please login.");
-  if (r.data.session) { await checkUser(); goHome(); flash("Account created. You are logged in."); }
-  else { $("pendingEmail").textContent = email; $("loginEmail").value = email; showPage("pageCheckEmail"); }
-}
-
-async function doLogin() {
-  var email = $("loginEmail").value.trim(), pass = $("loginPassword").value;
-  if (!isEmail(email) || !pass) return setMsg("loginMsg", "Enter your email and password.");
-  if (!isStrong(pass)) return setMsg("loginMsg", "Weak password. Login is blocked. Only a strong password works: 8+ characters, CAPITAL letter, small letter, number and symbol @ # $ !. If your old password is weak, tap Forgot password and make a strong one.");
-  setMsg("loginMsg", "Logging in...");
-  var r = await sb.auth.signInWithPassword({ email: email, password: pass });
-  if (r.error) return setMsg("loginMsg", /not confirmed/i.test(r.error.message) ? "Your email is not confirmed yet." : (/invalid login/i.test(r.error.message) ? "Wrong email or password." : r.error.message));
-  $("loginPassword").value = "";
-  await checkUser(); goHome();
-}
-
-async function sendReset() {
-  var email = $("forgotEmail").value.trim();
-  if (!isEmail(email)) return setMsg("forgotMsg", "Enter a valid email address.");
-  var r = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
-  setMsg("forgotMsg", r.error ? r.error.message : "If this email has an account, a reset link was sent.");
-}
-
-async function logout() {
-  try { await sb.auth.signOut(); } catch(e){}
-  CURRENT_USER = null; LAST_CHECKS = [];
-  $("reportWrap").classList.add("hide");
-  goHome();
-}
-
-/* ===== ADMIN: CHOOSE ACCESS ===== */
-async function openAdmin() { if (!isAdmin()) return; showPage("pageAdmin"); loadAdmin(); }
-async function loadAdmin() {
-  var list = $("adminList"); clearNode(list); list.appendChild(el("p", "small", "Loading..."));
-  var r = await sb.from("subscriptions").select("user_id, email, status, expires_at, created_at").order("created_at", { ascending: true });
-  clearNode(list);
-  if (r.error) return list.appendChild(el("p", "small", r.error.message));
-  if (!r.data.length) return list.appendChild(el("p", "small", "No users yet."));
-  r.data.forEach(function(u){
-    var on = u.status === "on" && (!u.expires_at || new Date(u.expires_at) > new Date());
-    var card = el("div", "savedItem");
-    card.appendChild(el("b", "", u.email));
-    card.appendChild(document.createElement("br"));
-    card.appendChild(document.createTextNode("Status: " + (on ? "ON" : "OFF") + (on && u.expires_at ? " until " + fmtDate(u.expires_at) : "")));
-    var choose = el("button", "btnBig", "CHOOSE ACCESS");
-    var months = el("div", "hide");
-    for (var m = 1; m <= 12; m++) {
-      (function(mm){
-        var b = el("button", "btnBack", mm === 12 ? "1 YEAR" : mm + (mm === 1 ? " month" : " months"));
-        b.onclick = function(){ setAccess(u.user_id, mm); };
-        months.appendChild(b);
-      })(m);
-    }
-    choose.onclick = function(){ months.classList.toggle("hide"); };
-    var off = el("button", "btnBack", "TURN OFF");
-    off.onclick = function(){ setAccess(u.user_id, 0); };
-    card.appendChild(choose);
-    card.appendChild(months);
-    card.appendChild(off);
-    list.appendChild(card);
-  });
-}
-async function setAccess(userId, months) {
-  if (!isAdmin()) return;
-  setMsg("adminMsg", "Saving...");
-  var patch = months === 0 ? { status: "off" } : { status: "on", expires_at: new Date(Date.now() + months * 30 * 86400000).toISOString() };
-  var r = await sb.from("subscriptions").update(patch).eq("user_id", userId);
-  if (r.error) return setMsg("adminMsg", r.error.message);
-  setMsg("adminMsg", months === 0 ? "Done. Account is now OFF." : "Done. Account ON for " + (months === 12 ? "1 YEAR" : months + " month(s)") + ".");
-  loadAdmin();
-}
-
-/* ===== MY REPORTS: SHARE + DELETE ===== */
-async function shareReport(x) {
-  var text = "STONE SECURITY Report\nWebsite: " + x.website + "\nGrade: " + x.grade + " | Score: " + x.score + "/100\nSecure: " + x.secure_count + " | Risk: " + x.risk_count + "\nDate: " + new Date(x.created_at).toLocaleString();
-  if (navigator.share) {
-    try { await navigator.share({ title: "STONE SECURITY Report", text: text }); setMsg("reportsMsg", "Shared."); return; }
-    catch(e) { if (e && e.name === "AbortError") return; }
-  }
-  try { await navigator.clipboard.writeText(text); } catch(e){}
-  setMsg("reportsMsg", "Report copied. WhatsApp is opening, paste or send it there.");
-  window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
-}
-
-async function openReports() {
-  showPage("pageReports");
-  var list = $("reportsList"); clearNode(list); list.appendChild(el("p", "small", "Loading reports..."));
-  var r = await sb.from("reports").select("id, website, grade, score, secure_count, risk_count, created_at").order("created_at", { ascending: false }).limit(50);
-  clearNode(list);
-  if (r.error) return list.appendChild(el("p", "small", r.error.message));
-  if (!r.data.length) return list.appendChild(el("p", "small", "No saved reports yet. Check a website first."));
-  r.data.forEach(function(x){
-    var c = el("div", "savedItem");
-    c.appendChild(el("b", "", x.website));
-    c.appendChild(document.createElement("br"));
-    c.appendChild(document.createTextNode("Grade: " + x.grade + " | Score: " + x.score + "/100"));
-    c.appendChild(document.createElement("br"));
-    c.appendChild(document.createTextNode("Secure: " + x.secure_count + " | Risk: " + x.risk_count));
-    c.appendChild(document.createElement("br"));
-    c.appendChild(document.createTextNode(new Date(x.created_at).toLocaleString()));
-    var share = el("button", "btnBig", "SHARE");
-    share.onclick = function(){ shareReport(x); };
-    var del = el("button", "btnRed", "DELETE");
-    del.onclick = async function(){
-      if (del.textContent === "DELETE") { del.textContent = "TAP AGAIN TO DELETE"; return; }
-      del.textContent = "DELETING...";
-      var d = await sb.from("reports").delete().eq("id", x.id).eq("user_id", CURRENT_USER.id).select("id");
-      if (d.error) { del.textContent = "DELETE"; setMsg("reportsMsg", "Could not delete: " + d.error.message); }
-      else if (!d.data || d.data.length === 0) { del.textContent = "DELETE"; setMsg("reportsMsg", "Could not delete. Supabase delete permission is still missing."); }
-      else { c.remove(); setMsg("reportsMsg", "Report deleted."); }
-    };
-    c.appendChild(share);
-    c.appendChild(del);
-    list.appendChild(c);
-  });
-}
-
-/* ===== SCANNER ===== */
-async function openScanner() {
-  await checkUser();
-  if (!CURRENT_USER) return openLogin();
-  var acc = await loadAccount();
-  if (acc.state !== "on") return alert("Your account is OFF. Please contact STONE SECURITY to activate it.");
-  showPage("page2");
-}
-
-var NAMES = [
+function $(id){return document.getElementById(id);}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function clearNode(n){while(n.firstChild)n.removeChild(n.firstChild);}
+function setMsg(id,t){$(id).textContent=t||"";}
+function isEmail(v){return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);}
+function fmtDate(iso){if(!iso)return "";var d=new Date(iso),m=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];return d.getDate()+" "+m[d.getMonth()]+" "+d.getFullYear();}
+function pwProblems(p){var list=[];if(p.length<8)list.push("8+ characters");if(!/[A-Z]/.test(p))list.push("one CAPITAL letter (A-Z)");if(!/[a-z]/.test(p))list.push("one small letter (a-z)");if(!/[0-9]/.test(p))list.push("one number (0-9)");if(!/[^A-Za-z0-9]/.test(p))list.push("one symbol like @ # $ !");return list;}
+function isStrong(p){return pwProblems(p).length===0;}
+function showPwRules(){var p=$("signupPassword").value;var rules=[["8+ characters",p.length>=8],["CAPITAL letter A-Z",/[A-Z]/.test(p)],["small letter a-z",/[a-z]/.test(p)],["number 0-9",/[0-9]/.test(p)],["symbol @ # $ !",/[^A-Za-z0-9]/.test(p)]];var box=$("pwRules");clearNode(box);rules.forEach(function(r){box.appendChild(el("span",r[1]?"ok":"",(r[1]?"✓ ":"✗ ")+r[0]));box.appendChild(document.createElement("br"));});}
+var PAGES=["page1","pageLogin","pageSignup","pageCheckEmail","pageForgot","pageReports","pageAdmin","page2"];
+function showPage(id){PAGES.forEach(function(p){$(p).classList.add("hide");});$(id).classList.remove("hide");window.scrollTo(0,0);}
+function goHome(){showPage("page1");renderUserUI();}
+function openLogin(){setMsg("loginMsg","");showPage("pageLogin");}
+function openSignup(){setMsg("signupMsg","");showPwRules();showPage("pageSignup");}
+function openForgot(){$("forgotEmail").value=$("loginEmail").value;showPage("pageForgot");}
+function flash(t){var f=$("flash");f.textContent=t;f.className="flash";setTimeout(function(){f.className="flash hide";},8000);}
+function isAdmin(){return !!(CURRENT_USER&&CURRENT_USER.email.toLowerCase()===ADMIN_EMAIL);}
+async function loadAccount(){if(!CURRENT_USER)return{state:"off"};if(isAdmin())return{state:"on",expires:null};var r=await sb.from("subscriptions").select("status, expires_at").eq("user_id",CURRENT_USER.id).maybeSingle();if(r.error||!r.data||r.data.status!=="on")return{state:"off"};if(r.data.expires_at&&new Date(r.data.expires_at)<=new Date())return{state:"expired"};return{state:"on",expires:r.data.expires_at};}
+async function renderUserUI(){if(CURRENT_USER){$("userEmail").textContent="Logged in: "+CURRENT_USER.email;$("userBar").classList.remove("hide");$("adminBtn").classList.toggle("hide",!isAdmin());$("tapBtn").classList.remove("hide");$("signupBtn").classList.add("hide");var acc=await loadAccount(),b=$("accBadge");if(acc.state==="on"){b.className="badge on";b.textContent=acc.expires?"Account ON until "+fmtDate(acc.expires):"Account ON";}else if(acc.state==="expired"){b.className="badge off";b.textContent="Account EXPIRED - contact STONE SECURITY";}else{b.className="badge off";b.textContent="Account OFF - contact STONE SECURITY to activate";}}else{$("userBar").classList.add("hide");$("tapBtn").classList.add("hide");$("signupBtn").classList.remove("hide");}}
+async function checkUser(){var r=await sb.auth.getSession();CURRENT_USER=(r.data&&r.data.session)?r.data.session.user:null;await renderUserUI();}
+sb.auth.onAuthStateChange(function(){setTimeout(checkUser,0);});
+window.addEventListener("load",async function(){await checkUser();if(/access_token=/.test(location.hash)&&CURRENT_USER)flash("Email confirmed. You are logged in.");if(location.hash){try{history.replaceState(null,"",location.pathname);}catch(e){}}});
+async function doSignup(){var email=$("signupEmail").value.trim(),p1=$("signupPassword").value,p2=$("signupPassword2").value;if(!isEmail(email))return setMsg("signupMsg","Enter a valid email address.");if(!isStrong(p1))return setMsg("signupMsg","Weak password. Account will not be created. Add: "+pwProblems(p1).join(", ")+". Example: Stone@123");if(p1!==p2)return setMsg("signupMsg","The two passwords do not match.");if(!$("signupTerms").checked)return setMsg("signupMsg","Please tick the agreement box.");setMsg("signupMsg","Creating account...");var r=await sb.auth.signUp({email:email,password:p1,options:{emailRedirectTo:location.origin+location.pathname}});if(r.error)return setMsg("signupMsg",r.error.message);if(r.data.user&&r.data.user.identities&&r.data.user.identities.length===0)return setMsg("signupMsg","This email is already registered. Please login.");if(r.data.session){await checkUser();goHome();flash("Account created. You are logged in.");}else{$("pendingEmail").textContent=email;$("loginEmail").value=email;showPage("pageCheckEmail");}}
+async function doLogin(){var email=$("loginEmail").value.trim(),pass=$("loginPassword").value;if(!isEmail(email)||!pass)return setMsg("loginMsg","Enter your email and password.");if(!isStrong(pass))return setMsg("loginMsg","Weak password. Login is blocked. Only a strong password works: 8+ characters, CAPITAL letter, small letter, number and symbol @ # $ !. If your old password is weak, tap Forgot password and make a strong one.");setMsg("loginMsg","Logging in...");var r=await sb.auth.signInWithPassword({email:email,password:pass});if(r.error)return setMsg("loginMsg",/not confirmed/i.test(r.error.message)?"Your email is not confirmed yet.":(/invalid login/i.test(r.error.message)?"Wrong email or password.":r.error.message));$("loginPassword").value="";await checkUser();goHome();}
+async function sendReset(){var email=$("forgotEmail").value.trim();if(!isEmail(email))return setMsg("forgotMsg","Enter a valid email address.");var r=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});setMsg("forgotMsg",r.error?r.error.message:"If this email has an account, a reset link was sent.");}
+async function logout(){try{await sb.auth.signOut();}catch(e){}CURRENT_USER=null;LAST_CHECKS=[];$("reportWrap").classList.add("hide");goHome();}
+async function openAdmin(){if(!isAdmin())return;showPage("pageAdmin");loadAdmin();}
+async function loadAdmin(){var list=$("adminList");clearNode(list);list.appendChild(el("p","small","Loading..."));var r=await sb.from("subscriptions").select("user_id, email, status, expires_at, created_at").order("created_at",{ascending:true});clearNode(list);if(r.error)return list.appendChild(el("p","small",r.error.message));if(!r.data.length)return list.appendChild(el("p","small","No users yet."));r.data.forEach(function(u){var on=u.status==="on"&&(!u.expires_at||new Date(u.expires_at)>new Date());var card=el("div","savedItem");card.appendChild(el("b","",u.email));card.appendChild(document.createElement("br"));card.appendChild(document.createTextNode("Status: "+(on?"ON":"OFF")+(on&&u.expires_at?" until "+fmtDate(u.expires_at):"")));var choose=el("button","btnBig","CHOOSE ACCESS");var months=el("div","hide");for(var m=1;m<=12;m++){(function(mm){var b=el("button","btnBack",mm===12?"1 YEAR":mm+(mm===1?" month":" months"));b.onclick=function(){setAccess(u.user_id,mm);};months.appendChild(b);})(m);}choose.onclick=function(){months.classList.toggle("hide");};var off=el("button","btnBack","TURN OFF");off.onclick=function(){setAccess(u.user_id,0);};card.appendChild(choose);card.appendChild(months);card.appendChild(off);list.appendChild(card);});}
+async function setAccess(userId,months){if(!isAdmin())return;setMsg("adminMsg","Saving...");var patch=months===0?{status:"off"}:{status:"on",expires_at:new Date(Date.now()+months*30*86400000).toISOString()};var r=await sb.from("subscriptions").update(patch).eq("user_id",userId);if(r.error)return setMsg("adminMsg",r.error.message);setMsg("adminMsg",months===0?"Done. Account is now OFF.":"Done. Account ON for "+(months===12?"1 YEAR":months+" month(s)")+".");loadAdmin();}
+async function shareReport(x){var text="STONE SECURITY Report\nWebsite: "+x.website+"\nGrade: "+x.grade+" | Score: "+x.score+"/100\nSecure: "+x.secure_count+" | Risk: "+x.risk_count+"\nDate: "+new Date(x.created_at).toLocaleString();if(navigator.share){try{await navigator.share({title:"STONE SECURITY Report",text:text});setMsg("reportsMsg","Shared.");return;}catch(e){if(e&&e.name==="AbortError")return;}}try{await navigator.clipboard.writeText(text);}catch(e){}setMsg("reportsMsg","Report copied. WhatsApp is opening, paste or send it there.");window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank");}
+async function openReports(){showPage("pageReports");var list=$("reportsList");clearNode(list);list.appendChild(el("p","small","Loading reports..."));var r=await sb.from("reports").select("id, website, grade, score, secure_count, risk_count, created_at").order("created_at",{ascending:false}).limit(50);clearNode(list);if(r.error)return list.appendChild(el("p","small",r.error.message));if(!r.data.length)return list.appendChild(el("p","small","No saved reports yet. Check a website first."));r.data.forEach(function(x){var c=el("div","savedItem");c.appendChild(el("b","",x.website));c.appendChild(document.createElement("br"));c.appendChild(document.createTextNode("Grade: "+x.grade+" | Score: "+x.score+"/100"));c.appendChild(document.createElement("br"));c.appendChild(document.createTextNode("Secure: "+x.secure_count+" | Risk: "+x.risk_count));c.appendChild(document.createElement("br"));c.appendChild(document.createTextNode(new Date(x.created_at).toLocaleString()));var share=el("button","btnBig","SHARE");share.onclick=function(){shareReport(x);};var del=el("button","btnRed","DELETE");del.onclick=async function(){if(del.textContent==="DELETE"){del.textContent="TAP AGAIN TO DELETE";return;}del.textContent="DELETING...";var d=await sb.from("reports").delete().eq("id",x.id).eq("user_id",CURRENT_USER.id).select("id");if(d.error){del.textContent="DELETE";setMsg("reportsMsg","Could not delete: "+d.error.message);}else if(!d.data||d.data.length===0){del.textContent="DELETE";setMsg("reportsMsg","Could not delete. Supabase delete permission is still missing.");}else{c.remove();setMsg("reportsMsg","Report deleted.");}};c.appendChild(share);c.appendChild(del);list.appendChild(c);});}
+async function openScanner(){await checkUser();if(!CURRENT_USER)return openLogin();var acc=await loadAccount();if(acc.state!=="on")return alert("Your account is OFF. Please contact STONE SECURITY to activate it.");showPage("page2");}
+var NAMES=[
 "1. HTTPS Check","2. Phishing Check","3. Dash Typosquat Check","4. Typosquat Domain Check","5. Long URL Attack Check","6. Subdomain Attack Check","7. IP-Based URL Check","8. Short Link Check","9. Double Slash Check","10. Port Check",
 "11. SSL Valid Check","12. Domain Age Check","13. Suspicious Words Check","14. Multiple Dots Check","15. Numbers in Domain Check","16. Homograph Check","17. Redirect Check","18. Login Page Check","19. Password Form Check","20. Popup Check",
 "21. Ads Check","22. External Links Check","23. Image Links Check","24. Contact Page Check","25. Privacy Policy Check","26. Terms Page Check","27. Social Links Check","28. Copyright Check","29. Sitemap Check","30. Robots.txt Check",
@@ -432,184 +244,103 @@ var NAMES = [
 "61. Database File Exposed","62. Log File Exposed","63. PHP Info Exposed","64. Server Status Page Exposed","65. Upload Folder Exposed","66. Test Page Exposed","67. WordPress Detected","68. WordPress Version Exposed","69. WordPress Login Page Exposed","70. WordPress User Enumeration",
 "71. WordPress XML-RPC Enabled","72. WordPress Readme Exposed","73. WordPress Uploads Listing","74. WordPress Plugin Folder Exposed","75. MX Record Missing","76. CAA Record Missing","77. Subdomain Takeover Risk","78. Email Spoofing Risk","79. HTTP to HTTPS Redirect Missing","80. HSTS Preload Missing",
 "81. Clickjacking Frame Protection Missing","82. CORS Wildcard Exposure","83. Server Version Exposed","84. X-Powered-By Exposed","85. DS Store File Exposed","86. Robots Sensitive Path Exposed","87. Open Redirect Risk","88. Insecure Form Action","89. Password Form GET Method","90. Password Autocomplete Enabled",
-"91. External Script Without SRI","92. Outdated jQuery Version","93. Meta Generator Exposed","94. Email Address Exposed","95. Internal IP Exposed in Page","96. API Key Pattern Exposed","97. Private Key Exposed in Page","98. Debug Mode Enabled","99. Source Map Exposed","100. .well-known Security.txt Missing"
-];
-
-function normName(s) { return String(s || "").replace(/^\s*\d+\s*[.)-]?\s*/, "").trim().toLowerCase(); }
-function mapChecks(serverChecks) {
-  var exact = {};
-  serverChecks.forEach(function(c){ exact[normName(c.name)] = String(c.status || "").toUpperCase(); });
-  return NAMES.map(function(n, i){
-    var st = exact[normName(n)];
-    if (!st) for (var b = 0; b < serverChecks.length; b++) if (n.indexOf(serverChecks[b].name) > -1) st = String(serverChecks[b].status || "").toUpperCase();
-    if (!st && serverChecks.length === 100) st = String(serverChecks[i].status || "").toUpperCase();
-    return [n, st === "SECURE" ? "SECURE" : "RISK"];
-  });
-}
-function renderChecks(id, arr) {
-  var host = $(id); clearNode(host);
-  arr.forEach(function(c){
-    var row = el("div", "row");
-    row.appendChild(el("span", "", c[0]));
-    row.appendChild(el("span", "tag " + c[1], c[1]));
-    host.appendChild(row);
-  });
-}
-
-async function getWhois(host) {
-  var parts = host.replace(/^www\./, "").split(".");
-  var domain = parts.slice(-2).join(".");
-  try {
-    var r = await fetch("https://rdap.org/domain/" + encodeURIComponent(domain));
-    if (!r.ok) throw 0;
-    var j = await r.json(), ev = {};
-    (j.events || []).forEach(function(e){ ev[e.eventAction] = e.eventDate; });
-    var ns = (j.nameservers || []).map(function(n){ return String(n.ldhName || "").toLowerCase(); }).join(", ");
-    return "Domain: " + domain + "\nCreated: " + fmtDate(ev.registration) + "\nUpdated: " + fmtDate(ev["last changed"]) + "\nExpires: " + fmtDate(ev.expiration) + "\nNameservers: " + (ns || "Not available") + "\nStatus: " + ((j.status || []).join(", ") || "Not available");
-  } catch(e) {
-    return "Domain: " + domain + "\nWHOIS data not available for this domain.";
-  }
-}
-
-async function checkSite() {
-  if (SCANNING) return;
+"91. External Script Without SRI","92. Outdated jQuery Version","93. Meta Generator Exposed","94. Email Address Exposed","95. Internal IP Exposed in Page","96. API Key Pattern Exposed","97. Private Key Exposed in Page","98. Debug Mode Enabled","99. Source Map Exposed","100. .well-known Security.txt Missing"];
+function normName(s){return String(s||"").replace(/^\s*\d+\s*[.)-]?\s*/,"").trim().toLowerCase();}
+function mapChecks(serverChecks){var exact={};serverChecks.forEach(function(c){exact[normName(c.name)]=String(c.status||"").toUpperCase();});return NAMES.map(function(n,i){var st=exact[normName(n)];if(!st)for(var b=0;b<serverChecks.length;b++)if(n.indexOf(serverChecks[b].name)>-1)st=String(serverChecks[b].status||"").toUpperCase();if(!st&&serverChecks.length===100)st=String(serverChecks[i].status||"").toUpperCase();return[n,st==="SECURE"?"SECURE":"RISK"];});}
+function renderChecks(id,arr){var host=$(id);clearNode(host);arr.forEach(function(c){var row=el("div","row");row.appendChild(el("span","",c[0]));row.appendChild(el("span","tag "+c[1],c[1]));host.appendChild(row);});}
+async function getWhois(host){var parts=host.replace(/^www\./,"").split(".");var domain=parts.slice(-2).join(".");try{var r=await fetch("https://rdap.org/domain/"+encodeURIComponent(domain));if(!r.ok)throw 0;var j=await r.json(),ev={};(j.events||[]).forEach(function(e){ev[e.eventAction]=e.eventDate;});var ns=(j.nameservers||[]).map(function(n){return String(n.ldhName||"").toLowerCase();}).join(", ");return "Domain: "+domain+"\nCreated: "+fmtDate(ev.registration)+"\nUpdated: "+fmtDate(ev["last changed"])+"\nExpires: "+fmtDate(ev.expiration)+"\nNameservers: "+(ns||"Not available")+"\nStatus: "+((j.status||[]).join(", ")||"Not available");}catch(e){return "Domain: "+domain+"\nWHOIS data not available for this domain.";}}
+async function checkSite(){
+  if(SCANNING)return;
   await checkUser();
-  if (!CURRENT_USER) return openLogin();
-  var acc = await loadAccount();
-  if (acc.state !== "on") return alert("Your account is OFF. Please contact STONE SECURITY.");
-  var t = $("urlInput").value.trim().replace(/\s+/g, "");
-  if (!t) return alert("Enter your website.");
-  if (!/^https?:\/\//i.test(t)) t = "https://" + t;
-  var u;
-  try { u = new URL(t); } catch(e) { return alert("That does not look like a valid website address."); }
-  var platform = $("platformSelect").value;
-  if (!platform) return alert("Select Platform");
-  if (!$("scanConsent").checked) return alert("Please confirm that you own this website or have permission to scan it.");
-
-  SCANNING = true;
-  var btn = $("scanBtn"); btn.disabled = true; btn.textContent = "SCANNING... PLEASE WAIT";
-  setMsg("scanMsg", "Running 100 checks. Do not close the app.");
-  $("reportWrap").classList.add("hide");
-  try {
-    var results = await Promise.all([
-      fetch(SERVER_URL + "?url=" + encodeURIComponent(u.href) + "&consent=1").then(function(r){ return r.json(); }).catch(function(){ return null; }),
-      getWhois(u.hostname)
-    ]);
-    var sj = results[0];
-    if (!sj || !sj.checks || sj.checks.length < 50) { alert("The scan could not finish. Please try again."); return; }
-    LAST_CHECKS = mapChecks(sj.checks);
-    LAST_SECURE = LAST_CHECKS.filter(function(c){ return c[1] === "SECURE"; }).length;
-    LAST_RISK = 100 - LAST_SECURE;
-    LAST_SCORE = LAST_SECURE;
-    LAST_GRADE = LAST_SCORE >= 90 ? "A" : LAST_SCORE >= 80 ? "B" : LAST_SCORE >= 70 ? "C" : LAST_SCORE >= 50 ? "D" : "F";
-    LAST_URL = u.href; LAST_PLATFORM = platform; LAST_WHO = results[1];
-    var meta = "Website: " + LAST_URL + "\nPlatform: " + platform + "\nGrade: " + LAST_GRADE + " | Score: " + LAST_SCORE + "/100 | Secure: " + LAST_SECURE + " Risk: " + LAST_RISK;
-    $("repMeta").textContent = meta;
-    $("repMeta2").textContent = meta;
-    renderChecks("list1", LAST_CHECKS.slice(0, 50));
-    renderChecks("list2", LAST_CHECKS.slice(50, 100));
-    $("whoBox").textContent = LAST_WHO;
-    $("reportWrap").classList.remove("hide");
-    setMsg("scanMsg", "");
-    var s = await sb.from("reports").insert({ user_id: CURRENT_USER.id, website: LAST_URL, grade: LAST_GRADE, score: LAST_SCORE, secure_count: LAST_SECURE, risk_count: LAST_RISK, checks: LAST_CHECKS });
-    $("saveMsg").textContent = s.error ? "Report not saved: " + s.error.message : "Report saved in MY REPORTS.";
-  } catch(e) {
-    alert("Something went wrong. Please try again.");
-  } finally {
-    SCANNING = false; btn.disabled = false; btn.textContent = "CHECK NOW - 100 CHECKS";
+  if(!CURRENT_USER)return openLogin();
+  var acc=await loadAccount();
+  if(acc.state!=="on")return alert("Your account is OFF. Please contact STONE SECURITY.");
+  var t=$("urlInput").value.trim().replace(/\s+/g,"");
+  if(!t)return alert("Enter your website.");
+  if(!/^https?:\/\//i.test(t))t="https://"+t;
+  var u;try{u=new URL(t);}catch(e){return alert("That does not look like a valid website address.");}
+  var platform=$("platformSelect").value;
+  if(!platform)return alert("Select Platform");
+  /* ===== PLATFORM MATCH CHECK ===== */
+  var host=u.hostname.toLowerCase();
+  var detected="";
+  if(host.endsWith(".netlify.app"))detected="Netlify";
+  else if(host.endsWith(".vercel.app"))detected="Vercel";
+  else if(host.endsWith(".github.io"))detected="GitHub Pages";
+  else if(host.endsWith(".myshopify.com"))detected="Shopify";
+  else if(host.endsWith(".wixsite.com"))detected="Wix";
+  else if(host.endsWith(".blogspot.com"))detected="Blogger";
+  if(detected&&detected!==platform){
+    $("reportWrap").classList.add("hide");
+    alert("Your selected platform doesn't match.\n\nThis website is on "+detected+", but you selected "+platform+".\n\nPlease select "+detected+" and try again.");
+    return;
   }
+  if(!$("scanConsent").checked)return alert("Please confirm that you own this website or have permission to scan it.");
+  SCANNING=true;var btn=$("scanBtn");btn.disabled=true;btn.textContent="SCANNING... PLEASE WAIT";
+  setMsg("scanMsg","Running 100 checks. Do not close the app.");$("reportWrap").classList.add("hide");
+  try{
+    var results=await Promise.all([fetch(SERVER_URL+"?url="+encodeURIComponent(u.href)+"&consent=1").then(function(r){return r.json();}).catch(function(){return null;}),getWhois(u.hostname)]);
+    var sj=results[0];
+    if(!sj||!sj.checks||sj.checks.length<50){alert("The scan could not finish. Please try again.");return;}
+    LAST_CHECKS=mapChecks(sj.checks);
+    LAST_SECURE=LAST_CHECKS.filter(function(c){return c[1]==="SECURE";}).length;
+    LAST_RISK=100-LAST_SECURE;LAST_SCORE=LAST_SECURE;
+    LAST_GRADE=LAST_SCORE>=90?"A":LAST_SCORE>=80?"B":LAST_SCORE>=70?"C":LAST_SCORE>=50?"D":"F";
+    LAST_URL=u.href;LAST_PLATFORM=platform;LAST_WHO=results[1];
+    var meta="Website: "+LAST_URL+"\nPlatform: "+platform+"\nGrade: "+LAST_GRADE+" | Score: "+LAST_SCORE+"/100 | Secure: "+LAST_SECURE+" Risk: "+LAST_RISK;
+    $("repMeta").textContent=meta;$("repMeta2").textContent=meta;
+    renderChecks("list1",LAST_CHECKS.slice(0,50));renderChecks("list2",LAST_CHECKS.slice(50,100));
+    $("whoBox").textContent=LAST_WHO;$("reportWrap").classList.remove("hide");setMsg("scanMsg","");
+    var s=await sb.from("reports").insert({user_id:CURRENT_USER.id,website:LAST_URL,grade:LAST_GRADE,score:LAST_SCORE,secure_count:LAST_SECURE,risk_count:LAST_RISK,checks:LAST_CHECKS});
+    $("saveMsg").textContent=s.error?"Report not saved: "+s.error.message:"Report saved in MY REPORTS.";
+  }catch(e){alert("Something went wrong. Please try again.");}
+  finally{SCANNING=false;btn.disabled=false;btn.textContent="CHECK NOW - 100 CHECKS";}
 }
-
-/* ===== PDF ===== */
-async function downloadPDF() {
-  if (!LAST_CHECKS.length) { $("dlMsg").textContent = "Run a check first."; return; }
-  var doc = new window.jspdf.jsPDF(), page = 1, y = 0;
-  function header() {
-    doc.setFillColor(10,30,58); doc.rect(0,0,210,30,"F");
-    doc.setFillColor(0,174,239); doc.rect(0,30,210,3,"F");
-    doc.setFontSize(20); doc.setTextColor(255,255,255); doc.text("STONE SECURITY", 12, 14);
-    doc.setFontSize(10); doc.setTextColor(250,204,21); doc.text("SECURE  |  DETECT  |  PROTECT", 12, 21);
-    doc.setTextColor(255,255,255); doc.text("Website Security Report", 145, 14); doc.text("100 Checks", 145, 21);
-    doc.setFillColor(10,30,58); doc.rect(0,282,210,15,"F");
-    doc.setFontSize(9); doc.setTextColor(255,255,255);
-    doc.text("STONE SECURITY - Automated checks, not a guarantee", 12, 291);
-    doc.text("Page " + page, 188, 291);
-  }
+async function downloadPDF(){
+  if(!LAST_CHECKS.length){$("dlMsg").textContent="Run a check first.";return;}
+  var doc=new window.jspdf.jsPDF(),page=1,y=0;
+  function header(){doc.setFillColor(10,30,58);doc.rect(0,0,210,30,"F");doc.setFillColor(0,174,239);doc.rect(0,30,210,3,"F");doc.setFontSize(20);doc.setTextColor(255,255,255);doc.text("STONE SECURITY",12,14);doc.setFontSize(10);doc.setTextColor(250,204,21);doc.text("SECURE  |  DETECT  |  PROTECT",12,21);doc.setTextColor(255,255,255);doc.text("Website Security Report",145,14);doc.text("100 Checks",145,21);doc.setFillColor(10,30,58);doc.rect(0,282,210,15,"F");doc.setFontSize(9);doc.setTextColor(255,255,255);doc.text("STONE SECURITY - Automated checks, not a guarantee",12,291);doc.text("Page "+page,188,291);}
   header();
-  doc.setFontSize(15); doc.setTextColor(10,30,58); doc.text("Is Your Website Really Secure?", 12, 44);
-  doc.setFontSize(11); doc.setTextColor(71,85,105);
-  doc.text("Website: " + LAST_URL.slice(0, 62), 12, 52);
-  doc.text("Platform: " + LAST_PLATFORM, 12, 59);
-  doc.text("Date: " + new Date().toLocaleString(), 12, 66);
-  var cx = 48, cy = 106, radius = 25;
-  doc.setLineWidth(7); doc.setDrawColor(226,232,240); doc.circle(cx, cy, radius, "S");
-  var sc = LAST_SCORE >= 80 ? [34,197,94] : LAST_SCORE >= 50 ? [245,158,11] : [239,68,68];
-  doc.setDrawColor(sc[0], sc[1], sc[2]);
-  var steps = Math.max(1, Math.round(LAST_SCORE * 3.6));
-  for (var a = 0; a < steps; a++) {
-    var a1 = (-90 + a) * Math.PI / 180, a2 = (-90 + a + 1.4) * Math.PI / 180;
-    doc.line(cx + radius * Math.cos(a1), cy + radius * Math.sin(a1), cx + radius * Math.cos(a2), cy + radius * Math.sin(a2));
+  doc.setFontSize(15);doc.setTextColor(10,30,58);doc.text("Is Your Website Really Secure?",12,44);
+  doc.setFontSize(11);doc.setTextColor(71,85,105);
+  doc.text("Website: "+LAST_URL.slice(0,62),12,52);doc.text("Platform: "+LAST_PLATFORM,12,59);doc.text("Date: "+new Date().toLocaleString(),12,66);
+  var cx=48,cy=106,radius=25;
+  doc.setLineWidth(7);doc.setDrawColor(226,232,240);doc.circle(cx,cy,radius,"S");
+  var sc=LAST_SCORE>=80?[34,197,94]:LAST_SCORE>=50?[245,158,11]:[239,68,68];
+  doc.setDrawColor(sc[0],sc[1],sc[2]);
+  var steps=Math.max(1,Math.round(LAST_SCORE*3.6));
+  for(var a=0;a<steps;a++){var a1=(-90+a)*Math.PI/180,a2=(-90+a+1.4)*Math.PI/180;doc.line(cx+radius*Math.cos(a1),cy+radius*Math.sin(a1),cx+radius*Math.cos(a2),cy+radius*Math.sin(a2));}
+  doc.setFontSize(30);doc.setTextColor(10,30,58);doc.text(String(LAST_SCORE),cx,cy+2,{align:"center"});
+  doc.setFontSize(11);doc.setTextColor(100,116,139);doc.text("/ 100",cx,cy+10,{align:"center"});
+  doc.setFontSize(13);doc.setTextColor(10,30,58);doc.text("Grade: "+LAST_GRADE,96,84);
+  doc.setFillColor(34,197,94);doc.roundedRect(96,92,34,12,2,2,"F");doc.setFontSize(10);doc.setTextColor(255,255,255);doc.text("SECURE",113,100,{align:"center"});
+  doc.setFontSize(15);doc.setTextColor(10,30,58);doc.text(String(LAST_SECURE),140,101);
+  doc.setFillColor(239,68,68);doc.roundedRect(96,109,34,12,2,2,"F");doc.setFontSize(10);doc.setTextColor(255,255,255);doc.text("RISK",113,117,{align:"center"});
+  doc.setFontSize(15);doc.setTextColor(10,30,58);doc.text(String(LAST_RISK),140,118);
+  doc.setFontSize(14);doc.text("100 Security Checks",12,154);doc.setDrawColor(0,174,239);doc.setLineWidth(1);doc.line(12,157,198,157);y=166;
+  for(var i=0;i<LAST_CHECKS.length;i++){
+    if(y>272){doc.addPage();page++;header();doc.setFontSize(14);doc.setTextColor(10,30,58);doc.text("100 Security Checks",12,46);y=58;}
+    if(i%2===0){doc.setFillColor(241,245,249);doc.rect(10,y-5,190,7.5,"F");}
+    doc.setFontSize(9.5);doc.setTextColor(15,23,42);doc.text(LAST_CHECKS[i][0].slice(0,58),12,y);
+    if(LAST_CHECKS[i][1]==="SECURE")doc.setFillColor(34,197,94);else doc.setFillColor(239,68,68);
+    doc.roundedRect(172,y-4.5,26,6.5,1,1,"F");doc.setFontSize(8);doc.setTextColor(255,255,255);doc.text(LAST_CHECKS[i][1],185,y,{align:"center"});y+=7.5;
   }
-  doc.setFontSize(30); doc.setTextColor(10,30,58); doc.text(String(LAST_SCORE), cx, cy + 2, { align: "center" });
-  doc.setFontSize(11); doc.setTextColor(100,116,139); doc.text("/ 100", cx, cy + 10, { align: "center" });
-  doc.setFontSize(13); doc.setTextColor(10,30,58); doc.text("Grade: " + LAST_GRADE, 96, 84);
-  doc.setFillColor(34,197,94); doc.roundedRect(96, 92, 34, 12, 2, 2, "F");
-  doc.setFontSize(10); doc.setTextColor(255,255,255); doc.text("SECURE", 113, 100, { align: "center" });
-  doc.setFontSize(15); doc.setTextColor(10,30,58); doc.text(String(LAST_SECURE), 140, 101);
-  doc.setFillColor(239,68,68); doc.roundedRect(96, 109, 34, 12, 2, 2, "F");
-  doc.setFontSize(10); doc.setTextColor(255,255,255); doc.text("RISK", 113, 117, { align: "center" });
-  doc.setFontSize(15); doc.setTextColor(10,30,58); doc.text(String(LAST_RISK), 140, 118);
-  doc.setFontSize(14); doc.text("100 Security Checks", 12, 154);
-  doc.setDrawColor(0,174,239); doc.setLineWidth(1); doc.line(12, 157, 198, 157);
-  y = 166;
-  for (var i = 0; i < LAST_CHECKS.length; i++) {
-    if (y > 272) { doc.addPage(); page++; header(); doc.setFontSize(14); doc.setTextColor(10,30,58); doc.text("100 Security Checks", 12, 46); y = 58; }
-    if (i % 2 === 0) { doc.setFillColor(241,245,249); doc.rect(10, y - 5, 190, 7.5, "F"); }
-    doc.setFontSize(9.5); doc.setTextColor(15,23,42); doc.text(LAST_CHECKS[i][0].slice(0, 58), 12, y);
-    if (LAST_CHECKS[i][1] === "SECURE") doc.setFillColor(34,197,94); else doc.setFillColor(239,68,68);
-    doc.roundedRect(172, y - 4.5, 26, 6.5, 1, 1, "F");
-    doc.setFontSize(8); doc.setTextColor(255,255,255); doc.text(LAST_CHECKS[i][1], 185, y, { align: "center" });
-    y += 7.5;
-  }
-  if (y > 240) { doc.addPage(); page++; header(); y = 50; }
-  y += 8;
-  doc.setFontSize(14); doc.setTextColor(10,30,58); doc.text("Domain Information (WHOIS)", 12, y); y += 8;
-  doc.setFontSize(9.5); doc.setTextColor(15,23,42);
-  doc.text(doc.splitTextToSize(LAST_WHO, 186), 12, y);
-
-  var name = "STONE-SECURITY-Report.pdf";
-  var blob = doc.output("blob");
-  if (window.File && navigator.canShare) {
-    var f = new File([blob], name, { type: "application/pdf" });
-    if (navigator.canShare({ files: [f] })) {
-      try { await navigator.share({ files: [f], title: "STONE SECURITY Report" }); $("dlMsg").textContent = "PDF ready."; return; }
-      catch(e) { if (e && e.name === "AbortError") return; }
-    }
-  }
-  doc.save(name);
-  $("dlMsg").textContent = "PDF created.";
+  if(y>240){doc.addPage();page++;header();y=50;}
+  y+=8;doc.setFontSize(14);doc.setTextColor(10,30,58);doc.text("Domain Information (WHOIS)",12,y);y+=8;
+  doc.setFontSize(9.5);doc.setTextColor(15,23,42);doc.text(doc.splitTextToSize(LAST_WHO,186),12,y);
+  var name="STONE-SECURITY-Report.pdf";var blob=doc.output("blob");
+  if(window.File&&navigator.canShare){var f=new File([blob],name,{type:"application/pdf"});if(navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:"STONE SECURITY Report"});$("dlMsg").textContent="PDF ready.";return;}catch(e){if(e&&e.name==="AbortError")return;}}}
+  doc.save(name);$("dlMsg").textContent="PDF created.";
 }
-
 /* ===== EMAIL ICON + PASSWORD EYE ===== */
 document.querySelectorAll('input[type="email"], input[type="password"]').forEach(function(inp){
-  var wrap = document.createElement("div");
-  wrap.className = "field";
-  inp.parentNode.insertBefore(wrap, inp);
-  wrap.appendChild(inp);
-  var icon = document.createElement("span");
-  icon.className = "icon";
-  icon.textContent = inp.type === "email" ? "🔍" : "🔒";
-  wrap.appendChild(icon);
-  if (inp.type === "password") {
-    var eye = document.createElement("button");
-    eye.type = "button";
-    eye.className = "eye";
-    eye.textContent = "👁️";
-    eye.onclick = function(){
-      if (inp.type === "password") { inp.type = "text"; eye.textContent = "🙈"; }
-      else { inp.type = "password"; eye.textContent = "👁️"; }
-      inp.focus();
-    };
+  var wrap=document.createElement("div");wrap.className="field";
+  inp.parentNode.insertBefore(wrap,inp);wrap.appendChild(inp);
+  var icon=document.createElement("span");icon.className="icon";
+  icon.textContent=inp.type==="email"?"🔍":"🔒";wrap.appendChild(icon);
+  if(inp.type==="password"){
+    var eye=document.createElement("button");eye.type="button";eye.className="eye";eye.textContent="👁️";
+    eye.onclick=function(){if(inp.type==="password"){inp.type="text";eye.textContent="🙈";}else{inp.type="password";eye.textContent="👁️";}inp.focus();};
     wrap.appendChild(eye);
   }
 });
