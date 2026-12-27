@@ -62,6 +62,8 @@ input::placeholder{color:#cbd5e1}
 .barTrack{flex:1;background:#0f2440;border-radius:8px;height:16px;overflow:hidden}
 .barFill{height:16px;background:#22c55e;border-radius:8px}
 .barFill.low{background:#ef4444}.barFill.mid{background:#f59e0b}
+.alertBox{background:#7f1d1d;border:2px solid #ef4444;border-radius:14px;margin:15px;padding:16px;font-size:15px;line-height:1.7;white-space:pre-line}
+.alertBox b{color:#facc15}
 </style>
 </head>
 <body>
@@ -154,8 +156,8 @@ input::placeholder{color:#cbd5e1}
       <option value="Vercel">Vercel</option>
       <option value="Netlify">Netlify</option>
       <option value="GitHub Pages">GitHub Pages</option>
-      <option value="Shopify">Shopify</option>
-      <option value="Wix">Wix</option>
+      <option value="【entity-Shopify¦canonical_name=Shopify】">【entity-Shopify¦canonical_name=Shopify】</option>
+      <option value="【entity-Wix¦canonical_name=Wix】">【entity-Wix¦canonical_name=Wix】</option>
       <option value="Blogger">Blogger</option>
       <option value="Other">Other</option>
     </select>
@@ -165,6 +167,7 @@ input::placeholder{color:#cbd5e1}
     <button class="btnBack" onclick="goHome()">&larr; BACK</button>
   </div>
   <div id="reportWrap" class="hide">
+    <div id="alertBox" class="alertBox hide"></div>
     <div id="historyBox" class="hist hide"></div>
     <div id="report">
       <div class="repHead"><b>🛡️ STONE SECURITY</b><p>Website Security Check - Full Report</p></div>
@@ -190,7 +193,7 @@ var ADMIN_EMAIL="hamadraza5852+stone@gmail.com";
 var SERVER_URL="https://stone-security-server.vercel.app/check";
 var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 var CURRENT_USER=null;
-var LAST_URL="",LAST_PLATFORM="",LAST_GRADE="",LAST_SCORE=0,LAST_SECURE=0,LAST_RISK=0,LAST_CHECKS=[],LAST_WHO="";
+var LAST_URL="",LAST_PLATFORM="",LAST_GRADE="",LAST_SCORE=0,LAST_SECURE=0,LAST_RISK=0,LAST_CHECKS=[],LAST_WHO="",LAST_DOMAIN_EXPIRY=null;
 var SCANNING=false;
 function $(id){return document.getElementById(id);}
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
@@ -236,74 +239,71 @@ var NAMES=[
 "81. Clickjacking Frame Protection Missing","82. CORS Wildcard Exposure","83. Server Version Exposed","84. X-Powered-By Exposed","85. DS Store File Exposed","86. Robots Sensitive Path Exposed","87. Open Redirect Risk","88. Insecure Form Action","89. Password Form GET Method","90. Password Autocomplete Enabled",
 "91. External Script Without SRI","92. Outdated jQuery Version","93. Meta Generator Exposed","94. Email Address Exposed","95. Internal IP Exposed in Page","96. API Key Pattern Exposed","97. Private Key Exposed in Page","98. Debug Mode Enabled","99. Source Map Exposed","100. .well-known Security.txt Missing"];
 function normName(s){return String(s||"").replace(/^\s*\d+\s*[.)-]?\s*/,"").trim().toLowerCase();}
-/* Server jitne RISK bhejta hai, utne hi aayenge. Tarteeb server wali hi rahegi. */
 function mapChecks(sc){
-  if(sc.length===100){
-    return NAMES.map(function(n,i){return[n,String(sc[i].status||"").toUpperCase()==="SECURE"?"SECURE":"RISK"];});
-  }
+  if(sc.length===100)return NAMES.map(function(n,i){return[n,String(sc[i].status||"").toUpperCase()==="SECURE"?"SECURE":"RISK"];});
   var exact={};sc.forEach(function(c){exact[normName(c.name)]=String(c.status||"").toUpperCase();});
-  return NAMES.map(function(n){var st=exact[normName(n)];return[n,st==="SECURE"?"SECURE":"RISK"];});
+  return NAMES.map(function(n){return[n,exact[normName(n)]==="SECURE"?"SECURE":"RISK"];});
 }
-/* ===== FIX GUIDE: wazeh, step by step, sirf RISK ke neeche ===== */
+/* FIX GUIDE - clear simple English, only under RISK */
 function headerSteps(line){
-  if(LAST_PLATFORM==="Netlify")return "Step 1: Apni website ki files mein _headers naam ki file banao.\nStep 2: Us mein ye 2 line likho:\n/*\n  "+line+"\nStep 3: Website dobara publish karo, phir ye check dobara chalao.";
-  if(LAST_PLATFORM==="Vercel")return "Step 1: vercel.json file kholo.\nStep 2: Us ke headers wale hisse mein ye line add karo:\n"+line+"\nStep 3: Dobara deploy karo, phir ye check dobara chalao.";
-  if(LAST_PLATFORM==="WordPress")return "Step 1: WordPress dashboard kholo.\nStep 2: Security headers wala plugin lagao, ya .htaccess file mein ye line add karo:\nHeader set "+line.replace(": "," \"")+"\"\nStep 3: Save karo, phir ye check dobara chalao.";
-  if(LAST_PLATFORM==="cPanel")return "Step 1: cPanel mein File Manager kholo.\nStep 2: public_html mein .htaccess file kholo aur ye line add karo:\nHeader set "+line.replace(": "," \"")+"\"\nStep 3: Save karo, phir ye check dobara chalao.";
-  if(LAST_PLATFORM==="GitHub Pages")return "GitHub Pages par ye header khud nahi lag sakta.\nHal: Website ke aage Cloudflare lagao aur wahan se ye header add karo:\n"+line;
-  return "Apne developer ya hosting wale ko ye line bhejo aur kaho server par laga de:\n"+line;
+  if(LAST_PLATFORM==="Netlify")return "Step 1: Create a file named _headers in your website files.\nStep 2: Write these 2 lines in it:\n/*\n  "+line+"\nStep 3: Publish the website again, then run this check again.";
+  if(LAST_PLATFORM==="Vercel")return "Step 1: Open the vercel.json file.\nStep 2: Add this line in the headers part:\n"+line+"\nStep 3: Deploy again, then run this check again.";
+  if(LAST_PLATFORM==="WordPress")return "Step 1: Open the WordPress dashboard.\nStep 2: Install a security headers plugin, or add this line in the .htaccess file:\nHeader set "+line.replace(": "," \"")+"\"\nStep 3: Save it, then run this check again.";
+  if(LAST_PLATFORM==="cPanel")return "Step 1: Open File Manager in cPanel.\nStep 2: Open the .htaccess file in public_html and add this line:\nHeader set "+line.replace(": "," \"")+"\"\nStep 3: Save it, then run this check again.";
+  if(LAST_PLATFORM==="GitHub Pages")return "GitHub Pages cannot add this header by itself.\nSolution: Put Cloudflare in front of the website and add this header there:\n"+line;
+  return "Send this line to your developer or hosting company and ask them to add it on the server:\n"+line;
 }
 function fixFor(name){
   var n=name.toLowerCase();
-  if(n.indexOf("hsts")>-1)return "Masla: Browser ko nahi pata ke website hamesha https par hi kholni hai. Koi beech mein http wala nakli page dikha sakta hai.\n"+headerSteps("Strict-Transport-Security: max-age=31536000; includeSubDomains");
-  if(n.indexOf("x-frame")>-1||n.indexOf("clickjacking")>-1)return "Masla: Koi dusri website tumhari website ko apne page ke andar chhupa kar dikha sakti hai aur user se ghalat button dabwa sakti hai.\n"+headerSteps("X-Frame-Options: SAMEORIGIN");
-  if(n.indexOf("x-content-type")>-1)return "Masla: Browser file ki qisam ka andaza khud lagata hai. Hacker tasveer ke naam par code chala sakta hai.\n"+headerSteps("X-Content-Type-Options: nosniff");
-  if(n.indexOf("referrer")>-1)return "Masla: Tumhari website se dusri website par jane par tumhara pura address wahan chala jata hai.\n"+headerSteps("Referrer-Policy: strict-origin-when-cross-origin");
-  if(n.indexOf("permissions policy")>-1)return "Masla: Website camera, mic aur location mang sakti hai, chahe zaroorat ho ya na ho.\n"+headerSteps("Permissions-Policy: camera=(), microphone=(), geolocation=()");
-  if(n.indexOf("content security")>-1||n.indexOf("xss")>-1)return "Masla: Koi bhi bahar ka code tumhari website mein chal sakta hai. Ye sab se khatarnak hamlo mein se ek hai.\n"+headerSteps("Content-Security-Policy: default-src 'self'");
-  if(n.indexOf("security headers")>-1)return "Masla: Website ke hifazati header ghayb hain.\nHal: Upar wale saare header ek ek karke lagao: HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy.\n"+headerSteps("X-Content-Type-Options: nosniff");
-  if(n.indexOf("spf")>-1)return "Masla: Koi bhi tumhare domain ke naam se jhooti email bhej sakta hai.\nStep 1: Jahan se domain liya hai wahan DNS kholo.\nStep 2: TXT record add karo, naam @ rakho.\nStep 3: Value mein ye likho: v=spf1 include:_spf.google.com ~all\nNote: Agar email Google ki nahi hai to apni email company wala hissa likho.";
-  if(n.indexOf("dkim")>-1)return "Masla: Email par tumhari mohar nahi lagi, is liye jhooti email asli lag sakti hai.\nStep 1: Apni email company (【entity-Google Workspace¦canonical_name=Google Workspace】 ya 【entity-Microsoft 365¦canonical_name=Microsoft 365】) mein DKIM on karo.\nStep 2: Woh jo TXT record de, woh DNS mein add karo.\nStep 3: 1 ghanta ruk kar ye check dobara chalao.";
-  if(n.indexOf("dmarc")>-1||n.indexOf("spoofing")>-1)return "Masla: Jhooti email roki nahi jati.\nStep 1: DNS kholo.\nStep 2: TXT record add karo, naam _dmarc rakho.\nStep 3: Value mein ye likho: v=DMARC1; p=quarantine; rua=mailto:you@yourdomain.com";
-  if(n.indexOf("dnssec")>-1)return "Masla: Koi tumhari website ka rasta badal kar user ko nakli website par bhej sakta hai.\nHal: Jahan se domain liya hai ya Cloudflare mein, DNSSEC wala button on kar do.";
-  if(n.indexOf("mx record")>-1)return "Masla: Tumhare domain par email nahi aa sakti.\nHal: Apni email company jo MX record de, woh DNS mein add karo.";
-  if(n.indexOf("caa")>-1)return "Masla: Koi bhi company tumhare naam ka certificate bana sakti hai.\nStep 1: DNS kholo.\nStep 2: CAA record add karo.\nStep 3: Value: 0 issue \"letsencrypt.org\"";
-  if(n.indexOf("ssl")>-1||n.indexOf("tls")>-1)return "Masla: Website ka tala (SSL) theek nahi hai. Browser Not Secure likhega aur customer bhag jayega.\nHal: Hosting se muft wala Let's Encrypt certificate lagao ya renew karo.";
-  if(n.indexOf("https")>-1)return "Masla: Website https par nahi khul rahi, data khula ja raha hai.\nStep 1: SSL certificate lagao.\nStep 2: Setting karo ke http khule to khud https par chala jaye.";
-  if(n.indexOf("mixed content")>-1)return "Masla: Page https hai lekin andar kuch cheezein http se aa rahi hain.\nHal: Code mein jahan jahan http:// likha hai, use https:// kar do.";
-  if(n.indexOf("cookie")>-1)return "Masla: Login wali cookie chori ho sakti hai.\nHal: Developer ko kaho cookie par ye 3 cheezein lagaye: Secure, HttpOnly, SameSite=Lax.";
-  if(n.indexOf(".env")>-1||n.indexOf("git")>-1||n.indexOf("backup")>-1||n.indexOf("config")>-1||n.indexOf("database file")>-1||n.indexOf("log file")>-1||n.indexOf("ds store")>-1||n.indexOf("source map")>-1)return "Masla: Ye file sab ko nazar aa rahi hai. Is mein password aur chabiyan ho sakti hain. Ye bohat khatarnak hai.\nStep 1: Ye file website se abhi delete karo.\nStep 2: Jo password ya key is mein thi, woh badal do. Purani ko chori samjho.\nStep 3: Ye check dobara chalao.";
-  if(n.indexOf("directory listing")>-1||n.indexOf("uploads listing")>-1||n.indexOf("folder exposed")>-1)return "Masla: Har koi tumhari files ki list dekh sakta hai.\nHal: Server par directory listing band karo, ya us folder mein khaali index.html file rakh do.";
-  if(n.indexOf("admin page")>-1||n.indexOf("login page")>-1)return "Masla: Admin wala darwaza sab ko nazar aa raha hai, koi bhi password azma sakta hai.\nStep 1: Mazboot password rakho.\nStep 2: Two-step verification on karo.\nStep 3: 5 dafa ghalat password par kuch dair ke liye band kar do.";
-  if(n.indexOf("wordpress version")>-1||n.indexOf("meta generator")>-1)return "Masla: Website apna version bata rahi hai. Hacker ko pata chal jata hai konsi kamzori istemal karni hai.\nStep 1: WordPress, theme aur plugin update karo.\nStep 2: Version chhupane wala security plugin lagao.";
-  if(n.indexOf("user enumeration")>-1)return "Masla: Koi bhi tumhare admin ka username nikal sakta hai.\nHal: Security plugin se author listing (?author=1) band karo.";
-  if(n.indexOf("xml-rpc")>-1)return "Masla: Is raste se hazaro password ek saath azmaye ja sakte hain.\nHal: Agar istemal nahi karte to security plugin se XML-RPC band kar do.";
-  if(n.indexOf("readme")>-1)return "Masla: readme.html file WordPress ka version bata rahi hai.\nHal: Website ki files se readme.html delete kar do.";
-  if(n.indexOf("wordpress")>-1)return "Hal:\nStep 1: WordPress aur saare plugin update karo.\nStep 2: Jo plugin istemal nahi hota, delete karo.\nStep 3: Ek security plugin lagao.";
-  if(n.indexOf("php info")>-1||n.indexOf("server status")>-1||n.indexOf("test page")>-1||n.indexOf("debug")>-1)return "Masla: Ye page server ki andar ki baatein bata raha hai.\nHal: Is page ko live website se delete kar do.";
-  if(n.indexOf("server")>-1||n.indexOf("x-powered")>-1||n.indexOf("information")>-1)return "Masla: Website bata rahi hai ke server konsa hai aur konsa version hai.\nHal: Developer ko kaho Server aur X-Powered-By wale header chhupa de.";
-  if(n.indexOf("cors")>-1)return "Masla: Har website tumhari website ka data mang sakti hai.\nHal: CORS mein * ki jagah sirf apna domain likho.";
-  if(n.indexOf("api key")>-1||n.indexOf("private key")>-1)return "Masla: Chabi page mein saaf likhi nazar aa rahi hai.\nStep 1: Ye chabi abhi delete karo.\nStep 2: Nayi chabi banao.\nStep 3: Nayi chabi website ke code mein mat likho, server par rakho.";
-  if(n.indexOf("api")>-1)return "Masla: API ki tafseel sab ko nazar aa rahi hai.\nHal: API wale page ko login ke peeche rakho aur chabiyan code mein mat likho.";
-  if(n.indexOf("rate limiting")>-1)return "Masla: Ek banda hazaro dafa password azma sakta hai, koi rok nahi.\nHal: Limit lagao, misal 5 ghalat koshish ke baad 15 minute band.";
-  if(n.indexOf("cache")>-1)return "Masla: Login ke baad wala page browser mein save ho sakta hai.\nHal: Account wale page par Cache-Control: no-store lagao.";
-  if(n.indexOf("subresource")>-1||n.indexOf("sri")>-1)return "Masla: Bahar se aane wali file badal jaye to pata nahi chalega.\nHal: Bahar wali script par integrity wala hash lagao.";
-  if(n.indexOf("jquery")>-1)return "Masla: jQuery purana hai, us ki kamzoriyan sab ko pata hain.\nHal: jQuery ko naye version par update karo.";
-  if(n.indexOf("robots")>-1)return "Masla: robots.txt file nahi hai, ya us mein chhupe folder ke naam likhe hain.\nHal: robots.txt banao, lekin us mein secret folder ke naam mat likho.";
-  if(n.indexOf("sitemap")>-1)return "Masla: Google ko tumhare page dhoondhne mein mushkil hoti hai.\nHal: sitemap.xml file banao aur website par lagao.";
-  if(n.indexOf("security.txt")>-1)return "Masla: Kisi ko kamzori mile to woh tumhein bata kahan?\nStep 1: .well-known naam ka folder banao.\nStep 2: Us mein security.txt file banao.\nStep 3: Us mein apni email likho: Contact: mailto:you@yourdomain.com";
-  if(n.indexOf("privacy")>-1)return "Masla: Privacy Policy wala page nahi hai. Customer ka bharosa kam hota hai.\nHal: Privacy Policy page banao aur neeche footer mein us ka link lagao.";
-  if(n.indexOf("terms")>-1)return "Masla: Terms wala page nahi hai.\nHal: Terms page banao aur footer mein link lagao.";
-  if(n.indexOf("contact")>-1)return "Masla: Rabta karne ka page nahi hai.\nHal: Contact page banao jis par email ya form ho.";
-  if(n.indexOf("password form")>-1||n.indexOf("autocomplete")>-1)return "Masla: Password mehfooz tareeqe se nahi ja raha.\nHal: Password sirf https par POST se bhejo aur password wale khane par autocomplete band karo.";
-  if(n.indexOf("form")>-1)return "Masla: Form ka data mehfooz jagah nahi ja raha.\nHal: Form ko apni hi website ke https wale address par bhejo.";
-  if(n.indexOf("email address exposed")>-1)return "Masla: Email page par saaf likhi hai, spam bhejne wale utha lete hain.\nHal: Email hata kar contact form lagao.";
-  if(n.indexOf("internal ip")>-1)return "Masla: Andar ke computer ka address page mein likha hai.\nHal: Code se woh address hata do.";
-  if(n.indexOf("subdomain takeover")>-1)return "Masla: Ek purana subdomain kisi band service ki taraf ishara kar raha hai. Koi use apna bana sakta hai.\nHal: DNS mein jo record istemal nahi ho raha, use delete kar do.";
-  if(n.indexOf("phishing")>-1||n.indexOf("typosquat")>-1||n.indexOf("homograph")>-1||n.indexOf("suspicious")>-1)return "Masla: Ye naam kisi mashhoor company jesa lagta hai. Aese naam dhoke ke liye istemal hote hain.\nHal: Naam dobara dekho. Agar ye tumhari apni company hai to theek, warna is par bharosa mat karo.";
-  if(n.indexOf("popup")>-1||n.indexOf("ads")>-1)return "Masla: Popup aur anjaan ishtehaar wale code khatarnak ho sakte hain.\nHal: Popup band karo aur jo ad code pehchante nahi, use hata do.";
-  if(n.indexOf("external")>-1)return "Masla: Website bahar ki bohat si jagah se cheezein utha rahi hai.\nHal: Sirf un par bharosa karo jinhein pehchante ho, baqi hata do.";
-  return "Masla: Is cheez mein kamzori mili hai.\nHal: Apne developer ko ye line bhejo aur kaho is ko theek kare, phir ye check dobara chalao taake SECURE aa jaye.";
+  if(n.indexOf("hsts")>-1)return "Problem: The browser does not know this website must always open on https. Someone can show a fake http page in the middle.\n"+headerSteps("Strict-Transport-Security: max-age=31536000; includeSubDomains");
+  if(n.indexOf("x-frame")>-1||n.indexOf("clickjacking")>-1)return "Problem: Another website can hide your website inside its own page and make the visitor click the wrong button.\n"+headerSteps("X-Frame-Options: SAMEORIGIN");
+  if(n.indexOf("x-content-type")>-1)return "Problem: The browser guesses the file type by itself. A hacker can run code in the name of a picture.\n"+headerSteps("X-Content-Type-Options: nosniff");
+  if(n.indexOf("referrer")>-1)return "Problem: When a visitor goes from your website to another website, your full page address goes with them.\n"+headerSteps("Referrer-Policy: strict-origin-when-cross-origin");
+  if(n.indexOf("permissions policy")>-1)return "Problem: The website can ask for camera, microphone and location, even when it does not need them.\n"+headerSteps("Permissions-Policy: camera=(), microphone=(), geolocation=()");
+  if(n.indexOf("content security")>-1||n.indexOf("xss")>-1)return "Problem: Outside code can run inside your website. This is one of the most dangerous attacks.\n"+headerSteps("Content-Security-Policy: default-src 'self'");
+  if(n.indexOf("security headers")>-1)return "Problem: The safety headers of the website are missing.\nSolution: Add all of these headers one by one: HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy.\n"+headerSteps("X-Content-Type-Options: nosniff");
+  if(n.indexOf("spf")>-1)return "Problem: Anyone can send a fake email using your domain name.\nStep 1: Open DNS where you bought the domain.\nStep 2: Add a TXT record and keep the name @.\nStep 3: Write this value: v=spf1 include:_spf.google.com ~all\nNote: If your email is not from Google, write the part your email company gives you.";
+  if(n.indexOf("dkim")>-1)return "Problem: Your email has no stamp on it, so a fake email can look real.\nStep 1: Turn on DKIM in your email company (【entity-Google Workspace¦canonical_name=Google Workspace】 or 【entity-Microsoft 365¦canonical_name=Microsoft 365】).\nStep 2: Add the TXT record it gives you in DNS.\nStep 3: Wait 1 hour, then run this check again.";
+  if(n.indexOf("dmarc")>-1||n.indexOf("spoofing")>-1)return "Problem: Fake emails are not stopped.\nStep 1: Open DNS.\nStep 2: Add a TXT record with the name _dmarc.\nStep 3: Write this value: v=DMARC1; p=quarantine; rua=mailto:you@yourdomain.com";
+  if(n.indexOf("dnssec")>-1)return "Problem: Someone can change the road to your website and send visitors to a fake website.\nSolution: Turn on the DNSSEC button where you bought the domain, or in Cloudflare.";
+  if(n.indexOf("mx record")>-1)return "Problem: Email cannot arrive on your domain.\nSolution: Add the MX records your email company gives you in DNS.";
+  if(n.indexOf("caa")>-1)return "Problem: Any company can make a certificate in your name.\nStep 1: Open DNS.\nStep 2: Add a CAA record.\nStep 3: Value: 0 issue \"letsencrypt.org\"";
+  if(n.indexOf("ssl")>-1||n.indexOf("tls")>-1)return "Problem: The lock of the website (SSL) is not correct. The browser will write Not Secure and customers will leave.\nSolution: Install or renew the free Let's Encrypt certificate from your hosting.";
+  if(n.indexOf("https")>-1)return "Problem: The website is not opening on https, so data is going open.\nStep 1: Install an SSL certificate.\nStep 2: Set it so http always goes to https by itself.";
+  if(n.indexOf("mixed content")>-1)return "Problem: The page is https but some things inside it are coming from http.\nSolution: In the code, change every http:// to https://";
+  if(n.indexOf("cookie")>-1)return "Problem: The login cookie can be stolen.\nSolution: Ask the developer to add these 3 things on the cookie: Secure, HttpOnly, SameSite=Lax.";
+  if(n.indexOf(".env")>-1||n.indexOf("git")>-1||n.indexOf("backup")>-1||n.indexOf("config")>-1||n.indexOf("database file")>-1||n.indexOf("log file")>-1||n.indexOf("ds store")>-1||n.indexOf("source map")>-1)return "Problem: This file is visible to everyone. Passwords and secret keys can be inside it. This is very dangerous.\nStep 1: Delete this file from the website right now.\nStep 2: Change every password or key that was inside it. Treat the old one as stolen.\nStep 3: Run this check again.";
+  if(n.indexOf("directory listing")>-1||n.indexOf("uploads listing")>-1||n.indexOf("folder exposed")>-1)return "Problem: Everyone can see the list of your files.\nSolution: Turn off directory listing on the server, or put an empty index.html file in that folder.";
+  if(n.indexOf("admin page")>-1||n.indexOf("login page")>-1)return "Problem: The admin door is visible to everyone, anyone can try passwords.\nStep 1: Keep a strong password.\nStep 2: Turn on two-step verification.\nStep 3: After 5 wrong passwords, close it for some time.";
+  if(n.indexOf("wordpress version")>-1||n.indexOf("meta generator")>-1)return "Problem: The website is telling its version. A hacker then knows which weakness to use.\nStep 1: Update WordPress, theme and plugins.\nStep 2: Install a security plugin that hides the version.";
+  if(n.indexOf("user enumeration")>-1)return "Problem: Anyone can find out the admin username.\nSolution: Use a security plugin to close author listing (?author=1).";
+  if(n.indexOf("xml-rpc")>-1)return "Problem: Thousands of passwords can be tried together from this road.\nSolution: If you do not use it, close XML-RPC with a security plugin.";
+  if(n.indexOf("readme")>-1)return "Problem: The readme.html file is telling the WordPress version.\nSolution: Delete readme.html from the website files.";
+  if(n.indexOf("wordpress")>-1)return "Solution:\nStep 1: Update WordPress and all plugins.\nStep 2: Delete every plugin you do not use.\nStep 3: Install one security plugin.";
+  if(n.indexOf("php info")>-1||n.indexOf("server status")>-1||n.indexOf("test page")>-1||n.indexOf("debug")>-1)return "Problem: This page is telling the inside details of the server.\nSolution: Delete this page from the live website.";
+  if(n.indexOf("server")>-1||n.indexOf("x-powered")>-1||n.indexOf("information")>-1)return "Problem: The website is telling which server it is and which version.\nSolution: Ask the developer to hide the Server and X-Powered-By headers.";
+  if(n.indexOf("cors")>-1)return "Problem: Every website can ask for your website data.\nSolution: In CORS, write only your own domain instead of *.";
+  if(n.indexOf("api key")>-1||n.indexOf("private key")>-1)return "Problem: The secret key is written clearly in the page.\nStep 1: Delete this key right now.\nStep 2: Make a new key.\nStep 3: Do not write the new key in website code, keep it on the server.";
+  if(n.indexOf("api")>-1)return "Problem: The API details are visible to everyone.\nSolution: Keep the API page behind login and do not write secret keys in the code.";
+  if(n.indexOf("rate limiting")>-1)return "Problem: One person can try thousands of passwords, there is no stop.\nSolution: Add a limit, for example after 5 wrong tries close it for 15 minutes.";
+  if(n.indexOf("cache")>-1)return "Problem: The page after login can be saved in the browser.\nSolution: Add Cache-Control: no-store on account pages.";
+  if(n.indexOf("subresource")>-1||n.indexOf("sri")>-1)return "Problem: If an outside file changes, nobody will know.\nSolution: Add an integrity hash on outside scripts.";
+  if(n.indexOf("jquery")>-1)return "Problem: jQuery is old, everyone knows its weaknesses.\nSolution: Update jQuery to the new version.";
+  if(n.indexOf("robots")>-1)return "Problem: The robots.txt file is missing, or secret folder names are written in it.\nSolution: Make robots.txt, but do not write secret folder names in it.";
+  if(n.indexOf("sitemap")>-1)return "Problem: Google has difficulty finding your pages.\nSolution: Make a sitemap.xml file and put it on the website.";
+  if(n.indexOf("security.txt")>-1)return "Problem: If someone finds a weakness, where will they tell you?\nStep 1: Make a folder named .well-known\nStep 2: Make a security.txt file inside it.\nStep 3: Write your email in it: Contact: mailto:you@yourdomain.com";
+  if(n.indexOf("privacy")>-1)return "Problem: There is no Privacy Policy page. Customer trust becomes less.\nSolution: Make a Privacy Policy page and put its link in the footer.";
+  if(n.indexOf("terms")>-1)return "Problem: There is no Terms page.\nSolution: Make a Terms page and put its link in the footer.";
+  if(n.indexOf("contact")>-1)return "Problem: There is no contact page.\nSolution: Make a Contact page with an email or a form.";
+  if(n.indexOf("password form")>-1||n.indexOf("autocomplete")>-1)return "Problem: The password is not going in a safe way.\nSolution: Send passwords only on https with POST, and turn off autocomplete on the password box.";
+  if(n.indexOf("form")>-1)return "Problem: Form data is not going to a safe place.\nSolution: Send the form to an https address on your own website.";
+  if(n.indexOf("email address exposed")>-1)return "Problem: The email is written clearly on the page, spam senders pick it up.\nSolution: Remove the email and put a contact form.";
+  if(n.indexOf("internal ip")>-1)return "Problem: The address of an inside computer is written in the page.\nSolution: Remove that address from the code.";
+  if(n.indexOf("subdomain takeover")>-1)return "Problem: An old subdomain is pointing to a closed service. Someone can make it their own.\nSolution: Delete the DNS record that is not in use.";
+  if(n.indexOf("phishing")>-1||n.indexOf("typosquat")>-1||n.indexOf("homograph")>-1||n.indexOf("suspicious")>-1)return "Problem: This name looks like a famous company. Such names are used for fraud.\nSolution: Look at the name again. If it is your own company it is fine, otherwise do not trust it.";
+  if(n.indexOf("popup")>-1||n.indexOf("ads")>-1)return "Problem: Popup and unknown advertisement code can be dangerous.\nSolution: Close popups and remove ad code you do not recognize.";
+  if(n.indexOf("external")>-1)return "Problem: The website is taking things from many outside places.\nSolution: Trust only the ones you recognize, remove the rest.";
+  return "Problem: A weakness was found in this item.\nSolution: Send this line to your developer and ask them to fix it, then run this check again so it becomes SECURE.";
 }
 function renderChecks(id,arr){
   var host=$(id);clearNode(host);
@@ -314,22 +314,21 @@ function renderChecks(id,arr){
     host.appendChild(row);
     if(c[1]==="RISK"){
       var f=el("div","fix");
-      f.appendChild(el("b","","🔧 FIX - is ko theek kese karein:\n"));
+      f.appendChild(el("b","","🔧 FIX - how to fix this:\n"));
       f.appendChild(document.createTextNode(fixFor(c[0])));
       host.appendChild(f);
     }
   });
 }
-/* ===== SCORE HISTORY ===== */
+/* SCORE HISTORY */
 async function showHistory(){
   var box=$("historyBox");clearNode(box);box.classList.add("hide");
   var r=await sb.from("reports").select("score, grade, created_at").eq("user_id",CURRENT_USER.id).eq("website",LAST_URL).order("created_at",{ascending:false}).limit(6);
   if(r.error||!r.data||r.data.length<2)return;
   box.appendChild(el("b","","📊 SCORE HISTORY"));
   box.appendChild(document.createElement("br"));
-  var now=r.data[0].score,before=r.data[1].score;
-  var diff=now-before;
-  box.appendChild(document.createTextNode(diff>0?"📈 Pehle "+before+" tha, ab "+now+" hai. "+diff+" number behtar ho gaya!":diff<0?"📉 Pehle "+before+" tha, ab "+now+" hai. "+Math.abs(diff)+" number kam ho gaya.":"➡️ Pehle bhi "+before+" tha, ab bhi "+now+" hai."));
+  var now=r.data[0].score,before=r.data[1].score,diff=now-before;
+  box.appendChild(document.createTextNode(diff>0?"📈 Before it was "+before+", now it is "+now+". It improved by "+diff+" points!":diff<0?"📉 Before it was "+before+", now it is "+now+". It went down by "+Math.abs(diff)+" points.":"➡️ Before it was "+before+", now it is also "+now+"."));
   r.data.forEach(function(x){
     var row=el("div","barRow");
     row.appendChild(el("span","",fmtDate(x.created_at)));
@@ -342,7 +341,22 @@ async function showHistory(){
   });
   box.classList.remove("hide");
 }
-async function getWhois(host){var parts=host.replace(/^www\./,"").split(".");var domain=parts.slice(-2).join(".");try{var r=await fetch("https://rdap.org/domain/"+encodeURIComponent(domain));if(!r.ok)throw 0;var j=await r.json(),ev={};(j.events||[]).forEach(function(e){ev[e.eventAction]=e.eventDate;});var ns=(j.nameservers||[]).map(function(n){return String(n.ldhName||"").toLowerCase();}).join(", ");return "🌐 Domain: "+domain+"\n📅 Created: "+fmtDate(ev.registration)+"\n🔄 Updated: "+fmtDate(ev["last changed"])+"\n⏳ Expires: "+fmtDate(ev.expiration)+"\n🖥️ Nameservers: "+(ns||"Not available")+"\n📌 Status: "+((j.status||[]).join(", ")||"Not available");}catch(e){return "🌐 Domain: "+domain+"\nWHOIS data not available for this domain.";}}
+/* SSL + DOMAIN EXPIRY ALERT */
+function showExpiryAlert(){
+  var box=$("alertBox");clearNode(box);box.classList.add("hide");
+  var lines=[];
+  var ssl=LAST_CHECKS[38];
+  if(ssl&&ssl[1]==="RISK")lines.push("🔐 Your SSL certificate is expiring soon or is not correct.\nRenew it now, otherwise the browser will show Not Secure and customers will leave.");
+  if(LAST_DOMAIN_EXPIRY){
+    var days=Math.ceil((new Date(LAST_DOMAIN_EXPIRY)-new Date())/86400000);
+    if(days<=30)lines.push("🌐 Your domain expires in "+days+" day(s), on "+fmtDate(LAST_DOMAIN_EXPIRY)+".\nRenew it now, otherwise the website will close and someone else can buy the name.");
+  }
+  if(!lines.length)return;
+  box.appendChild(el("b","","🔔 EXPIRY ALERT\n"));
+  box.appendChild(document.createTextNode(lines.join("\n\n")));
+  box.classList.remove("hide");
+}
+async function getWhois(host){var parts=host.replace(/^www\./,"").split(".");var domain=parts.slice(-2).join(".");LAST_DOMAIN_EXPIRY=null;try{var r=await fetch("https://rdap.org/domain/"+encodeURIComponent(domain));if(!r.ok)throw 0;var j=await r.json(),ev={};(j.events||[]).forEach(function(e){ev[e.eventAction]=e.eventDate;});LAST_DOMAIN_EXPIRY=ev.expiration||null;var ns=(j.nameservers||[]).map(function(n){return String(n.ldhName||"").toLowerCase();}).join(", ");return "🌐 Domain: "+domain+"\n📅 Created: "+fmtDate(ev.registration)+"\n🔄 Updated: "+fmtDate(ev["last changed"])+"\n⏳ Expires: "+fmtDate(ev.expiration)+"\n🖥️ Nameservers: "+(ns||"Not available")+"\n📌 Status: "+((j.status||[]).join(", ")||"Not available");}catch(e){return "🌐 Domain: "+domain+"\nWHOIS data not available for this domain.";}}
 async function checkSite(){
   if(SCANNING)return;
   await checkUser();if(!CURRENT_USER)return openLogin();
@@ -377,6 +391,7 @@ async function checkSite(){
     $("repMeta").textContent=meta;$("repMeta2").textContent=meta;
     renderChecks("list1",LAST_CHECKS.slice(0,50));renderChecks("list2",LAST_CHECKS.slice(50,100));
     $("whoBox").textContent=LAST_WHO;$("reportWrap").classList.remove("hide");setMsg("scanMsg","");
+    showExpiryAlert();
     var s=await sb.from("reports").insert({user_id:CURRENT_USER.id,website:LAST_URL,grade:LAST_GRADE,score:LAST_SCORE,secure_count:LAST_SECURE,risk_count:LAST_RISK,checks:LAST_CHECKS});
     $("saveMsg").textContent=s.error?"⚠️ Report not saved: "+s.error.message:"✅ Report saved in MY REPORTS.";
     if(!s.error)showHistory();
