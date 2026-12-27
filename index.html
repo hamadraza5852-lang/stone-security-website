@@ -64,6 +64,9 @@ input::placeholder{color:#cbd5e1}
 .barFill.low{background:#ef4444}.barFill.mid{background:#f59e0b}
 .alertBox{background:#7f1d1d;border:2px solid #ef4444;border-radius:14px;margin:15px;padding:16px;font-size:15px;line-height:1.7;white-space:pre-line}
 .alertBox b{color:#facc15}
+.alertItem{background:#7f1d1d;border:1px solid #ef4444;border-radius:14px;margin:12px 15px;padding:14px;font-size:14px;line-height:1.7;word-break:break-all}
+.alertItem b{color:#facc15}
+textarea.code{width:100%;height:180px;background:#0f2440;color:#a5f3fc;border:1px solid #2a4a7a;border-radius:12px;padding:12px;font-size:11px;font-family:monospace}
 </style>
 </head>
 <body>
@@ -73,6 +76,7 @@ input::placeholder{color:#cbd5e1}
   <div id="userBar" class="hide">
     <div id="userEmail"></div><div id="accBadge" class="badge off">Checking account...</div>
     <button class="btnBig" onclick="openReports()">📋 MY REPORTS</button>
+    <button class="btnBig" onclick="openAlerts()">🚨 MY ALERTS</button>
     <button id="adminBtn" class="btnBig hide" onclick="openAdmin()">👑 ADMIN - ON / OFF</button>
     <button class="btnBack" onclick="logout()">🚪 LOGOUT</button>
   </div>
@@ -137,6 +141,33 @@ input::placeholder{color:#cbd5e1}
   <div style="padding:0 15px"><button class="btnBack" onclick="goHome()">&larr; BACK</button></div>
 </div>
 
+<div id="pageAlerts" class="hide">
+  <div class="top"><h1 style="font-size:22px">🛡️ STONE SECURITY</h1><p>🚨 My Alerts</p></div>
+  <div style="padding:0 15px">
+    <button class="btnBig" onclick="sendTestAlert()">🧪 SEND TEST ALERT</button>
+    <p id="alertsMsg" class="msg"></p>
+  </div>
+  <div id="alertsList"></div>
+  <div class="hist">
+    <b>🧩 CONNECT YOUR WEBSITE</b><br>
+    Put one of these codes on your website. After that, every wrong password will come here as an alert.<br><br>
+    <b>1️⃣ WordPress website</b><br>
+    Step 1: Copy this code.<br>
+    Step 2: In WordPress, install the free plugin "Code Snippets".<br>
+    Step 3: Add a new PHP snippet, paste this code, and turn it ON.
+    <textarea id="wpCode" class="code" readonly></textarea>
+    <button class="btnBig" onclick="copyCode('wpCode')">📋 COPY WORDPRESS CODE</button>
+    <br><br>
+    <b>2️⃣ Netlify / Vercel / other website</b><br>
+    Step 1: Copy this code.<br>
+    Step 2: Paste it in your login page.<br>
+    Step 3: Call stoneAlert() when the password is wrong.
+    <textarea id="jsCode" class="code" readonly></textarea>
+    <button class="btnBig" onclick="copyCode('jsCode')">📋 COPY WEBSITE CODE</button>
+  </div>
+  <div style="padding:0 15px"><button class="btnBack" onclick="goHome()">&larr; BACK</button></div>
+</div>
+
 <div id="pageAdmin" class="hide">
   <div class="top"><h1 style="font-size:22px">🛡️ STONE SECURITY</h1><p>👑 Admin - ON / OFF</p></div>
   <p id="adminMsg" class="msg"></p><div id="adminList"></div>
@@ -156,8 +187,8 @@ input::placeholder{color:#cbd5e1}
       <option value="Vercel">Vercel</option>
       <option value="Netlify">Netlify</option>
       <option value="GitHub Pages">GitHub Pages</option>
-      <option value="【entity-Shopify¦canonical_name=Shopify】">【entity-Shopify¦canonical_name=Shopify】</option>
-      <option value="【entity-Wix¦canonical_name=Wix】">【entity-Wix¦canonical_name=Wix】</option>
+      <option value=" 【entity-Shopify¦canonical_name=Shopify】"> 【entity-Shopify¦canonical_name=Shopify】</option>
+      <option value=" 【entity-Wix¦canonical_name=Wix】"> 【entity-Wix¦canonical_name=Wix】</option>
       <option value="Blogger">Blogger</option>
       <option value="Other">Other</option>
     </select>
@@ -207,7 +238,7 @@ function fmtDate(iso){if(!iso)return "";var d=new Date(iso),m=["Jan","Feb","Mar"
 function pwProblems(p){var l=[];if(p.length<8)l.push("8+ characters");if(!/[A-Z]/.test(p))l.push("one CAPITAL letter (A-Z)");if(!/[a-z]/.test(p))l.push("one small letter (a-z)");if(!/[0-9]/.test(p))l.push("one number (0-9)");if(!/[^A-Za-z0-9]/.test(p))l.push("one symbol like @ # $ !");return l;}
 function isStrong(p){return pwProblems(p).length===0;}
 function showPwRules(){var p=$("signupPassword").value;var rules=[["8+ characters",p.length>=8],["CAPITAL letter A-Z",/[A-Z]/.test(p)],["small letter a-z",/[a-z]/.test(p)],["number 0-9",/[0-9]/.test(p)],["symbol @ # $ !",/[^A-Za-z0-9]/.test(p)]];var box=$("pwRules");clearNode(box);rules.forEach(function(r){box.appendChild(el("span",r[1]?"ok":"",(r[1]?"✅ ":"❌ ")+r[0]));box.appendChild(document.createElement("br"));});}
-var PAGES=["page1","pageLogin","pageSignup","pageCheckEmail","pageForgot","pageReports","pageAdmin","page2"];
+var PAGES=["page1","pageLogin","pageSignup","pageCheckEmail","pageForgot","pageReports","pageAlerts","pageAdmin","page2"];
 function showPage(id){PAGES.forEach(function(p){$(p).classList.add("hide");});$(id).classList.remove("hide");window.scrollTo(0,0);}
 function goHome(){showPage("page1");renderUserUI();}
 function openLogin(){setMsg("loginMsg","");showPage("pageLogin");}
@@ -229,6 +260,80 @@ async function loadAdmin(){var list=$("adminList");clearNode(list);list.appendCh
 async function setAccess(userId,months){if(!isAdmin())return;setMsg("adminMsg","Saving...");var patch=months===0?{status:"off"}:{status:"on",expires_at:new Date(Date.now()+months*30*86400000).toISOString()};var r=await sb.from("subscriptions").update(patch).eq("user_id",userId);if(r.error)return setMsg("adminMsg",r.error.message);setMsg("adminMsg",months===0?"✅ Done. Account is now OFF.":"✅ Done. Account ON for "+(months===12?"1 YEAR":months+" month(s)")+".");loadAdmin();}
 async function shareReport(x){var text="🛡️ STONE SECURITY Report\n🌐 Website: "+x.website+"\n🏆 Grade: "+x.grade+" | Score: "+x.score+"/100\n✅ Secure: "+x.secure_count+" | ⚠️ Risk: "+x.risk_count+"\n📅 Date: "+new Date(x.created_at).toLocaleString();if(navigator.share){try{await navigator.share({title:"STONE SECURITY Report",text:text});setMsg("reportsMsg","✅ Shared.");return;}catch(e){if(e&&e.name==="AbortError")return;}}try{await navigator.clipboard.writeText(text);}catch(e){}setMsg("reportsMsg","📋 Report copied. WhatsApp is opening.");window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank");}
 async function openReports(){showPage("pageReports");var list=$("reportsList");clearNode(list);list.appendChild(el("p","small","Loading reports..."));var r=await sb.from("reports").select("id, website, grade, score, secure_count, risk_count, created_at").order("created_at",{ascending:false}).limit(50);clearNode(list);if(r.error)return list.appendChild(el("p","small",r.error.message));if(!r.data.length)return list.appendChild(el("p","small","No saved reports yet. Check a website first."));r.data.forEach(function(x){var c=el("div","savedItem");c.appendChild(el("b","","🌐 "+x.website));c.appendChild(document.createElement("br"));c.appendChild(document.createTextNode("🏆 Grade: "+x.grade+" | 📊 Score: "+x.score+"/100"));c.appendChild(document.createElement("br"));c.appendChild(document.createTextNode("✅ Secure: "+x.secure_count+" | ⚠️ Risk: "+x.risk_count));c.appendChild(document.createElement("br"));c.appendChild(document.createTextNode("📅 "+new Date(x.created_at).toLocaleString()));var share=el("button","btnBig","📤 SHARE");share.onclick=function(){shareReport(x);};var del=el("button","btnRed","🗑️ DELETE");del.onclick=async function(){if(del.textContent.indexOf("TAP AGAIN")<0){del.textContent="⚠️ TAP AGAIN TO DELETE";return;}del.textContent="DELETING...";var d=await sb.from("reports").delete().eq("id",x.id).eq("user_id",CURRENT_USER.id).select("id");if(d.error){del.textContent="🗑️ DELETE";setMsg("reportsMsg","Could not delete: "+d.error.message);}else if(!d.data||d.data.length===0){del.textContent="🗑️ DELETE";setMsg("reportsMsg","Could not delete. Supabase delete permission is still missing.");}else{c.remove();setMsg("reportsMsg","✅ Report deleted.");}};c.appendChild(share);c.appendChild(del);list.appendChild(c);});}
+/* LOGIN ALERTS */
+function buildConnectCodes(){
+  var id=CURRENT_USER?CURRENT_USER.id:"YOUR-ID";
+  $("wpCode").value=
+"add_action('wp_login_failed', function($username) {\n"+
+"  wp_remote_post('"+SUPABASE_URL+"/rest/v1/alerts', array(\n"+
+"    'headers' => array(\n"+
+"      'apikey' => '"+SUPABASE_KEY+"',\n"+
+"      'Authorization' => 'Bearer "+SUPABASE_KEY+"',\n"+
+"      'Content-Type' => 'application/json'\n"+
+"    ),\n"+
+"    'body' => wp_json_encode(array(\n"+
+"      'user_id' => '"+id+"',\n"+
+"      'website' => get_site_url(),\n"+
+"      'event' => 'Wrong password tried',\n"+
+"      'detail' => 'Username: ' . $username . ' | IP: ' . $_SERVER['REMOTE_ADDR']\n"+
+"    )),\n"+
+"    'timeout' => 5\n"+
+"  ));\n"+
+"});";
+  $("jsCode").value=
+"<script>\n"+
+"function stoneAlert(detail) {\n"+
+"  fetch('"+SUPABASE_URL+"/rest/v1/alerts', {\n"+
+"    method: 'POST',\n"+
+"    headers: {\n"+
+"      'apikey': '"+SUPABASE_KEY+"',\n"+
+"      'Authorization': 'Bearer "+SUPABASE_KEY+"',\n"+
+"      'Content-Type': 'application/json'\n"+
+"    },\n"+
+"    body: JSON.stringify({\n"+
+"      user_id: '"+id+"',\n"+
+"      website: location.hostname,\n"+
+"      event: 'Wrong password tried',\n"+
+"      detail: detail || ''\n"+
+"    })\n"+
+"  });\n"+
+"}\n"+
+"<\/script>";
+}
+async function copyCode(id){
+  try{await navigator.clipboard.writeText($(id).value);setMsg("alertsMsg","✅ Code copied. Now paste it on the website.");}
+  catch(e){$(id).select();setMsg("alertsMsg","Code selected. Press copy.");}
+}
+async function sendTestAlert(){
+  setMsg("alertsMsg","Sending test alert...");
+  var r=await sb.from("alerts").insert({user_id:CURRENT_USER.id,website:"test-website.com",event:"🧪 Test alert",detail:"This is only a test. Your alert system is working."});
+  if(r.error)return setMsg("alertsMsg","⚠️ "+r.error.message);
+  setMsg("alertsMsg","✅ Test alert sent. It is below.");
+  loadAlerts();
+}
+async function openAlerts(){showPage("pageAlerts");buildConnectCodes();loadAlerts();}
+async function loadAlerts(){
+  var list=$("alertsList");clearNode(list);list.appendChild(el("p","small","Loading alerts..."));
+  var r=await sb.from("alerts").select("id, website, event, detail, created_at").order("created_at",{ascending:false}).limit(50);
+  clearNode(list);
+  if(r.error)return list.appendChild(el("p","small",r.error.message));
+  if(!r.data.length)return list.appendChild(el("p","small","✅ No alerts yet. That is good news. Tap SEND TEST ALERT to test it."));
+  r.data.forEach(function(x){
+    var c=el("div","alertItem");
+    c.appendChild(el("b","","🚨 "+x.event));c.appendChild(document.createElement("br"));
+    c.appendChild(document.createTextNode("🌐 Website: "+x.website));c.appendChild(document.createElement("br"));
+    if(x.detail){c.appendChild(document.createTextNode("📌 "+x.detail));c.appendChild(document.createElement("br"));}
+    c.appendChild(document.createTextNode("🕐 "+new Date(x.created_at).toLocaleString()));
+    var del=el("button","btnRed","🗑️ DELETE");
+    del.onclick=async function(){
+      if(del.textContent.indexOf("TAP AGAIN")<0){del.textContent="⚠️ TAP AGAIN TO DELETE";return;}
+      var d=await sb.from("alerts").delete().eq("id",x.id).eq("user_id",CURRENT_USER.id).select("id");
+      if(d.error||!d.data||!d.data.length){del.textContent="🗑️ DELETE";setMsg("alertsMsg","Could not delete.");}
+      else{c.remove();setMsg("alertsMsg","✅ Alert deleted.");}
+    };
+    c.appendChild(del);list.appendChild(c);
+  });
+}
 async function openScanner(){await checkUser();if(!CURRENT_USER)return openLogin();var acc=await loadAccount();if(acc.state!=="on")return alert("🔒 Your account is OFF. Please contact STONE SECURITY to activate it.");showPage("page2");}
 var NAMES=[
 "1. HTTPS Check","2. Phishing Check","3. Dash Typosquat Check","4. Typosquat Domain Check","5. Long URL Attack Check","6. Subdomain Attack Check","7. IP-Based URL Check","8. Short Link Check","9. Double Slash Check","10. Port Check",
@@ -265,7 +370,7 @@ function fixFor(name){
   if(n.indexOf("content security")>-1||n.indexOf("xss")>-1)return "Problem: Outside code can run inside your website. This is one of the most dangerous attacks.\n"+headerSteps("Content-Security-Policy: default-src 'self'");
   if(n.indexOf("security headers")>-1)return "Problem: The safety headers of the website are missing.\nSolution: Add all of these headers one by one: HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy.\n"+headerSteps("X-Content-Type-Options: nosniff");
   if(n.indexOf("spf")>-1)return "Problem: Anyone can send a fake email using your domain name.\nStep 1: Open DNS where you bought the domain.\nStep 2: Add a TXT record and keep the name @.\nStep 3: Write this value: v=spf1 include:_spf.google.com ~all\nNote: If your email is not from Google, write the part your email company gives you.";
-  if(n.indexOf("dkim")>-1)return "Problem: Your email has no stamp on it, so a fake email can look real.\nStep 1: Turn on DKIM in your email company (【entity-Google Workspace¦canonical_name=Google Workspace】 or Microsoft 365).\nStep 2: Add the TXT record it gives you in DNS.\nStep 3: Wait 1 hour, then run this check again.";
+  if(n.indexOf("dkim")>-1)return "Problem: Your email has no stamp on it, so a fake email can look real.\nStep 1: Turn on DKIM in your email company (【entity-Google Workspace¦canonical_name=Google Workspace】 or 【entity-Microsoft 365¦canonical_name=Microsoft 365】).\nStep 2: Add the TXT record it gives you in DNS.\nStep 3: Wait 1 hour, then run this check again.";
   if(n.indexOf("dmarc")>-1||n.indexOf("spoofing")>-1)return "Problem: Fake emails are not stopped.\nStep 1: Open DNS.\nStep 2: Add a TXT record with the name _dmarc.\nStep 3: Write this value: v=DMARC1; p=quarantine; rua=mailto:you@yourdomain.com";
   if(n.indexOf("dnssec")>-1)return "Problem: Someone can change the road to your website and send visitors to a fake website.\nSolution: Turn on the DNSSEC button where you bought the domain, or in Cloudflare.";
   if(n.indexOf("mx record")>-1)return "Problem: Email cannot arrive on your domain.\nSolution: Add the MX records your email company gives you in DNS.";
@@ -348,7 +453,6 @@ function showExpiryAlert(){
   box.appendChild(document.createTextNode(lines.join("\n\n")));
   box.classList.remove("hide");
 }
-/* 8. UPTIME ALERT */
 async function showUptime(){
   var box=$("uptimeBox");clearNode(box);box.classList.remove("hide");
   box.appendChild(el("b","","⏱️ UPTIME CHECK"));box.appendChild(document.createElement("br"));
@@ -364,7 +468,6 @@ async function showUptime(){
     box.appendChild(document.createTextNode("🔴 ALERT: The website did not answer. It may be DOWN.\nCheck your hosting right now. Every minute down means lost customers."));
   }
 }
-/* 5. EMAIL SECURITY */
 async function dns(name,type){
   try{var r=await fetch("https://dns.google/resolve?name="+encodeURIComponent(name)+"&type="+type);
   var j=await r.json();return (j.Answer||[]).map(function(a){return String(a.data||"").replace(/"/g,"");});}catch(e){return[];}
@@ -386,7 +489,6 @@ async function showEmailSecurity(){
   box.appendChild(document.createElement("br"));
   box.appendChild(document.createTextNode(mx.length?"✅ MX records found ("+mx.length+"). Email can arrive on this domain.":"⚠️ No MX records. Email cannot arrive on this domain."));
 }
-/* 4. SUBDOMAIN FINDING */
 async function showSubdomains(){
   var box=$("subBox");clearNode(box);box.classList.remove("hide");
   box.appendChild(el("b","","🔎 SUBDOMAINS FOUND"));box.appendChild(document.createElement("br"));
