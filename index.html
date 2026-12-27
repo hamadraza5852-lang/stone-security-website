@@ -182,7 +182,7 @@ textarea.code{width:100%;height:180px;background:#0f2440;color:#a5f3fc;border:1p
     <input id="urlInput" placeholder="Enter your website, example.com" autocapitalize="off" autocorrect="off" spellcheck="false">
     <p class="label">🧩 YOUR WEBSITE IS MADE ON</p>
     <select id="platformSelect">
-      <option value="">Select Platform</option><option value="WordPress">WordPress</option><option value="cPanel">cPanel</option><option value="Vercel">Vercel</option><option value="Netlify">Netlify</option><option value="GitHub Pages">GitHub Pages</option><option value=" 【entity-Shopify¦canonical_name=Shopify】"> 【entity-Shopify¦canonical_name=Shopify】</option><option value=" 【entity-Wix¦canonical_name=Wix】"> 【entity-Wix¦canonical_name=Wix】</option><option value="Blogger">Blogger</option><option value="Other">Other</option>
+      <option value="">Select Platform</option><option value="WordPress">WordPress</option><option value="cPanel">cPanel</option><option value="Vercel">Vercel</option><option value="Netlify">Netlify</option><option value="GitHub Pages">GitHub Pages</option><option value=" Shopify"> Shopify</option><option value=" Wix"> Wix</option><option value="Blogger">Blogger</option><option value="Other">Other</option>
     </select>
     <label class="consent"><input id="scanConsent" type="checkbox"><span>I own this website or I have permission to scan it.</span></label>
     <button id="scanBtn" class="btnBig" onclick="checkSite()">🔍 CHECK NOW - 100 CHECKS</button>
@@ -245,9 +245,8 @@ function myTopic(){return CURRENT_USER?("stone-"+CURRENT_USER.id.replace(/-/g,""
 async function copyTopic(){try{await navigator.clipboard.writeText(myTopic());setMsg("alertsMsg","✅ Topic copied.");}catch(e){setMsg("alertsMsg","Copy this topic: "+myTopic());}}
 function sendPush(title,body){
   if(!CURRENT_USER)return;
-  var url="https://ntfy.sh/"+myTopic()+"?title="+encodeURIComponent("STONE SECURITY - "+title)+"&priority=high&tags=warning&message="+encodeURIComponent(body);
-  fetch(url,{method:"POST",mode:"no-cors",body:body}).catch(function(){});
-  var img=new Image();img.src=url;
+  var u="https://ntfy.sh/"+myTopic()+"/publish?title="+encodeURIComponent("STONE SECURITY - "+title)+"&message="+encodeURIComponent(body)+"&priority=5&tags=warning";
+  var img=new Image();img.src=u;
 }
 async function saveAlert(website,event,detail){await sb.from("alerts").insert({user_id:CURRENT_USER.id,website:website,event:event,detail:detail});sendPush(event,website+" - "+detail);}
 function buildConnectCodes(){
@@ -255,7 +254,7 @@ function buildConnectCodes(){
   $("wpCode").value=
 "function stone_alert($event,$detail){\n"+
 "  wp_remote_post('"+SUPABASE_URL+"/rest/v1/alerts',array('headers'=>array('apikey'=>'"+SUPABASE_KEY+"','Authorization'=>'Bearer "+SUPABASE_KEY+"','Content-Type'=>'application/json'),'body'=>wp_json_encode(array('user_id'=>'"+id+"','website'=>get_site_url(),'event'=>$event,'detail'=>$detail)),'timeout'=>5));\n"+
-"  wp_remote_post('https://ntfy.sh/"+topic+"?title='.urlencode('STONE SECURITY - '.$event).'&priority=high&tags=warning',array('body'=>get_site_url().' - '.$detail,'timeout'=>5));\n"+
+"  wp_remote_get('https://ntfy.sh/"+topic+"/publish?title='.urlencode('STONE SECURITY - '.$event).'&message='.urlencode(get_site_url().' - '.$detail).'&priority=5&tags=warning',array('timeout'=>5));\n"+
 "}\n"+
 "add_action('wp_login_failed',function($u){stone_alert('Wrong password tried','Username: '.$u.' | IP: '.$_SERVER['REMOTE_ADDR']);});\n"+
 "add_action('wp_login',function($u,$user){if(in_array('administrator',(array)$user->roles))stone_alert('Admin login','Admin: '.$u.' | IP: '.$_SERVER['REMOTE_ADDR']);},10,2);\n"+
@@ -265,8 +264,8 @@ function buildConnectCodes(){
 "<script>\n"+
 "function stoneAlert(event, detail) {\n"+
 "  fetch('"+SUPABASE_URL+"/rest/v1/alerts', {method:'POST',headers:{'apikey':'"+SUPABASE_KEY+"','Authorization':'Bearer "+SUPABASE_KEY+"','Content-Type':'application/json'},body:JSON.stringify({user_id:'"+id+"',website:location.hostname,event:event,detail:detail||''})});\n"+
-"  var u='https://ntfy.sh/"+topic+"?title='+encodeURIComponent('STONE SECURITY - '+event)+'&priority=high&tags=warning&message='+encodeURIComponent(location.hostname+' - '+(detail||''));\n"+
-"  fetch(u,{method:'POST',mode:'no-cors',body:detail||''});\n"+
+"  var img=new Image();\n"+
+"  img.src='https://ntfy.sh/"+topic+"/publish?title='+encodeURIComponent('STONE SECURITY - '+event)+'&message='+encodeURIComponent(location.hostname+' - '+(detail||''))+'&priority=5&tags=warning';\n"+
 "}\n"+
 "<\/script>";
 }
