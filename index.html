@@ -67,6 +67,7 @@ input::placeholder{color:#cbd5e1}
 .alertItem{background:#7f1d1d;border:1px solid #ef4444;border-radius:14px;margin:12px 15px;padding:14px;font-size:14px;line-height:1.7;word-break:break-all}
 .alertItem b{color:#facc15}
 textarea.code{width:100%;height:180px;background:#0f2440;color:#a5f3fc;border:1px solid #2a4a7a;border-radius:12px;padding:12px;font-size:11px;font-family:monospace}
+.topicBox{background:#0f2440;border:2px dashed #facc15;border-radius:12px;padding:14px;font-size:13px;color:#facc15;word-break:break-all;text-align:center;margin:10px 0}
 </style>
 </head>
 <body>
@@ -143,6 +144,18 @@ textarea.code{width:100%;height:180px;background:#0f2440;color:#a5f3fc;border:1p
 
 <div id="pageAlerts" class="hide">
   <div class="top"><h1 style="font-size:22px">🛡️ STONE SECURITY</h1><p>🚨 My Alerts</p></div>
+  <div class="hist">
+    <b>📱 MOBILE / LAPTOP ALERTS</b><br>
+    Get a message on your phone even when this app is closed.<br><br>
+    <b>Step 1:</b> Install the free <b>ntfy</b> app from Play Store / App Store.<br>
+    <b>Step 2:</b> Open ntfy and tap <b>+</b><br>
+    <b>Step 3:</b> Paste your secret topic below and tap Subscribe.<br>
+    <b>Step 4:</b> Come back here and tap SEND TEST ALERT.<br>
+    <div class="topicBox" id="myTopic"></div>
+    <button class="btnBig" onclick="copyTopic()">📋 COPY MY TOPIC</button>
+    <button class="btnBack" onclick="window.open('https://ntfy.sh/'+myTopic(),'_blank')">💻 OPEN ON LAPTOP</button>
+    <p class="small">🔒 Keep this topic secret. Only you should know it.</p>
+  </div>
   <div style="padding:0 15px">
     <button class="btnBig" onclick="sendTestAlert()">🧪 SEND TEST ALERT</button>
     <p id="alertsMsg" class="msg"></p>
@@ -150,18 +163,19 @@ textarea.code{width:100%;height:180px;background:#0f2440;color:#a5f3fc;border:1p
   <div id="alertsList"></div>
   <div class="hist">
     <b>🧩 CONNECT YOUR WEBSITE</b><br>
-    Put one of these codes on your website. After that, every wrong password will come here as an alert.<br><br>
+    Put one of these codes on your website. After that, every danger will come to your phone and here.<br><br>
     <b>1️⃣ WordPress website</b><br>
     Step 1: Copy this code.<br>
     Step 2: In WordPress, install the free plugin "Code Snippets".<br>
-    Step 3: Add a new PHP snippet, paste this code, and turn it ON.
+    Step 3: Add a new PHP snippet, paste this code, and turn it ON.<br>
+    This code sends an alert for: wrong password, admin login, new admin user, plugin installed.
     <textarea id="wpCode" class="code" readonly></textarea>
     <button class="btnBig" onclick="copyCode('wpCode')">📋 COPY WORDPRESS CODE</button>
     <br><br>
     <b>2️⃣ Netlify / Vercel / other website</b><br>
     Step 1: Copy this code.<br>
     Step 2: Paste it in your login page.<br>
-    Step 3: Call stoneAlert() when the password is wrong.
+    Step 3: Call stoneAlert("Wrong password tried") when the password is wrong, or stoneAlert with any danger.
     <textarea id="jsCode" class="code" readonly></textarea>
     <button class="btnBig" onclick="copyCode('jsCode')">📋 COPY WEBSITE CODE</button>
   </div>
@@ -187,8 +201,8 @@ textarea.code{width:100%;height:180px;background:#0f2440;color:#a5f3fc;border:1p
       <option value="Vercel">Vercel</option>
       <option value="Netlify">Netlify</option>
       <option value="GitHub Pages">GitHub Pages</option>
-      <option value=" 【entity-Shopify¦canonical_name=Shopify】"> 【entity-Shopify¦canonical_name=Shopify】</option>
-      <option value=" 【entity-Wix¦canonical_name=Wix】"> 【entity-Wix¦canonical_name=Wix】</option>
+      <option value="【entity-Shopify¦canonical_name=Shopify】">【entity-Shopify¦canonical_name=Shopify】</option>
+      <option value="【entity-Wix¦canonical_name=Wix】">【entity-Wix¦canonical_name=Wix】</option>
       <option value="Blogger">Blogger</option>
       <option value="Other">Other</option>
     </select>
@@ -260,55 +274,45 @@ async function loadAdmin(){var list=$("adminList");clearNode(list);list.appendCh
 async function setAccess(userId,months){if(!isAdmin())return;setMsg("adminMsg","Saving...");var patch=months===0?{status:"off"}:{status:"on",expires_at:new Date(Date.now()+months*30*86400000).toISOString()};var r=await sb.from("subscriptions").update(patch).eq("user_id",userId);if(r.error)return setMsg("adminMsg",r.error.message);setMsg("adminMsg",months===0?"✅ Done. Account is now OFF.":"✅ Done. Account ON for "+(months===12?"1 YEAR":months+" month(s)")+".");loadAdmin();}
 async function shareReport(x){var text="🛡️ STONE SECURITY Report\n🌐 Website: "+x.website+"\n🏆 Grade: "+x.grade+" | Score: "+x.score+"/100\n✅ Secure: "+x.secure_count+" | ⚠️ Risk: "+x.risk_count+"\n📅 Date: "+new Date(x.created_at).toLocaleString();if(navigator.share){try{await navigator.share({title:"STONE SECURITY Report",text:text});setMsg("reportsMsg","✅ Shared.");return;}catch(e){if(e&&e.name==="AbortError")return;}}try{await navigator.clipboard.writeText(text);}catch(e){}setMsg("reportsMsg","📋 Report copied. WhatsApp is opening.");window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank");}
 async function openReports(){showPage("pageReports");var list=$("reportsList");clearNode(list);list.appendChild(el("p","small","Loading reports..."));var r=await sb.from("reports").select("id, website, grade, score, secure_count, risk_count, created_at").order("created_at",{ascending:false}).limit(50);clearNode(list);if(r.error)return list.appendChild(el("p","small",r.error.message));if(!r.data.length)return list.appendChild(el("p","small","No saved reports yet. Check a website first."));r.data.forEach(function(x){var c=el("div","savedItem");c.appendChild(el("b","","🌐 "+x.website));c.appendChild(document.createElement("br"));c.appendChild(document.createTextNode("🏆 Grade: "+x.grade+" | 📊 Score: "+x.score+"/100"));c.appendChild(document.createElement("br"));c.appendChild(document.createTextNode("✅ Secure: "+x.secure_count+" | ⚠️ Risk: "+x.risk_count));c.appendChild(document.createElement("br"));c.appendChild(document.createTextNode("📅 "+new Date(x.created_at).toLocaleString()));var share=el("button","btnBig","📤 SHARE");share.onclick=function(){shareReport(x);};var del=el("button","btnRed","🗑️ DELETE");del.onclick=async function(){if(del.textContent.indexOf("TAP AGAIN")<0){del.textContent="⚠️ TAP AGAIN TO DELETE";return;}del.textContent="DELETING...";var d=await sb.from("reports").delete().eq("id",x.id).eq("user_id",CURRENT_USER.id).select("id");if(d.error){del.textContent="🗑️ DELETE";setMsg("reportsMsg","Could not delete: "+d.error.message);}else if(!d.data||d.data.length===0){del.textContent="🗑️ DELETE";setMsg("reportsMsg","Could not delete. Supabase delete permission is still missing.");}else{c.remove();setMsg("reportsMsg","✅ Report deleted.");}};c.appendChild(share);c.appendChild(del);list.appendChild(c);});}
-/* LOGIN ALERTS */
+/* MOBILE PUSH ALERTS */
+function myTopic(){return CURRENT_USER?("stone-"+CURRENT_USER.id.replace(/-/g,"")):"";}
+async function copyTopic(){try{await navigator.clipboard.writeText(myTopic());setMsg("alertsMsg","✅ Topic copied. Paste it in the ntfy app.");}catch(e){setMsg("alertsMsg","Copy this topic: "+myTopic());}}
+function sendPush(title,body){
+  if(!CURRENT_USER)return;
+  fetch("https://ntfy.sh/"+myTopic(),{method:"POST",headers:{"Title":"STONE SECURITY - "+title,"Priority":"high","Tags":"warning"},body:body}).catch(function(){});
+}
+async function saveAlert(website,event,detail){
+  await sb.from("alerts").insert({user_id:CURRENT_USER.id,website:website,event:event,detail:detail});
+  sendPush(event,website+"\n"+detail);
+}
 function buildConnectCodes(){
   var id=CURRENT_USER?CURRENT_USER.id:"YOUR-ID";
+  var topic=myTopic();
+  $("myTopic").textContent=topic;
   $("wpCode").value=
-"add_action('wp_login_failed', function($username) {\n"+
-"  wp_remote_post('"+SUPABASE_URL+"/rest/v1/alerts', array(\n"+
-"    'headers' => array(\n"+
-"      'apikey' => '"+SUPABASE_KEY+"',\n"+
-"      'Authorization' => 'Bearer "+SUPABASE_KEY+"',\n"+
-"      'Content-Type' => 'application/json'\n"+
-"    ),\n"+
-"    'body' => wp_json_encode(array(\n"+
-"      'user_id' => '"+id+"',\n"+
-"      'website' => get_site_url(),\n"+
-"      'event' => 'Wrong password tried',\n"+
-"      'detail' => 'Username: ' . $username . ' | IP: ' . $_SERVER['REMOTE_ADDR']\n"+
-"    )),\n"+
-"    'timeout' => 5\n"+
-"  ));\n"+
-"});";
+"function stone_alert($event,$detail){\n"+
+"  wp_remote_post('"+SUPABASE_URL+"/rest/v1/alerts',array('headers'=>array('apikey'=>'"+SUPABASE_KEY+"','Authorization'=>'Bearer "+SUPABASE_KEY+"','Content-Type'=>'application/json'),'body'=>wp_json_encode(array('user_id'=>'"+id+"','website'=>get_site_url(),'event'=>$event,'detail'=>$detail)),'timeout'=>5));\n"+
+"  wp_remote_post('https://ntfy.sh/"+topic+"',array('headers'=>array('Title'=>'STONE SECURITY - '.$event,'Priority'=>'high','Tags'=>'warning'),'body'=>get_site_url().\"\\n\".$detail,'timeout'=>5));\n"+
+"}\n"+
+"add_action('wp_login_failed',function($u){stone_alert('Wrong password tried','Username: '.$u.' | IP: '.$_SERVER['REMOTE_ADDR']);});\n"+
+"add_action('wp_login',function($u,$user){if(in_array('administrator',(array)$user->roles))stone_alert('Admin login','Admin: '.$u.' | IP: '.$_SERVER['REMOTE_ADDR']);},10,2);\n"+
+"add_action('user_register',function($uid){$user=get_userdata($uid);if(in_array('administrator',(array)$user->roles))stone_alert('New ADMIN user created','Username: '.$user->user_login);});\n"+
+"add_action('activated_plugin',function($plugin){stone_alert('Plugin installed','Plugin: '.$plugin);});";
   $("jsCode").value=
 "<script>\n"+
-"function stoneAlert(detail) {\n"+
-"  fetch('"+SUPABASE_URL+"/rest/v1/alerts', {\n"+
-"    method: 'POST',\n"+
-"    headers: {\n"+
-"      'apikey': '"+SUPABASE_KEY+"',\n"+
-"      'Authorization': 'Bearer "+SUPABASE_KEY+"',\n"+
-"      'Content-Type': 'application/json'\n"+
-"    },\n"+
-"    body: JSON.stringify({\n"+
-"      user_id: '"+id+"',\n"+
-"      website: location.hostname,\n"+
-"      event: 'Wrong password tried',\n"+
-"      detail: detail || ''\n"+
-"    })\n"+
-"  });\n"+
+"function stoneAlert(event, detail) {\n"+
+"  fetch('"+SUPABASE_URL+"/rest/v1/alerts', {method:'POST',headers:{'apikey':'"+SUPABASE_KEY+"','Authorization':'Bearer "+SUPABASE_KEY+"','Content-Type':'application/json'},body:JSON.stringify({user_id:'"+id+"',website:location.hostname,event:event,detail:detail||''})});\n"+
+"  fetch('https://ntfy.sh/"+topic+"', {method:'POST',headers:{'Title':'STONE SECURITY - '+event,'Priority':'high','Tags':'warning'},body:location.hostname+'\\n'+(detail||'')});\n"+
 "}\n"+
 "<\/script>";
 }
-async function copyCode(id){
-  try{await navigator.clipboard.writeText($(id).value);setMsg("alertsMsg","✅ Code copied. Now paste it on the website.");}
-  catch(e){$(id).select();setMsg("alertsMsg","Code selected. Press copy.");}
-}
+async function copyCode(id){try{await navigator.clipboard.writeText($(id).value);setMsg("alertsMsg","✅ Code copied. Now paste it on the website.");}catch(e){$(id).select();setMsg("alertsMsg","Code selected. Press copy.");}}
 async function sendTestAlert(){
-  setMsg("alertsMsg","Sending test alert...");
-  var r=await sb.from("alerts").insert({user_id:CURRENT_USER.id,website:"test-website.com",event:"🧪 Test alert",detail:"This is only a test. Your alert system is working."});
+  setMsg("alertsMsg","Sending test alert to your phone...");
+  var r=await sb.from("alerts").insert({user_id:CURRENT_USER.id,website:"test-website.com",event:"Test alert",detail:"This is only a test. Your mobile alert system is working."});
   if(r.error)return setMsg("alertsMsg","⚠️ "+r.error.message);
-  setMsg("alertsMsg","✅ Test alert sent. It is below.");
+  sendPush("Test alert","test-website.com\nThis is only a test. Your mobile alert system is working.");
+  setMsg("alertsMsg","✅ Test alert sent. Check your phone notification.");
   loadAlerts();
 }
 async function openAlerts(){showPage("pageAlerts");buildConnectCodes();loadAlerts();}
@@ -347,11 +351,7 @@ var NAMES=[
 "81. Clickjacking Frame Protection Missing","82. CORS Wildcard Exposure","83. Server Version Exposed","84. X-Powered-By Exposed","85. DS Store File Exposed","86. Robots Sensitive Path Exposed","87. Open Redirect Risk","88. Insecure Form Action","89. Password Form GET Method","90. Password Autocomplete Enabled",
 "91. External Script Without SRI","92. Outdated jQuery Version","93. Meta Generator Exposed","94. Email Address Exposed","95. Internal IP Exposed in Page","96. API Key Pattern Exposed","97. Private Key Exposed in Page","98. Debug Mode Enabled","99. Source Map Exposed","100. .well-known Security.txt Missing"];
 function normName(s){return String(s||"").replace(/^\s*\d+\s*[.)-]?\s*/,"").trim().toLowerCase();}
-function mapChecks(sc){
-  if(sc.length===100)return NAMES.map(function(n,i){return[n,String(sc[i].status||"").toUpperCase()==="SECURE"?"SECURE":"RISK"];});
-  var exact={};sc.forEach(function(c){exact[normName(c.name)]=String(c.status||"").toUpperCase();});
-  return NAMES.map(function(n){return[n,exact[normName(n)]==="SECURE"?"SECURE":"RISK"];});
-}
+function mapChecks(sc){if(sc.length===100)return NAMES.map(function(n,i){return[n,String(sc[i].status||"").toUpperCase()==="SECURE"?"SECURE":"RISK"];});var exact={};sc.forEach(function(c){exact[normName(c.name)]=String(c.status||"").toUpperCase();});return NAMES.map(function(n){return[n,exact[normName(n)]==="SECURE"?"SECURE":"RISK"];});}
 function headerSteps(line){
   if(LAST_PLATFORM==="Netlify")return "Step 1: Create a file named _headers in your website files.\nStep 2: Write these 2 lines in it:\n/*\n  "+line+"\nStep 3: Publish the website again, then run this check again.";
   if(LAST_PLATFORM==="Vercel")return "Step 1: Open the vercel.json file.\nStep 2: Add this line in the headers part:\n"+line+"\nStep 3: Deploy again, then run this check again.";
@@ -412,109 +412,13 @@ function fixFor(name){
   if(n.indexOf("external")>-1)return "Problem: The website is taking things from many outside places.\nSolution: Trust only the ones you recognize, remove the rest.";
   return "Problem: A weakness was found in this item.\nSolution: Send this line to your developer and ask them to fix it, then run this check again so it becomes SECURE.";
 }
-function renderChecks(id,arr){
-  var host=$(id);clearNode(host);
-  arr.forEach(function(c){
-    var row=el("div","row");
-    row.appendChild(el("span","",(c[1]==="SECURE"?"✅ ":"⚠️ ")+c[0]));
-    row.appendChild(el("span","tag "+c[1],c[1]));
-    host.appendChild(row);
-    if(c[1]==="RISK"){
-      var f=el("div","fix");
-      f.appendChild(el("b","","🔧 FIX - how to fix this:\n"));
-      f.appendChild(document.createTextNode(fixFor(c[0])));
-      host.appendChild(f);
-    }
-  });
-}
-async function showHistory(){
-  var box=$("historyBox");clearNode(box);box.classList.add("hide");
-  var r=await sb.from("reports").select("score, grade, created_at").eq("user_id",CURRENT_USER.id).eq("website",LAST_URL).order("created_at",{ascending:false}).limit(6);
-  if(r.error||!r.data||r.data.length<2)return;
-  box.appendChild(el("b","","📊 SCORE HISTORY"));box.appendChild(document.createElement("br"));
-  var now=r.data[0].score,before=r.data[1].score,diff=now-before;
-  box.appendChild(document.createTextNode(diff>0?"📈 Before it was "+before+", now it is "+now+". It improved by "+diff+" points!":diff<0?"📉 Before it was "+before+", now it is "+now+". It went down by "+Math.abs(diff)+" points.":"➡️ Before it was "+before+", now it is also "+now+"."));
-  r.data.forEach(function(x){
-    var row=el("div","barRow");row.appendChild(el("span","",fmtDate(x.created_at)));
-    var track=el("div","barTrack");var fill=el("div","barFill"+(x.score>=80?"":x.score>=50?" mid":" low"));
-    fill.style.width=x.score+"%";track.appendChild(fill);row.appendChild(track);
-    row.appendChild(el("span","",x.score+"/100 ("+x.grade+")"));box.appendChild(row);
-  });
-  box.classList.remove("hide");
-}
-function showExpiryAlert(){
-  var box=$("alertBox");clearNode(box);box.classList.add("hide");
-  var lines=[];var ssl=LAST_CHECKS[38];
-  if(ssl&&ssl[1]==="RISK")lines.push("🔐 Your SSL certificate is expiring soon or is not correct.\nRenew it now, otherwise the browser will show Not Secure and customers will leave.");
-  if(LAST_DOMAIN_EXPIRY){var days=Math.ceil((new Date(LAST_DOMAIN_EXPIRY)-new Date())/86400000);
-    if(days<=30)lines.push("🌐 Your domain expires in "+days+" day(s), on "+fmtDate(LAST_DOMAIN_EXPIRY)+".\nRenew it now, otherwise the website will close and someone else can buy the name.");}
-  if(!lines.length)return;
-  box.appendChild(el("b","","🔔 EXPIRY ALERT\n"));
-  box.appendChild(document.createTextNode(lines.join("\n\n")));
-  box.classList.remove("hide");
-}
-async function showUptime(){
-  var box=$("uptimeBox");clearNode(box);box.classList.remove("hide");
-  box.appendChild(el("b","","⏱️ UPTIME CHECK"));box.appendChild(document.createElement("br"));
-  box.appendChild(document.createTextNode("Checking if the website is up..."));
-  var start=Date.now();
-  try{
-    await fetch(LAST_URL,{mode:"no-cors",cache:"no-store"});
-    var ms=Date.now()-start;
-    clearNode(box);box.appendChild(el("b","","⏱️ UPTIME CHECK"));box.appendChild(document.createElement("br"));
-    box.appendChild(document.createTextNode(ms>3000?"🟠 Website is UP but SLOW. It answered in "+ms+" ms.\nVisitors leave slow websites. Make pictures smaller and remove heavy code.":"🟢 Website is UP. It answered in "+ms+" ms."));
-  }catch(e){
-    clearNode(box);box.appendChild(el("b","","⏱️ UPTIME CHECK"));box.appendChild(document.createElement("br"));
-    box.appendChild(document.createTextNode("🔴 ALERT: The website did not answer. It may be DOWN.\nCheck your hosting right now. Every minute down means lost customers."));
-  }
-}
-async function dns(name,type){
-  try{var r=await fetch("https://dns.google/resolve?name="+encodeURIComponent(name)+"&type="+type);
-  var j=await r.json();return (j.Answer||[]).map(function(a){return String(a.data||"").replace(/"/g,"");});}catch(e){return[];}
-}
-async function showEmailSecurity(){
-  var box=$("emailBox");clearNode(box);box.classList.remove("hide");
-  box.appendChild(el("b","","📧 EMAIL SECURITY"));box.appendChild(document.createElement("br"));
-  box.appendChild(document.createTextNode("Checking email records..."));
-  var res=await Promise.all([dns(LAST_DOMAIN,"TXT"),dns("_dmarc."+LAST_DOMAIN,"TXT"),dns(LAST_DOMAIN,"MX"),dns("google._domainkey."+LAST_DOMAIN,"TXT"),dns("default._domainkey."+LAST_DOMAIN,"TXT")]);
-  var spf=res[0].filter(function(t){return t.toLowerCase().indexOf("v=spf1")===0;})[0];
-  var dmarc=res[1].filter(function(t){return t.toLowerCase().indexOf("v=dmarc1")===0;})[0];
-  var mx=res[2];var dkim=res[3].length||res[4].length;
-  clearNode(box);box.appendChild(el("b","","📧 EMAIL SECURITY"));box.appendChild(document.createElement("br"));
-  box.appendChild(document.createTextNode(spf?"✅ SPF is ON: "+spf:"⚠️ SPF is MISSING. Anyone can send fake email with this domain name."));
-  box.appendChild(document.createElement("br"));
-  box.appendChild(document.createTextNode(dmarc?"✅ DMARC is ON: "+dmarc:"⚠️ DMARC is MISSING. Fake emails are not stopped."));
-  box.appendChild(document.createElement("br"));
-  box.appendChild(document.createTextNode(dkim?"✅ DKIM stamp found.":"⚠️ DKIM stamp not found with the common names. Turn on DKIM in your email company."));
-  box.appendChild(document.createElement("br"));
-  box.appendChild(document.createTextNode(mx.length?"✅ MX records found ("+mx.length+"). Email can arrive on this domain.":"⚠️ No MX records. Email cannot arrive on this domain."));
-}
-async function showSubdomains(){
-  var box=$("subBox");clearNode(box);box.classList.remove("hide");
-  box.appendChild(el("b","","🔎 SUBDOMAINS FOUND"));box.appendChild(document.createElement("br"));
-  box.appendChild(document.createTextNode("Searching for hidden parts of the website..."));
-  try{
-    var r=await fetch("https://crt.sh/?q="+encodeURIComponent("%."+LAST_DOMAIN)+"&output=json");
-    if(!r.ok)throw 0;
-    var j=await r.json();var seen={};
-    j.forEach(function(c){String(c.name_value||"").split("\n").forEach(function(s){
-      s=s.trim().toLowerCase().replace(/^\*\./,"");
-      if(s&&s!==LAST_DOMAIN&&s.endsWith("."+LAST_DOMAIN))seen[s]=1;});});
-    var list=Object.keys(seen).sort();
-    clearNode(box);box.appendChild(el("b","","🔎 SUBDOMAINS FOUND: "+list.length));box.appendChild(document.createElement("br"));
-    if(!list.length){box.appendChild(document.createTextNode("✅ No subdomains found in public records."));return;}
-    list.slice(0,30).forEach(function(s){
-      var warn=/(admin|login|dev|test|staging|backup|old|panel|cpanel|mail|ftp|api)/.test(s);
-      box.appendChild(document.createTextNode((warn?"⚠️ ":"🌐 ")+s));box.appendChild(document.createElement("br"));
-    });
-    if(list.length>30)box.appendChild(document.createTextNode("...and "+(list.length-30)+" more."));
-    box.appendChild(document.createElement("br"));
-    box.appendChild(document.createTextNode("⚠️ means check it carefully. Old or test parts are the first place hackers attack. Delete the ones you do not use."));
-  }catch(e){
-    clearNode(box);box.appendChild(el("b","","🔎 SUBDOMAINS FOUND"));box.appendChild(document.createElement("br"));
-    box.appendChild(document.createTextNode("The subdomain search did not answer this time. Run the check again."));
-  }
-}
+function renderChecks(id,arr){var host=$(id);clearNode(host);arr.forEach(function(c){var row=el("div","row");row.appendChild(el("span","",(c[1]==="SECURE"?"✅ ":"⚠️ ")+c[0]));row.appendChild(el("span","tag "+c[1],c[1]));host.appendChild(row);if(c[1]==="RISK"){var f=el("div","fix");f.appendChild(el("b","","🔧 FIX - how to fix this:\n"));f.appendChild(document.createTextNode(fixFor(c[0])));host.appendChild(f);}});}
+async function showHistory(){var box=$("historyBox");clearNode(box);box.classList.add("hide");var r=await sb.from("reports").select("score, grade, created_at").eq("user_id",CURRENT_USER.id).eq("website",LAST_URL).order("created_at",{ascending:false}).limit(6);if(r.error||!r.data||r.data.length<2)return;box.appendChild(el("b","","📊 SCORE HISTORY"));box.appendChild(document.createElement("br"));var now=r.data[0].score,before=r.data[1].score,diff=now-before;box.appendChild(document.createTextNode(diff>0?"📈 Before it was "+before+", now it is "+now+". It improved by "+diff+" points!":diff<0?"📉 Before it was "+before+", now it is "+now+". It went down by "+Math.abs(diff)+" points.":"➡️ Before it was "+before+", now it is also "+now+"."));r.data.forEach(function(x){var row=el("div","barRow");row.appendChild(el("span","",fmtDate(x.created_at)));var track=el("div","barTrack");var fill=el("div","barFill"+(x.score>=80?"":x.score>=50?" mid":" low"));fill.style.width=x.score+"%";track.appendChild(fill);row.appendChild(track);row.appendChild(el("span","",x.score+"/100 ("+x.grade+")"));box.appendChild(row);});box.classList.remove("hide");}
+function showExpiryAlert(){var box=$("alertBox");clearNode(box);box.classList.add("hide");var lines=[];var ssl=LAST_CHECKS[38];if(ssl&&ssl[1]==="RISK")lines.push("🔐 Your SSL certificate is expiring soon or is not correct.\nRenew it now, otherwise the browser will show Not Secure and customers will leave.");if(LAST_DOMAIN_EXPIRY){var days=Math.ceil((new Date(LAST_DOMAIN_EXPIRY)-new Date())/86400000);if(days<=30)lines.push("🌐 Your domain expires in "+days+" day(s), on "+fmtDate(LAST_DOMAIN_EXPIRY)+".\nRenew it now, otherwise the website will close and someone else can buy the name.");}if(!lines.length)return;box.appendChild(el("b","","🔔 EXPIRY ALERT\n"));box.appendChild(document.createTextNode(lines.join("\n\n")));box.classList.remove("hide");saveAlert(LAST_URL,"Expiry alert",lines.join(" "));}
+async function showUptime(){var box=$("uptimeBox");clearNode(box);box.classList.remove("hide");box.appendChild(el("b","","⏱️ UPTIME CHECK"));box.appendChild(document.createElement("br"));box.appendChild(document.createTextNode("Checking if the website is up..."));var start=Date.now();try{await fetch(LAST_URL,{mode:"no-cors",cache:"no-store"});var ms=Date.now()-start;clearNode(box);box.appendChild(el("b","","⏱️ UPTIME CHECK"));box.appendChild(document.createElement("br"));box.appendChild(document.createTextNode(ms>3000?"🟠 Website is UP but SLOW. It answered in "+ms+" ms.\nVisitors leave slow websites. Make pictures smaller and remove heavy code.":"🟢 Website is UP. It answered in "+ms+" ms."));}catch(e){clearNode(box);box.appendChild(el("b","","⏱️ UPTIME CHECK"));box.appendChild(document.createElement("br"));box.appendChild(document.createTextNode("🔴 ALERT: The website did not answer. It may be DOWN.\nCheck your hosting right now. Every minute down means lost customers."));saveAlert(LAST_URL,"Website is DOWN","The website did not answer. Check hosting now.");}}
+async function dns(name,type){try{var r=await fetch("https://dns.google/resolve?name="+encodeURIComponent(name)+"&type="+type);var j=await r.json();return (j.Answer||[]).map(function(a){return String(a.data||"").replace(/"/g,"");});}catch(e){return[];}}
+async function showEmailSecurity(){var box=$("emailBox");clearNode(box);box.classList.remove("hide");box.appendChild(el("b","","📧 EMAIL SECURITY"));box.appendChild(document.createElement("br"));box.appendChild(document.createTextNode("Checking email records..."));var res=await Promise.all([dns(LAST_DOMAIN,"TXT"),dns("_dmarc."+LAST_DOMAIN,"TXT"),dns(LAST_DOMAIN,"MX"),dns("google._domainkey."+LAST_DOMAIN,"TXT"),dns("default._domainkey."+LAST_DOMAIN,"TXT")]);var spf=res[0].filter(function(t){return t.toLowerCase().indexOf("v=spf1")===0;})[0];var dmarc=res[1].filter(function(t){return t.toLowerCase().indexOf("v=dmarc1")===0;})[0];var mx=res[2];var dkim=res[3].length||res[4].length;clearNode(box);box.appendChild(el("b","","📧 EMAIL SECURITY"));box.appendChild(document.createElement("br"));box.appendChild(document.createTextNode(spf?"✅ SPF is ON: "+spf:"⚠️ SPF is MISSING. Anyone can send fake email with this domain name."));box.appendChild(document.createElement("br"));box.appendChild(document.createTextNode(dmarc?"✅ DMARC is ON: "+dmarc:"⚠️ DMARC is MISSING. Fake emails are not stopped."));box.appendChild(document.createElement("br"));box.appendChild(document.createTextNode(dkim?"✅ DKIM stamp found.":"⚠️ DKIM stamp not found with the common names. Turn on DKIM in your email company."));box.appendChild(document.createElement("br"));box.appendChild(document.createTextNode(mx.length?"✅ MX records found ("+mx.length+"). Email can arrive on this domain.":"⚠️ No MX records. Email cannot arrive on this domain."));}
+async function showSubdomains(){var box=$("subBox");clearNode(box);box.classList.remove("hide");box.appendChild(el("b","","🔎 SUBDOMAINS FOUND"));box.appendChild(document.createElement("br"));box.appendChild(document.createTextNode("Searching for hidden parts of the website..."));try{var r=await fetch("https://crt.sh/?q="+encodeURIComponent("%."+LAST_DOMAIN)+"&output=json");if(!r.ok)throw 0;var j=await r.json();var seen={};j.forEach(function(c){String(c.name_value||"").split("\n").forEach(function(s){s=s.trim().toLowerCase().replace(/^\*\./,"");if(s&&s!==LAST_DOMAIN&&s.endsWith("."+LAST_DOMAIN))seen[s]=1;});});var list=Object.keys(seen).sort();clearNode(box);box.appendChild(el("b","","🔎 SUBDOMAINS FOUND: "+list.length));box.appendChild(document.createElement("br"));if(!list.length){box.appendChild(document.createTextNode("✅ No subdomains found in public records."));return;}list.slice(0,30).forEach(function(s){var warn=/(admin|login|dev|test|staging|backup|old|panel|cpanel|mail|ftp|api)/.test(s);box.appendChild(document.createTextNode((warn?"⚠️ ":"🌐 ")+s));box.appendChild(document.createElement("br"));});if(list.length>30)box.appendChild(document.createTextNode("...and "+(list.length-30)+" more."));box.appendChild(document.createElement("br"));box.appendChild(document.createTextNode("⚠️ means check it carefully. Old or test parts are the first place hackers attack. Delete the ones you do not use."));}catch(e){clearNode(box);box.appendChild(el("b","","🔎 SUBDOMAINS FOUND"));box.appendChild(document.createElement("br"));box.appendChild(document.createTextNode("The subdomain search did not answer this time. Run the check again."));}}
 async function getWhois(host){var parts=host.replace(/^www\./,"").split(".");var domain=parts.slice(-2).join(".");LAST_DOMAIN=domain;LAST_DOMAIN_EXPIRY=null;try{var r=await fetch("https://rdap.org/domain/"+encodeURIComponent(domain));if(!r.ok)throw 0;var j=await r.json(),ev={};(j.events||[]).forEach(function(e){ev[e.eventAction]=e.eventDate;});LAST_DOMAIN_EXPIRY=ev.expiration||null;var ns=(j.nameservers||[]).map(function(n){return String(n.ldhName||"").toLowerCase();}).join(", ");return "🌐 Domain: "+domain+"\n📅 Created: "+fmtDate(ev.registration)+"\n🔄 Updated: "+fmtDate(ev["last changed"])+"\n⏳ Expires: "+fmtDate(ev.expiration)+"\n🖥️ Nameservers: "+(ns||"Not available")+"\n📌 Status: "+((j.status||[]).join(", ")||"Not available");}catch(e){return "🌐 Domain: "+domain+"\nWHOIS data not available for this domain.";}}
 async function checkSite(){
   if(SCANNING)return;
@@ -530,8 +434,8 @@ async function checkSite(){
   if(host.endsWith(".netlify.app"))detected="Netlify";
   else if(host.endsWith(".vercel.app"))detected="Vercel";
   else if(host.endsWith(".github.io"))detected="GitHub Pages";
-  else if(host.endsWith(".myshopify.com"))detected="Shopify";
-  else if(host.endsWith(".wixsite.com"))detected="Wix";
+  else if(host.endsWith(".myshopify.com"))detected="【entity-Shopify¦canonical_name=Shopify】";
+  else if(host.endsWith(".wixsite.com"))detected="【entity-Wix¦canonical_name=Wix】";
   else if(host.endsWith(".blogspot.com"))detected="Blogger";
   if(detected&&detected!==platform){$("reportWrap").classList.add("hide");alert("⚠️ Your selected platform doesn't match.\n\nThis website is on "+detected+", but you selected "+platform+".\n\nPlease select "+detected+" and try again.");return;}
   if(!$("scanConsent").checked)return alert("✋ Please confirm that you own this website or have permission to scan it.");
@@ -551,6 +455,7 @@ async function checkSite(){
     renderChecks("list1",LAST_CHECKS.slice(0,50));renderChecks("list2",LAST_CHECKS.slice(50,100));
     $("whoBox").textContent=LAST_WHO;$("reportWrap").classList.remove("hide");setMsg("scanMsg","");
     showExpiryAlert();showUptime();showEmailSecurity();showSubdomains();
+    if(LAST_RISK>0)saveAlert(LAST_URL,"Danger found in scan","Score: "+LAST_SCORE+"/100 | Risk: "+LAST_RISK+" item(s) need fixing.");
     var s=await sb.from("reports").insert({user_id:CURRENT_USER.id,website:LAST_URL,grade:LAST_GRADE,score:LAST_SCORE,secure_count:LAST_SECURE,risk_count:LAST_RISK,checks:LAST_CHECKS});
     $("saveMsg").textContent=s.error?"⚠️ Report not saved: "+s.error.message:"✅ Report saved in MY REPORTS.";
     if(!s.error)showHistory();
