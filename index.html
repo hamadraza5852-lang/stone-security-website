@@ -56,7 +56,7 @@ input::placeholder{color:#cbd5e1}
 .consent input{width:22px;height:22px;flex:0 0 22px;margin:0}
 .pwRule{font-size:13px;color:#94a3b8;text-align:left;margin:-4px 0 12px 2px;line-height:1.6}
 .pwRule .ok{color:#22c55e}
-.hist{background:#14305a;border:1px solid #2a4a7a;border-radius:14px;margin:15px;padding:16px;font-size:14px;line-height:1.7}
+.hist{background:#14305a;border:1px solid #2a4a7a;border-radius:14px;margin:15px;padding:16px;font-size:14px;line-height:1.7;word-break:break-all}
 .hist b{color:#facc15}
 .barRow{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:12px}
 .barTrack{flex:1;background:#0f2440;border-radius:8px;height:16px;overflow:hidden}
@@ -168,7 +168,10 @@ input::placeholder{color:#cbd5e1}
   </div>
   <div id="reportWrap" class="hide">
     <div id="alertBox" class="alertBox hide"></div>
+    <div id="uptimeBox" class="hist hide"></div>
     <div id="historyBox" class="hist hide"></div>
+    <div id="emailBox" class="hist hide"></div>
+    <div id="subBox" class="hist hide"></div>
     <div id="report">
       <div class="repHead"><b>🛡️ STONE SECURITY</b><p>Website Security Check - Full Report</p></div>
       <div class="repMeta" id="repMeta"></div><div id="list1"></div>
@@ -193,7 +196,7 @@ var ADMIN_EMAIL="hamadraza5852+stone@gmail.com";
 var SERVER_URL="https://stone-security-server.vercel.app/check";
 var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 var CURRENT_USER=null;
-var LAST_URL="",LAST_PLATFORM="",LAST_GRADE="",LAST_SCORE=0,LAST_SECURE=0,LAST_RISK=0,LAST_CHECKS=[],LAST_WHO="",LAST_DOMAIN_EXPIRY=null;
+var LAST_URL="",LAST_PLATFORM="",LAST_GRADE="",LAST_SCORE=0,LAST_SECURE=0,LAST_RISK=0,LAST_CHECKS=[],LAST_WHO="",LAST_DOMAIN_EXPIRY=null,LAST_DOMAIN="";
 var SCANNING=false;
 function $(id){return document.getElementById(id);}
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
@@ -244,7 +247,6 @@ function mapChecks(sc){
   var exact={};sc.forEach(function(c){exact[normName(c.name)]=String(c.status||"").toUpperCase();});
   return NAMES.map(function(n){return[n,exact[normName(n)]==="SECURE"?"SECURE":"RISK"];});
 }
-/* FIX GUIDE - clear simple English, only under RISK */
 function headerSteps(line){
   if(LAST_PLATFORM==="Netlify")return "Step 1: Create a file named _headers in your website files.\nStep 2: Write these 2 lines in it:\n/*\n  "+line+"\nStep 3: Publish the website again, then run this check again.";
   if(LAST_PLATFORM==="Vercel")return "Step 1: Open the vercel.json file.\nStep 2: Add this line in the headers part:\n"+line+"\nStep 3: Deploy again, then run this check again.";
@@ -263,7 +265,7 @@ function fixFor(name){
   if(n.indexOf("content security")>-1||n.indexOf("xss")>-1)return "Problem: Outside code can run inside your website. This is one of the most dangerous attacks.\n"+headerSteps("Content-Security-Policy: default-src 'self'");
   if(n.indexOf("security headers")>-1)return "Problem: The safety headers of the website are missing.\nSolution: Add all of these headers one by one: HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy.\n"+headerSteps("X-Content-Type-Options: nosniff");
   if(n.indexOf("spf")>-1)return "Problem: Anyone can send a fake email using your domain name.\nStep 1: Open DNS where you bought the domain.\nStep 2: Add a TXT record and keep the name @.\nStep 3: Write this value: v=spf1 include:_spf.google.com ~all\nNote: If your email is not from Google, write the part your email company gives you.";
-  if(n.indexOf("dkim")>-1)return "Problem: Your email has no stamp on it, so a fake email can look real.\nStep 1: Turn on DKIM in your email company (【entity-Google Workspace¦canonical_name=Google Workspace】 or 【entity-Microsoft 365¦canonical_name=Microsoft 365】).\nStep 2: Add the TXT record it gives you in DNS.\nStep 3: Wait 1 hour, then run this check again.";
+  if(n.indexOf("dkim")>-1)return "Problem: Your email has no stamp on it, so a fake email can look real.\nStep 1: Turn on DKIM in your email company (【entity-Google Workspace¦canonical_name=Google Workspace】 or Microsoft 365).\nStep 2: Add the TXT record it gives you in DNS.\nStep 3: Wait 1 hour, then run this check again.";
   if(n.indexOf("dmarc")>-1||n.indexOf("spoofing")>-1)return "Problem: Fake emails are not stopped.\nStep 1: Open DNS.\nStep 2: Add a TXT record with the name _dmarc.\nStep 3: Write this value: v=DMARC1; p=quarantine; rua=mailto:you@yourdomain.com";
   if(n.indexOf("dnssec")>-1)return "Problem: Someone can change the road to your website and send visitors to a fake website.\nSolution: Turn on the DNSSEC button where you bought the domain, or in Cloudflare.";
   if(n.indexOf("mx record")>-1)return "Problem: Email cannot arrive on your domain.\nSolution: Add the MX records your email company gives you in DNS.";
@@ -320,43 +322,98 @@ function renderChecks(id,arr){
     }
   });
 }
-/* SCORE HISTORY */
 async function showHistory(){
   var box=$("historyBox");clearNode(box);box.classList.add("hide");
   var r=await sb.from("reports").select("score, grade, created_at").eq("user_id",CURRENT_USER.id).eq("website",LAST_URL).order("created_at",{ascending:false}).limit(6);
   if(r.error||!r.data||r.data.length<2)return;
-  box.appendChild(el("b","","📊 SCORE HISTORY"));
-  box.appendChild(document.createElement("br"));
+  box.appendChild(el("b","","📊 SCORE HISTORY"));box.appendChild(document.createElement("br"));
   var now=r.data[0].score,before=r.data[1].score,diff=now-before;
   box.appendChild(document.createTextNode(diff>0?"📈 Before it was "+before+", now it is "+now+". It improved by "+diff+" points!":diff<0?"📉 Before it was "+before+", now it is "+now+". It went down by "+Math.abs(diff)+" points.":"➡️ Before it was "+before+", now it is also "+now+"."));
   r.data.forEach(function(x){
-    var row=el("div","barRow");
-    row.appendChild(el("span","",fmtDate(x.created_at)));
-    var track=el("div","barTrack");
-    var fill=el("div","barFill"+(x.score>=80?"":x.score>=50?" mid":" low"));
-    fill.style.width=x.score+"%";
-    track.appendChild(fill);row.appendChild(track);
-    row.appendChild(el("span","",x.score+"/100 ("+x.grade+")"));
-    box.appendChild(row);
+    var row=el("div","barRow");row.appendChild(el("span","",fmtDate(x.created_at)));
+    var track=el("div","barTrack");var fill=el("div","barFill"+(x.score>=80?"":x.score>=50?" mid":" low"));
+    fill.style.width=x.score+"%";track.appendChild(fill);row.appendChild(track);
+    row.appendChild(el("span","",x.score+"/100 ("+x.grade+")"));box.appendChild(row);
   });
   box.classList.remove("hide");
 }
-/* SSL + DOMAIN EXPIRY ALERT */
 function showExpiryAlert(){
   var box=$("alertBox");clearNode(box);box.classList.add("hide");
-  var lines=[];
-  var ssl=LAST_CHECKS[38];
+  var lines=[];var ssl=LAST_CHECKS[38];
   if(ssl&&ssl[1]==="RISK")lines.push("🔐 Your SSL certificate is expiring soon or is not correct.\nRenew it now, otherwise the browser will show Not Secure and customers will leave.");
-  if(LAST_DOMAIN_EXPIRY){
-    var days=Math.ceil((new Date(LAST_DOMAIN_EXPIRY)-new Date())/86400000);
-    if(days<=30)lines.push("🌐 Your domain expires in "+days+" day(s), on "+fmtDate(LAST_DOMAIN_EXPIRY)+".\nRenew it now, otherwise the website will close and someone else can buy the name.");
-  }
+  if(LAST_DOMAIN_EXPIRY){var days=Math.ceil((new Date(LAST_DOMAIN_EXPIRY)-new Date())/86400000);
+    if(days<=30)lines.push("🌐 Your domain expires in "+days+" day(s), on "+fmtDate(LAST_DOMAIN_EXPIRY)+".\nRenew it now, otherwise the website will close and someone else can buy the name.");}
   if(!lines.length)return;
   box.appendChild(el("b","","🔔 EXPIRY ALERT\n"));
   box.appendChild(document.createTextNode(lines.join("\n\n")));
   box.classList.remove("hide");
 }
-async function getWhois(host){var parts=host.replace(/^www\./,"").split(".");var domain=parts.slice(-2).join(".");LAST_DOMAIN_EXPIRY=null;try{var r=await fetch("https://rdap.org/domain/"+encodeURIComponent(domain));if(!r.ok)throw 0;var j=await r.json(),ev={};(j.events||[]).forEach(function(e){ev[e.eventAction]=e.eventDate;});LAST_DOMAIN_EXPIRY=ev.expiration||null;var ns=(j.nameservers||[]).map(function(n){return String(n.ldhName||"").toLowerCase();}).join(", ");return "🌐 Domain: "+domain+"\n📅 Created: "+fmtDate(ev.registration)+"\n🔄 Updated: "+fmtDate(ev["last changed"])+"\n⏳ Expires: "+fmtDate(ev.expiration)+"\n🖥️ Nameservers: "+(ns||"Not available")+"\n📌 Status: "+((j.status||[]).join(", ")||"Not available");}catch(e){return "🌐 Domain: "+domain+"\nWHOIS data not available for this domain.";}}
+/* 8. UPTIME ALERT */
+async function showUptime(){
+  var box=$("uptimeBox");clearNode(box);box.classList.remove("hide");
+  box.appendChild(el("b","","⏱️ UPTIME CHECK"));box.appendChild(document.createElement("br"));
+  box.appendChild(document.createTextNode("Checking if the website is up..."));
+  var start=Date.now();
+  try{
+    await fetch(LAST_URL,{mode:"no-cors",cache:"no-store"});
+    var ms=Date.now()-start;
+    clearNode(box);box.appendChild(el("b","","⏱️ UPTIME CHECK"));box.appendChild(document.createElement("br"));
+    box.appendChild(document.createTextNode(ms>3000?"🟠 Website is UP but SLOW. It answered in "+ms+" ms.\nVisitors leave slow websites. Make pictures smaller and remove heavy code.":"🟢 Website is UP. It answered in "+ms+" ms."));
+  }catch(e){
+    clearNode(box);box.appendChild(el("b","","⏱️ UPTIME CHECK"));box.appendChild(document.createElement("br"));
+    box.appendChild(document.createTextNode("🔴 ALERT: The website did not answer. It may be DOWN.\nCheck your hosting right now. Every minute down means lost customers."));
+  }
+}
+/* 5. EMAIL SECURITY */
+async function dns(name,type){
+  try{var r=await fetch("https://dns.google/resolve?name="+encodeURIComponent(name)+"&type="+type);
+  var j=await r.json();return (j.Answer||[]).map(function(a){return String(a.data||"").replace(/"/g,"");});}catch(e){return[];}
+}
+async function showEmailSecurity(){
+  var box=$("emailBox");clearNode(box);box.classList.remove("hide");
+  box.appendChild(el("b","","📧 EMAIL SECURITY"));box.appendChild(document.createElement("br"));
+  box.appendChild(document.createTextNode("Checking email records..."));
+  var res=await Promise.all([dns(LAST_DOMAIN,"TXT"),dns("_dmarc."+LAST_DOMAIN,"TXT"),dns(LAST_DOMAIN,"MX"),dns("google._domainkey."+LAST_DOMAIN,"TXT"),dns("default._domainkey."+LAST_DOMAIN,"TXT")]);
+  var spf=res[0].filter(function(t){return t.toLowerCase().indexOf("v=spf1")===0;})[0];
+  var dmarc=res[1].filter(function(t){return t.toLowerCase().indexOf("v=dmarc1")===0;})[0];
+  var mx=res[2];var dkim=res[3].length||res[4].length;
+  clearNode(box);box.appendChild(el("b","","📧 EMAIL SECURITY"));box.appendChild(document.createElement("br"));
+  box.appendChild(document.createTextNode(spf?"✅ SPF is ON: "+spf:"⚠️ SPF is MISSING. Anyone can send fake email with this domain name."));
+  box.appendChild(document.createElement("br"));
+  box.appendChild(document.createTextNode(dmarc?"✅ DMARC is ON: "+dmarc:"⚠️ DMARC is MISSING. Fake emails are not stopped."));
+  box.appendChild(document.createElement("br"));
+  box.appendChild(document.createTextNode(dkim?"✅ DKIM stamp found.":"⚠️ DKIM stamp not found with the common names. Turn on DKIM in your email company."));
+  box.appendChild(document.createElement("br"));
+  box.appendChild(document.createTextNode(mx.length?"✅ MX records found ("+mx.length+"). Email can arrive on this domain.":"⚠️ No MX records. Email cannot arrive on this domain."));
+}
+/* 4. SUBDOMAIN FINDING */
+async function showSubdomains(){
+  var box=$("subBox");clearNode(box);box.classList.remove("hide");
+  box.appendChild(el("b","","🔎 SUBDOMAINS FOUND"));box.appendChild(document.createElement("br"));
+  box.appendChild(document.createTextNode("Searching for hidden parts of the website..."));
+  try{
+    var r=await fetch("https://crt.sh/?q="+encodeURIComponent("%."+LAST_DOMAIN)+"&output=json");
+    if(!r.ok)throw 0;
+    var j=await r.json();var seen={};
+    j.forEach(function(c){String(c.name_value||"").split("\n").forEach(function(s){
+      s=s.trim().toLowerCase().replace(/^\*\./,"");
+      if(s&&s!==LAST_DOMAIN&&s.endsWith("."+LAST_DOMAIN))seen[s]=1;});});
+    var list=Object.keys(seen).sort();
+    clearNode(box);box.appendChild(el("b","","🔎 SUBDOMAINS FOUND: "+list.length));box.appendChild(document.createElement("br"));
+    if(!list.length){box.appendChild(document.createTextNode("✅ No subdomains found in public records."));return;}
+    list.slice(0,30).forEach(function(s){
+      var warn=/(admin|login|dev|test|staging|backup|old|panel|cpanel|mail|ftp|api)/.test(s);
+      box.appendChild(document.createTextNode((warn?"⚠️ ":"🌐 ")+s));box.appendChild(document.createElement("br"));
+    });
+    if(list.length>30)box.appendChild(document.createTextNode("...and "+(list.length-30)+" more."));
+    box.appendChild(document.createElement("br"));
+    box.appendChild(document.createTextNode("⚠️ means check it carefully. Old or test parts are the first place hackers attack. Delete the ones you do not use."));
+  }catch(e){
+    clearNode(box);box.appendChild(el("b","","🔎 SUBDOMAINS FOUND"));box.appendChild(document.createElement("br"));
+    box.appendChild(document.createTextNode("The subdomain search did not answer this time. Run the check again."));
+  }
+}
+async function getWhois(host){var parts=host.replace(/^www\./,"").split(".");var domain=parts.slice(-2).join(".");LAST_DOMAIN=domain;LAST_DOMAIN_EXPIRY=null;try{var r=await fetch("https://rdap.org/domain/"+encodeURIComponent(domain));if(!r.ok)throw 0;var j=await r.json(),ev={};(j.events||[]).forEach(function(e){ev[e.eventAction]=e.eventDate;});LAST_DOMAIN_EXPIRY=ev.expiration||null;var ns=(j.nameservers||[]).map(function(n){return String(n.ldhName||"").toLowerCase();}).join(", ");return "🌐 Domain: "+domain+"\n📅 Created: "+fmtDate(ev.registration)+"\n🔄 Updated: "+fmtDate(ev["last changed"])+"\n⏳ Expires: "+fmtDate(ev.expiration)+"\n🖥️ Nameservers: "+(ns||"Not available")+"\n📌 Status: "+((j.status||[]).join(", ")||"Not available");}catch(e){return "🌐 Domain: "+domain+"\nWHOIS data not available for this domain.";}}
 async function checkSite(){
   if(SCANNING)return;
   await checkUser();if(!CURRENT_USER)return openLogin();
@@ -391,7 +448,7 @@ async function checkSite(){
     $("repMeta").textContent=meta;$("repMeta2").textContent=meta;
     renderChecks("list1",LAST_CHECKS.slice(0,50));renderChecks("list2",LAST_CHECKS.slice(50,100));
     $("whoBox").textContent=LAST_WHO;$("reportWrap").classList.remove("hide");setMsg("scanMsg","");
-    showExpiryAlert();
+    showExpiryAlert();showUptime();showEmailSecurity();showSubdomains();
     var s=await sb.from("reports").insert({user_id:CURRENT_USER.id,website:LAST_URL,grade:LAST_GRADE,score:LAST_SCORE,secure_count:LAST_SECURE,risk_count:LAST_RISK,checks:LAST_CHECKS});
     $("saveMsg").textContent=s.error?"⚠️ Report not saved: "+s.error.message:"✅ Report saved in MY REPORTS.";
     if(!s.error)showHistory();
