@@ -22,6 +22,10 @@ body{margin:0;background:#0a1e3a;color:#fff;padding-bottom:40px}
 .label{color:#facc15;font-weight:bold;font-size:14px;text-align:left;margin:0 0 8px 2px}
 input,select{width:100%;padding:14px;border-radius:12px;border:0;background:#2a3f5f;color:#fff;font-size:16px;outline:none;margin-bottom:12px}
 input::placeholder{color:#cbd5e1}
+.field{position:relative;margin-bottom:12px}
+.field input{margin-bottom:0;padding-left:48px;padding-right:48px}
+.field .icon{position:absolute;left:15px;top:50%;transform:translateY(-50%);font-size:19px;pointer-events:none}
+.field .eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:21px;padding:8px;cursor:pointer}
 .btnBig{background:#facc15;color:#0a1e3a;border:0;width:100%;padding:15px;border-radius:14px;font-size:17px;font-weight:bold;margin-top:6px}
 .btnBig[disabled]{opacity:.55}
 .btnBack{background:#0f2440;color:#fff;border:0;width:100%;padding:13px;border-radius:14px;font-size:16px;font-weight:bold;margin-top:10px}
@@ -545,6 +549,30 @@ async function downloadPDF() {
   doc.save(name);
   $("dlMsg").textContent = "PDF created.";
 }
+
+/* ===== EMAIL ICON + PASSWORD EYE ===== */
+document.querySelectorAll('input[type="email"], input[type="password"]').forEach(function(inp){
+  var wrap = document.createElement("div");
+  wrap.className = "field";
+  inp.parentNode.insertBefore(wrap, inp);
+  wrap.appendChild(inp);
+  var icon = document.createElement("span");
+  icon.className = "icon";
+  icon.textContent = inp.type === "email" ? "🔍" : "🔒";
+  wrap.appendChild(icon);
+  if (inp.type === "password") {
+    var eye = document.createElement("button");
+    eye.type = "button";
+    eye.className = "eye";
+    eye.textContent = "👁️";
+    eye.onclick = function(){
+      if (inp.type === "password") { inp.type = "text"; eye.textContent = "🙈"; }
+      else { inp.type = "password"; eye.textContent = "👁️"; }
+      inp.focus();
+    };
+    wrap.appendChild(eye);
+  }
+});
 </script>
 </body>
 </html>
