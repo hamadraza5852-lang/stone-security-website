@@ -52,6 +52,8 @@ input::placeholder{color:#cbd5e1}
 .flash{background:#166534;color:#fff;margin:15px;padding:12px;border-radius:12px;text-align:center;font-size:14px}
 .consent{display:flex;gap:10px;align-items:flex-start;text-align:left;font-size:13px;color:#cbd5e1;margin:2px 0 12px;line-height:1.5}
 .consent input{width:22px;height:22px;flex:0 0 22px;margin:0}
+.pwRule{font-size:13px;color:#94a3b8;text-align:left;margin:-4px 0 12px 2px;line-height:1.6}
+.pwRule .ok{color:#22c55e}
 </style>
 </head>
 <body>
@@ -101,8 +103,9 @@ input::placeholder{color:#cbd5e1}
   <div style="padding:0 15px">
     <p class="label">EMAIL</p>
     <input id="signupEmail" type="email" placeholder="Enter your email" autocomplete="email">
-    <p class="label">PASSWORD (8+ characters)</p>
-    <input id="signupPassword" type="password" placeholder="Create a password" autocomplete="new-password">
+    <p class="label">STRONG PASSWORD</p>
+    <input id="signupPassword" type="password" placeholder="Example: Stone@123" autocomplete="new-password" oninput="showPwRules()">
+    <div class="pwRule" id="pwRules"></div>
     <p class="label">CONFIRM PASSWORD</p>
     <input id="signupPassword2" type="password" placeholder="Type the password again" autocomplete="new-password">
     <label class="consent"><input id="signupTerms" type="checkbox"><span>I agree to scan only websites that I own or have permission to test.</span></label>
@@ -160,8 +163,8 @@ input::placeholder{color:#cbd5e1}
       <option value="Vercel">Vercel</option>
       <option value="Netlify">Netlify</option>
       <option value="GitHub Pages">GitHub Pages</option>
-      <option value="【entity-Shopify¦canonical_name=Shopify】">【entity-Shopify¦canonical_name=Shopify】</option>
-      <option value="【entity-Wix¦canonical_name=Wix】">【entity-Wix¦canonical_name=Wix】</option>
+      <option value="Shopify">Shopify</option>
+      <option value="Wix">Wix</option>
       <option value="Blogger">Blogger</option>
       <option value="Other">Other</option>
     </select>
@@ -208,11 +211,39 @@ function setMsg(id, t) { $(id).textContent = t || ""; }
 function isEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
 function fmtDate(iso) { if (!iso) return ""; var d = new Date(iso), m = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]; return d.getDate() + " " + m[d.getMonth()] + " " + d.getFullYear(); }
 
+/* ===== STRONG PASSWORD ===== */
+function pwProblems(p) {
+  var list = [];
+  if (p.length < 8) list.push("8+ characters");
+  if (!/[A-Z]/.test(p)) list.push("one CAPITAL letter (A-Z)");
+  if (!/[a-z]/.test(p)) list.push("one small letter (a-z)");
+  if (!/[0-9]/.test(p)) list.push("one number (0-9)");
+  if (!/[^A-Za-z0-9]/.test(p)) list.push("one symbol like @ # $ !");
+  return list;
+}
+function isStrong(p) { return pwProblems(p).length === 0; }
+function showPwRules() {
+  var p = $("signupPassword").value;
+  var rules = [
+    ["8+ characters", p.length >= 8],
+    ["CAPITAL letter A-Z", /[A-Z]/.test(p)],
+    ["small letter a-z", /[a-z]/.test(p)],
+    ["number 0-9", /[0-9]/.test(p)],
+    ["symbol @ # $ !", /[^A-Za-z0-9]/.test(p)]
+  ];
+  var box = $("pwRules"); clearNode(box);
+  rules.forEach(function(r){
+    var s = el("span", r[1] ? "ok" : "", (r[1] ? "✓ " : "✗ ") + r[0]);
+    box.appendChild(s);
+    box.appendChild(document.createElement("br"));
+  });
+}
+
 var PAGES = ["page1","pageLogin","pageSignup","pageCheckEmail","pageForgot","pageReports","pageAdmin","page2"];
 function showPage(id) { PAGES.forEach(function(p){ $(p).classList.add("hide"); }); $(id).classList.remove("hide"); window.scrollTo(0,0); }
 function goHome() { showPage("page1"); renderUserUI(); }
 function openLogin() { setMsg("loginMsg",""); showPage("pageLogin"); }
-function openSignup() { setMsg("signupMsg",""); showPage("pageSignup"); }
+function openSignup() { setMsg("signupMsg",""); showPwRules(); showPage("pageSignup"); }
 function openForgot() { $("forgotEmail").value = $("loginEmail").value; showPage("pageForgot"); }
 function flash(t) { var f = $("flash"); f.textContent = t; f.className = "flash"; setTimeout(function(){ f.className = "flash hide"; }, 8000); }
 function isAdmin() { return !!(CURRENT_USER && CURRENT_USER.email.toLowerCase() === ADMIN_EMAIL); }
@@ -259,7 +290,7 @@ window.addEventListener("load", async function(){
 async function doSignup() {
   var email = $("signupEmail").value.trim(), p1 = $("signupPassword").value, p2 = $("signupPassword2").value;
   if (!isEmail(email)) return setMsg("signupMsg", "Enter a valid email address.");
-  if (p1.length < 8) return setMsg("signupMsg", "Password must be at least 8 characters.");
+  if (!isStrong(p1)) return setMsg("signupMsg", "Weak password. Account will not be created. Add: " + pwProblems(p1).join(", ") + ". Example: Stone@123");
   if (p1 !== p2) return setMsg("signupMsg", "The two passwords do not match.");
   if (!$("signupTerms").checked) return setMsg("signupMsg", "Please tick the agreement box.");
   setMsg("signupMsg", "Creating account...");
@@ -273,6 +304,7 @@ async function doSignup() {
 async function doLogin() {
   var email = $("loginEmail").value.trim(), pass = $("loginPassword").value;
   if (!isEmail(email) || !pass) return setMsg("loginMsg", "Enter your email and password.");
+  if (!isStrong(pass)) return setMsg("loginMsg", "Weak password. Login is blocked. Only a strong password works: 8+ characters, CAPITAL letter, small letter, number and symbol @ # $ !. If your old password is weak, tap Forgot password and make a strong one.");
   setMsg("loginMsg", "Logging in...");
   var r = await sb.auth.signInWithPassword({ email: email, password: pass });
   if (r.error) return setMsg("loginMsg", /not confirmed/i.test(r.error.message) ? "Your email is not confirmed yet." : (/invalid login/i.test(r.error.message) ? "Wrong email or password." : r.error.message));
@@ -337,6 +369,17 @@ async function setAccess(userId, months) {
 }
 
 /* ===== MY REPORTS: SHARE + DELETE ===== */
+async function shareReport(x) {
+  var text = "STONE SECURITY Report\nWebsite: " + x.website + "\nGrade: " + x.grade + " | Score: " + x.score + "/100\nSecure: " + x.secure_count + " | Risk: " + x.risk_count + "\nDate: " + new Date(x.created_at).toLocaleString();
+  if (navigator.share) {
+    try { await navigator.share({ title: "STONE SECURITY Report", text: text }); setMsg("reportsMsg", "Shared."); return; }
+    catch(e) { if (e && e.name === "AbortError") return; }
+  }
+  try { await navigator.clipboard.writeText(text); } catch(e){}
+  setMsg("reportsMsg", "Report copied. WhatsApp is opening, paste or send it there.");
+  window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+}
+
 async function openReports() {
   showPage("pageReports");
   var list = $("reportsList"); clearNode(list); list.appendChild(el("p", "small", "Loading reports..."));
@@ -354,18 +397,15 @@ async function openReports() {
     c.appendChild(document.createElement("br"));
     c.appendChild(document.createTextNode(new Date(x.created_at).toLocaleString()));
     var share = el("button", "btnBig", "SHARE");
-    share.onclick = async function(){
-      var text = "STONE SECURITY Report\nWebsite: " + x.website + "\nGrade: " + x.grade + " | Score: " + x.score + "/100\nSecure: " + x.secure_count + " | Risk: " + x.risk_count;
-      if (navigator.share) { try { await navigator.share({ title: "STONE SECURITY Report", text: text }); } catch(e){} }
-      else { try { await navigator.clipboard.writeText(text); setMsg("reportsMsg", "Report copied. Paste it anywhere."); } catch(e){ setMsg("reportsMsg", text); } }
-    };
+    share.onclick = function(){ shareReport(x); };
     var del = el("button", "btnRed", "DELETE");
     del.onclick = async function(){
       if (del.textContent === "DELETE") { del.textContent = "TAP AGAIN TO DELETE"; return; }
       del.textContent = "DELETING...";
-      var d = await sb.from("reports").delete().eq("id", x.id);
+      var d = await sb.from("reports").delete().eq("id", x.id).eq("user_id", CURRENT_USER.id).select("id");
       if (d.error) { del.textContent = "DELETE"; setMsg("reportsMsg", "Could not delete: " + d.error.message); }
-      else { setMsg("reportsMsg", "Report deleted."); openReports(); }
+      else if (!d.data || d.data.length === 0) { del.textContent = "DELETE"; setMsg("reportsMsg", "Could not delete. Supabase delete permission is still missing."); }
+      else { c.remove(); setMsg("reportsMsg", "Report deleted."); }
     };
     c.appendChild(share);
     c.appendChild(del);
