@@ -48,7 +48,7 @@ input::placeholder{color:#cbd5e1}
 .who{padding:8px 12px 12px;font-size:11px;line-height:1.6;color:#e5e7eb;white-space:pre-line}
 .msg{color:#facc15;font-size:14px;text-align:center;line-height:1.6;min-height:22px;margin:4px 0 8px}
 .badge{display:inline-block;border-radius:10px;padding:3px 10px;font-size:12px;font-weight:bold;margin:6px 0}
-.badge.on{background:#22c55e}.badge.off{background:#ef4444}
+.badge.on{background:#22c55e;color:#fff}.badge.off{background:#ef4444;color:#fff}
 .savedItem{background:#14305a;border:1px solid #2a4a7a;border-radius:14px;margin:12px 15px;padding:14px;font-size:14px;line-height:1.7;word-break:break-all}
 .savedItem b{color:#facc15}
 .flash{background:#166534;color:#fff;margin:15px;padding:12px;border-radius:12px;text-align:center;font-size:14px}
@@ -64,14 +64,23 @@ input::placeholder{color:#cbd5e1}
 .barFill.low{background:#ef4444}.barFill.mid{background:#f59e0b}
 .alertBox{background:#7f1d1d;border:2px solid #ef4444;border-radius:14px;margin:15px;padding:16px;font-size:15px;line-height:1.7;white-space:pre-line}
 .alertBox b{color:#facc15}
-.headBar{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 4px;position:relative}
+.headBar{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 4px}
 .headBar .brand{font-size:19px;font-weight:bold;color:#facc15;letter-spacing:1px}
 .avatar{width:46px;height:46px;border-radius:50%;background:#facc15;color:#0a1e3a;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:bold;overflow:hidden;border:2px solid #facc15;cursor:pointer;flex:0 0 46px}
 .avatar img{width:100%;height:100%;object-fit:cover}
-.profileMenu{position:absolute;top:70px;right:16px;background:#0f2440;border:1px solid #2a4a7a;border-radius:16px;padding:14px;width:260px;z-index:30;box-shadow:0 12px 34px rgba(0,0,0,.55)}
-.profileMenu .email{font-size:14px;font-weight:bold;word-break:break-all}
-.profileMenu button{width:100%;background:#14305a;border:0;color:#fff;text-align:left;padding:13px;font-size:15px;border-radius:12px;margin-top:8px}
 .menuWrap{margin:0 18px}
+.steps{text-align:left;background:#0f2440;border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.8;color:#e5e7eb;margin-top:12px;white-space:pre-line}
+.steps b{color:#facc15}
+.whitePage{background:#fff;color:#0a1e3a;min-height:100vh;margin:-0px;padding:18px 20px 40px}
+.whiteTop{display:flex;align-items:center;gap:14px}
+.whiteTop button{background:#f1f5f9;border:0;width:42px;height:42px;border-radius:50%;font-size:22px;color:#0a1e3a}
+.whiteTop h2{margin:0;font-size:22px}
+.bigAvatar{width:120px;height:120px;border-radius:50%;background:#facc15;color:#0a1e3a;display:flex;align-items:center;justify-content:center;font-size:48px;font-weight:bold;overflow:hidden;margin:34px auto 14px;border:4px solid #facc15}
+.bigAvatar img{width:100%;height:100%;object-fit:cover}
+.profileEmail{text-align:center;font-size:17px;font-weight:bold;word-break:break-all}
+.profileCenter{text-align:center}
+.whiteBtn{background:#0a1e3a;color:#fff;border:0;width:100%;padding:16px;border-radius:14px;font-size:16px;font-weight:bold;margin-top:14px}
+.whiteLogout{background:#fff;color:#ef4444;border:2px solid #ef4444;width:100%;padding:15px;border-radius:14px;font-size:16px;font-weight:bold;margin-top:12px}
 .cropOverlay{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:100;display:flex;flex-direction:column;align-items:center;padding:18px}
 .cropTop{width:100%;display:flex;justify-content:space-between;align-items:center;color:#fff;font-size:17px;font-weight:bold}
 .cropTop button{background:none;border:0;color:#fff;font-size:30px;padding:6px 12px}
@@ -86,14 +95,7 @@ input::placeholder{color:#cbd5e1}
 <div id="page1">
   <div id="headBar" class="headBar hide">
     <div class="brand">🛡️ STONE SECURITY</div>
-    <div class="avatar" id="avatarBox" onclick="toggleProfileMenu()">👤</div>
-    <input id="photoInput" type="file" accept="image/*" class="hide" onchange="startCrop(this)">
-    <div id="profileMenu" class="profileMenu hide">
-      <div class="email" id="userEmail"></div>
-      <div id="accBadge" class="badge off">Checking account...</div>
-      <button onclick="document.getElementById('photoInput').click()">🖼️ Upload image</button>
-      <button onclick="logout()">🚪 Logout</button>
-    </div>
+    <div class="avatar" id="avatarBox" onclick="openProfile()">👤</div>
   </div>
   <div id="guestTop" class="top"><div style="font-size:64px">🛡️</div><h1>STONE SECURITY</h1><p>Website Security Monitoring &amp; Reports</p><br><span class="pill">🔒 PROFESSIONAL SCANNER</span></div>
   <div id="flash" class="flash hide"></div>
@@ -110,28 +112,36 @@ input::placeholder{color:#cbd5e1}
     <button id="adminBtn" class="btnBig hide" onclick="openAdmin()">👑 ADMIN PANEL</button>
   </div>
   <div id="pluginCard" class="card hide">
-    <div style="font-size:52px">🧩</div><h2>Login Protection Plugin</h2>
-    <p>For WordPress websites. After installing, you will get a phone alert for every wrong password, admin login and new admin user, at any time.</p>
-    <p style="text-align:left">
-      <b style="color:#facc15">Step 1:</b> Tap the button below, plugin file will download.<br>
-      <b style="color:#facc15">Step 2:</b> Open WordPress, go to Plugins, then Add New, then Upload Plugin.<br>
-      <b style="color:#facc15">Step 3:</b> Choose this file, tap Install, then Activate. Done.
-    </p>
-    <button class="btnBig" onclick="downloadPlugin()">⬇️ DOWNLOAD PLUGIN</button>
+    <div style="font-size:52px">🧩</div><h2>Connect Website</h2>
+    <p>Get a phone alert for every wrong password and admin login, at any time. Just select your platform and tap one button.</p>
+    <p class="label">🧩 SELECT PLATFORM</p>
+    <select id="connectPlatform" onchange="showConnectSteps()"></select>
+    <button class="btnBig" onclick="downloadConnect()">⬇️ DOWNLOAD - ONE TAP</button>
+    <div id="connectSteps" class="steps hide"></div>
     <p id="pluginMsg" class="msg"></p>
   </div>
   <p class="small">🛡️ STONE SECURITY &bull; Scan only websites you own or have permission to test.</p>
 </div>
-<div id="cropOverlay" class="cropOverlay hide">
-  <div class="cropTop">
-    <button onclick="closeCrop()">✕</button>
-    <span>Set your photo</span>
-    <button class="tick" onclick="saveCrop()">✓</button>
+
+<div id="pageProfile" class="hide">
+  <div class="whitePage">
+    <div class="whiteTop"><button onclick="goHome()">←</button><h2>My Profile</h2></div>
+    <div class="bigAvatar" id="bigAvatar">👤</div>
+    <div class="profileEmail" id="profileEmail"></div>
+    <div class="profileCenter"><span id="profileBadge" class="badge off">Checking account...</span></div>
+    <input id="photoInput" type="file" accept="image/*" class="hide" onchange="startCrop(this)">
+    <button class="whiteBtn" onclick="document.getElementById('photoInput').click()">🖼️ Select Image</button>
+    <button class="whiteLogout" onclick="logout()">🚪 Logout</button>
   </div>
+</div>
+
+<div id="cropOverlay" class="cropOverlay hide">
+  <div class="cropTop"><button onclick="closeCrop()">✕</button><span>Set your photo</span><button class="tick" onclick="saveCrop()">✓</button></div>
   <div class="cropFrame" id="cropFrame"><img id="cropImg" alt=""></div>
   <p class="cropHint">Drag the photo up, down, left or right.<br>Use the slider to zoom. Then tap ✓</p>
   <input id="cropZoom" type="range" min="100" max="300" value="100" oninput="cropZoomChanged()">
 </div>
+
 <div id="pageLogin" class="hide">
   <div class="top"><h1 style="font-size:22px">🛡️ STONE SECURITY</h1><p>🔑 Login</p></div>
   <div style="padding:0 15px">
@@ -191,9 +201,7 @@ input::placeholder{color:#cbd5e1}
     <p class="label">🌐 WEBSITE</p>
     <input id="urlInput" placeholder="Enter website, example.com" autocapitalize="off" autocorrect="off" spellcheck="false">
     <p class="label">🧩 PLATFORM</p>
-    <select id="platformSelect">
-      <option value="">Select Platform</option><option value="WordPress">WordPress</option><option value="cPanel">cPanel</option><option value="Vercel">Vercel</option><option value="Netlify">Netlify</option><option value="GitHub Pages">GitHub Pages</option><option value=" Shopify"> Shopify</option><option value=" Wix"> Wix</option><option value="Blogger">Blogger</option><option value="Other">Other</option>
-    </select>
+    <select id="platformSelect"></select>
     <label class="consent"><input id="scanConsent" type="checkbox"><span>I own this website or I have permission to scan it.</span></label>
     <button id="scanBtn" class="btnBig" onclick="checkSite()">🔍 SCAN NOW - 100 CHECKS</button>
     <p id="scanMsg" class="msg"></p>
@@ -220,6 +228,7 @@ var ADMIN_EMAIL="hamadraza5852+stone@gmail.com";
 var SERVER_URL="https://stone-security-server.vercel.app/check";
 var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 var CURRENT_USER=null,LAST_URL="",LAST_PLATFORM="",LAST_GRADE="",LAST_SCORE=0,LAST_SECURE=0,LAST_RISK=0,LAST_CHECKS=[],LAST_WHO="",LAST_DOMAIN_EXPIRY=null,LAST_DOMAIN="",SCANNING=false;
+var PLATFORMS=["WordPress","cPanel","Vercel","Netlify","GitHub Pages","【entity-Shopify¦canonical_name=Shopify】","【entity-Wix¦canonical_name=Wix】","Blogger","HestiaCP","aaPanel","Webmin","ISPConfig","CloudPanel","RunCloud","React","Next.js","Vue.js","Nuxt.js","Angular","Svelte","SvelteKit","Astro","Laravel","Django","Flask","Ruby on Rails","Express.js","NestJS","ASP.NET Core","Other"];
 function $(id){return document.getElementById(id);}
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 function clearNode(n){while(n.firstChild)n.removeChild(n.firstChild);}
@@ -229,26 +238,40 @@ function fmtDate(iso){if(!iso)return "";var d=new Date(iso),m=["Jan","Feb","Mar"
 function pwProblems(p){var l=[];if(p.length<8)l.push("8+ characters");if(!/[A-Z]/.test(p))l.push("one CAPITAL letter (A-Z)");if(!/[a-z]/.test(p))l.push("one small letter (a-z)");if(!/[0-9]/.test(p))l.push("one number (0-9)");if(!/[^A-Za-z0-9]/.test(p))l.push("one symbol like @ # $ !");return l;}
 function isStrong(p){return pwProblems(p).length===0;}
 function showPwRules(){var p=$("signupPassword").value;var rules=[["8+ characters",p.length>=8],["CAPITAL letter A-Z",/[A-Z]/.test(p)],["small letter a-z",/[a-z]/.test(p)],["number 0-9",/[0-9]/.test(p)],["symbol @ # $ !",/[^A-Za-z0-9]/.test(p)]];var box=$("pwRules");clearNode(box);rules.forEach(function(r){box.appendChild(el("span",r[1]?"ok":"",(r[1]?"✅ ":"❌ ")+r[0]));box.appendChild(document.createElement("br"));});}
-var PAGES=["page1","pageLogin","pageSignup","pageCheckEmail","pageForgot","pageReports","pageAdmin","page2"];
-function showPage(id){PAGES.forEach(function(p){$(p).classList.add("hide");});$(id).classList.remove("hide");window.scrollTo(0,0);}
+function fillPlatforms(){
+  ["platformSelect","connectPlatform"].forEach(function(id){
+    var s=$(id);clearNode(s);
+    var o=document.createElement("option");o.value="";o.textContent="Select Platform";s.appendChild(o);
+    PLATFORMS.forEach(function(p){var op=document.createElement("option");op.value=p;op.textContent=p;s.appendChild(op);});
+  });
+}
+var PAGES=["page1","pageProfile","pageLogin","pageSignup","pageCheckEmail","pageForgot","pageReports","pageAdmin","page2"];
+function showPage(id){PAGES.forEach(function(p){$(p).classList.add("hide");});$(id).classList.remove("hide");document.body.style.background=(id==="pageProfile")?"#fff":"#0a1e3a";window.scrollTo(0,0);}
 function goHome(){showPage("page1");renderUserUI();}
 function openLogin(){setMsg("loginMsg","");showPage("pageLogin");}
 function openSignup(){setMsg("signupMsg","");showPwRules();showPage("pageSignup");}
 function openForgot(){$("forgotEmail").value=$("loginEmail").value;showPage("pageForgot");}
 function flash(t){var f=$("flash");f.textContent=t;f.className="flash";setTimeout(function(){f.className="flash hide";},8000);}
 function isAdmin(){return !!(CURRENT_USER&&CURRENT_USER.email.toLowerCase()===ADMIN_EMAIL);}
-function toggleProfileMenu(){$("profileMenu").classList.toggle("hide");}
-document.addEventListener("click",function(e){var bar=$("headBar");if(bar&&!bar.contains(e.target))$("profileMenu").classList.add("hide");});
 function showPhoto(){
-  var box=$("avatarBox");clearNode(box);
   var saved=null;try{saved=localStorage.getItem("stone_photo_"+CURRENT_USER.id);}catch(e){}
-  if(saved){var img=document.createElement("img");img.src=saved;box.appendChild(img);}
-  else box.textContent=(CURRENT_USER.email||"?").charAt(0).toUpperCase();
+  ["avatarBox","bigAvatar"].forEach(function(id){
+    var box=$(id);clearNode(box);
+    if(saved){var img=document.createElement("img");img.src=saved;box.appendChild(img);}
+    else box.textContent=(CURRENT_USER.email||"?").charAt(0).toUpperCase();
+  });
+}
+async function openProfile(){
+  if(!CURRENT_USER)return openLogin();
+  $("profileEmail").textContent=CURRENT_USER.email;showPhoto();showPage("pageProfile");
+  var acc=await loadAccount(),b=$("profileBadge");
+  if(acc.state==="on"){b.className="badge on";b.textContent=acc.expires?"✅ Account ON until "+fmtDate(acc.expires):"✅ Account ON";}
+  else if(acc.state==="expired"){b.className="badge off";b.textContent="⚠️ Account EXPIRED";}
+  else{b.className="badge off";b.textContent="🔒 Account OFF";}
 }
 var CROP={img:null,base:1,zoom:1,x:0,y:0,dragging:false,sx:0,sy:0,ox:0,oy:0};
 function startCrop(input){
   var file=input.files&&input.files[0];if(!file)return;
-  $("profileMenu").classList.add("hide");
   var reader=new FileReader();
   reader.onload=function(){
     var img=new Image();
@@ -256,28 +279,19 @@ function startCrop(input){
       CROP.img=img;CROP.zoom=1;$("cropZoom").value=100;
       CROP.base=Math.max(290/img.width,290/img.height);
       CROP.x=(290-img.width*CROP.base)/2;CROP.y=(290-img.height*CROP.base)/2;
-      $("cropImg").src=reader.result;
-      $("cropOverlay").classList.remove("hide");
-      drawCrop();
+      $("cropImg").src=reader.result;$("cropOverlay").classList.remove("hide");drawCrop();
     };
     img.src=reader.result;
   };
-  reader.readAsDataURL(file);
-  input.value="";
+  reader.readAsDataURL(file);input.value="";
 }
 function drawCrop(){
   if(!CROP.img)return;
   var w=CROP.img.width*CROP.base*CROP.zoom,h=CROP.img.height*CROP.base*CROP.zoom;
-  CROP.x=Math.min(0,Math.max(290-w,CROP.x));
-  CROP.y=Math.min(0,Math.max(290-h,CROP.y));
+  CROP.x=Math.min(0,Math.max(290-w,CROP.x));CROP.y=Math.min(0,Math.max(290-h,CROP.y));
   var im=$("cropImg");im.style.width=w+"px";im.style.height=h+"px";im.style.left=CROP.x+"px";im.style.top=CROP.y+"px";
 }
-function cropZoomChanged(){
-  var old=CROP.zoom;CROP.zoom=$("cropZoom").value/100;
-  CROP.x=145-(145-CROP.x)*(CROP.zoom/old);
-  CROP.y=145-(145-CROP.y)*(CROP.zoom/old);
-  drawCrop();
-}
+function cropZoomChanged(){var old=CROP.zoom;CROP.zoom=$("cropZoom").value/100;CROP.x=145-(145-CROP.x)*(CROP.zoom/old);CROP.y=145-(145-CROP.y)*(CROP.zoom/old);drawCrop();}
 function closeCrop(){$("cropOverlay").classList.add("hide");}
 function saveCrop(){
   if(!CROP.img)return;
@@ -285,7 +299,7 @@ function saveCrop(){
   var scale=300/290,ctx=c.getContext("2d");
   ctx.drawImage(CROP.img,CROP.x*scale,CROP.y*scale,CROP.img.width*CROP.base*CROP.zoom*scale,CROP.img.height*CROP.base*CROP.zoom*scale);
   try{localStorage.setItem("stone_photo_"+CURRENT_USER.id,c.toDataURL("image/jpeg",0.88));}catch(e){}
-  closeCrop();showPhoto();flash("✅ Photo saved.");
+  closeCrop();showPhoto();
 }
 (function(){
   var frame=$("cropFrame");
@@ -294,63 +308,78 @@ function saveCrop(){
   frame.addEventListener("pointerup",function(){CROP.dragging=false;});
   frame.addEventListener("pointercancel",function(){CROP.dragging=false;});
 })();
-async function downloadPlugin(){
+function connectKind(p){
+  if(p==="WordPress")return "wordpress";
+  if(["cPanel","HestiaCP","aaPanel","Webmin","ISPConfig","CloudPanel","RunCloud"].indexOf(p)>-1)return "panel";
+  if(p==="Laravel")return "laravel";
+  if(p==="Django"||p==="Flask")return "python";
+  if(p==="Ruby on Rails")return "rails";
+  if(p==="Express.js"||p==="NestJS"||p==="Next.js"||p==="Nuxt.js"||p==="SvelteKit")return "node";
+  if(p==="ASP.NET Core")return "dotnet";
+  return "frontend";
+}
+function connectStepsText(p){
+  var k=connectKind(p);
+  if(k==="wordpress")return "Step 1: Tap DOWNLOAD, file will save.\nStep 2: Open WordPress > Plugins > Add New > Upload Plugin.\nStep 3: Choose this file > Install > Activate. Done ✅";
+  if(k==="panel")return "Step 1: Tap DOWNLOAD, file will save.\nStep 2: Open "+p+" > File Manager > public_html folder.\nStep 3: Upload stone-security.php there, then open yourwebsite.com/stone-security.php one time. Done ✅";
+  if(k==="laravel")return "Step 1: Tap DOWNLOAD, file will save.\nStep 2: Put StoneSecurity.php in app/Http/Middleware folder.\nStep 3: Add it in bootstrap/app.php middleware list, then deploy. Done ✅";
+  if(k==="python")return "Step 1: Tap DOWNLOAD, file will save.\nStep 2: Put stone_security.py in your project folder.\nStep 3: Add the one line from README.txt in settings, then deploy. Done ✅";
+  if(k==="rails")return "Step 1: Tap DOWNLOAD, file will save.\nStep 2: Put stone_security.rb in config/initializers folder.\nStep 3: Deploy again. Done ✅";
+  if(k==="node")return "Step 1: Tap DOWNLOAD, file will save.\nStep 2: Put stone-security.js in your project folder.\nStep 3: Add the one line from README.txt in your main file, then deploy. Done ✅";
+  if(k==="dotnet")return "Step 1: Tap DOWNLOAD, file will save.\nStep 2: Put StoneSecurity.cs in your project.\nStep 3: Add the one line from README.txt in Program.cs, then deploy. Done ✅";
+  return "Step 1: Tap DOWNLOAD, file will save.\nStep 2: Put stone-security.js in your public folder.\nStep 3: Add this one line in your main page: <script src=\"/stone-security.js\"></script> then deploy. Done ✅\nNote: If this website has no login, wrong password alert cannot work.";
+}
+function showConnectSteps(){
+  var p=$("connectPlatform").value,box=$("connectSteps");
+  if(!p){box.classList.add("hide");return;}
+  box.textContent=connectStepsText(p);box.classList.remove("hide");
+}
+function alertCode(kind){
+  var uid=CURRENT_USER.id;
+  if(kind==="wordpress")return ["stone-security/stone-security.php",
+  "<?php\n/**\n * Plugin Name: STONE SECURITY Login Protection\n * Description: Phone alert for wrong passwords and admin logins.\n * Version: 1.0\n * Author: STONE SECURITY\n */\nif (!defined('ABSPATH')) exit;\nfunction stone_security_alert($event,$detail){wp_remote_post('"+SUPABASE_URL+"/rest/v1/alerts',array('headers'=>array('apikey'=>'"+SUPABASE_KEY+"','Authorization'=>'Bearer "+SUPABASE_KEY+"','Content-Type'=>'application/json'),'body'=>wp_json_encode(array('user_id'=>'"+uid+"','website'=>get_site_url(),'event'=>$event,'detail'=>$detail)),'timeout'=>5));}\nadd_action('wp_login_failed',function($u){stone_security_alert('Wrong password tried','Username: '.$u.' | IP: '.$_SERVER['REMOTE_ADDR']);});\nadd_action('wp_login',function($u,$user){if(in_array('administrator',(array)$user->roles))stone_security_alert('Admin login','Admin: '.$u.' | IP: '.$_SERVER['REMOTE_ADDR']);},10,2);\nadd_action('user_register',function($id){$user=get_userdata($id);if($user&&in_array('administrator',(array)$user->roles))stone_security_alert('New ADMIN user created','Username: '.$user->user_login);});\nadd_action('activated_plugin',function($p){stone_security_alert('Plugin installed','Plugin: '.$p);});\n"];
+  if(kind==="panel")return ["stone-security.php",
+  "<?php\n// STONE SECURITY - open this file one time to connect.\n// For wrong password alerts, call stone_security_alert() from your login page when password is wrong.\nfunction stone_security_alert($event,$detail){\n $data=json_encode(array('user_id'=>'"+uid+"','website'=>$_SERVER['HTTP_HOST'],'event'=>$event,'detail'=>$detail));\n $ch=curl_init('"+SUPABASE_URL+"/rest/v1/alerts');\n curl_setopt_array($ch,array(CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>$data,CURLOPT_RETURNTRANSFER=>true,CURLOPT_HTTPHEADER=>array('apikey: "+SUPABASE_KEY+"','Authorization: Bearer "+SUPABASE_KEY+"','Content-Type: application/json')));\n curl_exec($ch);curl_close($ch);\n}\nif(basename($_SERVER['PHP_SELF'])==='stone-security.php'){stone_security_alert('Website connected','Connected from '.$_SERVER['HTTP_HOST']);echo 'STONE SECURITY connected. You can close this page.';}\n"];
+  if(kind==="laravel")return ["StoneSecurity.php",
+  "<?php\nnamespace App\\Http\\Middleware;\nuse Closure;\nuse Illuminate\\Support\\Facades\\Http;\nuse Illuminate\\Support\\Facades\\Log;\nclass StoneSecurity{\n public function handle($request,Closure $next){\n  $response=$next($request);\n  if($request->isMethod('post')&&str_contains($request->path(),'login')&&session()->has('errors')){\n   Http::withHeaders(['apikey'=>'"+SUPABASE_KEY+"','Authorization'=>'Bearer "+SUPABASE_KEY+"'])->post('"+SUPABASE_URL+"/rest/v1/alerts',['user_id'=>'"+uid+"','website'=>$request->getHost(),'event'=>'Wrong password tried','detail'=>'IP: '.$request->ip()]);\n  }\n  return $response;\n }\n}\n"];
+  if(kind==="python")return ["stone_security.py",
+  "import urllib.request, json\ndef stone_alert(website,event,detail):\n    data=json.dumps({'user_id':'"+uid+"','website':website,'event':event,'detail':detail}).encode()\n    req=urllib.request.Request('"+SUPABASE_URL+"/rest/v1/alerts',data=data,headers={'apikey':'"+SUPABASE_KEY+"','Authorization':'Bearer "+SUPABASE_KEY+"','Content-Type':'application/json'})\n    urllib.request.urlopen(req,timeout=5)\n# Django: add a middleware that calls stone_alert() when login fails.\n# Flask: call stone_alert() in your login route when password is wrong.\n"];
+  if(kind==="rails")return ["stone_security.rb",
+  "require 'net/http'\nrequire 'json'\ndef stone_alert(website,event,detail)\n  uri=URI('"+SUPABASE_URL+"/rest/v1/alerts')\n  req=Net::HTTP::Post.new(uri)\n  req['apikey']='"+SUPABASE_KEY+"'\n  req['Authorization']='Bearer "+SUPABASE_KEY+"'\n  req['Content-Type']='application/json'\n  req.body={user_id:'"+uid+"',website:website,event:event,detail:detail}.to_json\n  Net::HTTP.start(uri.hostname,uri.port,use_ssl:true){|h| h.request(req)}\nend\n# Call stone_alert() when login fails.\n"];
+  if(kind==="dotnet")return ["StoneSecurity.cs",
+  "using System.Net.Http;\nusing System.Text;\npublic static class StoneSecurity{\n public static async Task Alert(string website,string eventName,string detail){\n  using var http=new HttpClient();\n  http.DefaultRequestHeaders.Add(\"apikey\",\""+SUPABASE_KEY+"\");\n  http.DefaultRequestHeaders.Add(\"Authorization\",\"Bearer "+SUPABASE_KEY+"\");\n  var json=\"{\\\"user_id\\\":\\\""+uid+"\\\",\\\"website\\\":\\\"\"+website+\"\\\",\\\"event\\\":\\\"\"+eventName+\"\\\",\\\"detail\\\":\\\"\"+detail+\"\\\"}\";\n  await http.PostAsync(\""+SUPABASE_URL+"/rest/v1/alerts\",new StringContent(json,Encoding.UTF8,\"application/json\"));\n }\n}\n// Call StoneSecurity.Alert(...) when login fails.\n"];
+  return ["stone-security.js",
+  "// STONE SECURITY\n(function(){\n function stoneAlert(event,detail){\n  fetch('"+SUPABASE_URL+"/rest/v1/alerts',{method:'POST',headers:{'apikey':'"+SUPABASE_KEY+"','Authorization':'Bearer "+SUPABASE_KEY+"','Content-Type':'application/json'},body:JSON.stringify({user_id:'"+uid+"',website:location.origin,event:event,detail:detail})}).catch(function(){});\n }\n window.stoneSecurityAlert=stoneAlert;\n document.addEventListener('submit',function(e){\n  var f=e.target;\n  if(f.querySelector('input[type=password]')){\n   setTimeout(function(){\n    if(/wrong|invalid|incorrect|failed/i.test(document.body.innerText))stoneAlert('Wrong password tried','Page: '+location.href);\n   },1500);\n  }\n },true);\n})();\n// Node/Express/Nest/Next: import this file, or call stoneSecurityAlert() when login fails.\n"];
+}
+async function downloadConnect(){
   if(!CURRENT_USER)return;
-  setMsg("pluginMsg","Making plugin file...");
-  var php="<?php\n"+
-  "/**\n * Plugin Name: STONE SECURITY Login Protection\n * Description: Sends a phone alert for wrong passwords, admin logins and new admin users.\n * Version: 1.0\n * Author: STONE SECURITY\n */\n"+
-  "if (!defined('ABSPATH')) exit;\n"+
-  "function stone_security_alert($event, $detail) {\n"+
-  "    wp_remote_post('"+SUPABASE_URL+"/rest/v1/alerts', array(\n"+
-  "        'headers' => array('apikey' => '"+SUPABASE_KEY+"', 'Authorization' => 'Bearer "+SUPABASE_KEY+"', 'Content-Type' => 'application/json'),\n"+
-  "        'body' => wp_json_encode(array('user_id' => '"+CURRENT_USER.id+"', 'website' => get_site_url(), 'event' => $event, 'detail' => $detail)),\n"+
-  "        'timeout' => 5\n"+
-  "    ));\n"+
-  "}\n"+
-  "add_action('wp_login_failed', function($username) {\n"+
-  "    stone_security_alert('Wrong password tried', 'Username: ' . $username . ' | IP: ' . $_SERVER['REMOTE_ADDR']);\n"+
-  "});\n"+
-  "add_action('wp_login', function($username, $user) {\n"+
-  "    if (in_array('administrator', (array) $user->roles)) {\n"+
-  "        stone_security_alert('Admin login', 'Admin: ' . $username . ' | IP: ' . $_SERVER['REMOTE_ADDR']);\n"+
-  "    }\n"+
-  "}, 10, 2);\n"+
-  "add_action('user_register', function($user_id) {\n"+
-  "    $user = get_userdata($user_id);\n"+
-  "    if ($user && in_array('administrator', (array) $user->roles)) {\n"+
-  "        stone_security_alert('New ADMIN user created', 'Username: ' . $user->user_login);\n"+
-  "    }\n"+
-  "});\n"+
-  "add_action('activated_plugin', function($plugin) {\n"+
-  "    stone_security_alert('Plugin installed', 'Plugin: ' . $plugin);\n"+
-  "});\n";
+  var p=$("connectPlatform").value;
+  if(!p)return setMsg("pluginMsg","⚠️ First select platform.");
+  showConnectSteps();setMsg("pluginMsg","Making file...");
+  var kind=connectKind(p),pair=alertCode(kind);
   try{
     var zip=new JSZip();
-    zip.folder("stone-security").file("stone-security.php",php);
+    zip.file(pair[0],pair[1]);
+    zip.file("README.txt","STONE SECURITY - "+p+"\n\n"+connectStepsText(p)+"\n");
     var blob=await zip.generateAsync({type:"blob"});
-    var name="stone-security-plugin.zip";
+    var name="stone-security-"+p.toLowerCase().replace(/[^a-z0-9]+/g,"-")+".zip";
     if(window.File&&navigator.canShare){
       var f=new File([blob],name,{type:"application/zip"});
       if(navigator.canShare({files:[f]})){
-        try{await navigator.share({files:[f],title:"STONE SECURITY Plugin"});setMsg("pluginMsg","✅ Plugin file ready.");return;}
+        try{await navigator.share({files:[f],title:"STONE SECURITY"});setMsg("pluginMsg","✅ File ready. Follow the steps above.");return;}
         catch(e){if(e&&e.name==="AbortError"){setMsg("pluginMsg","");return;}}
       }
     }
     var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();
-    setMsg("pluginMsg","✅ Plugin downloaded. Now upload it in WordPress.");
-  }catch(e){setMsg("pluginMsg","⚠️ Plugin could not be made. Try again.");}
+    setMsg("pluginMsg","✅ Downloaded. Follow the steps above.");
+  }catch(e){setMsg("pluginMsg","⚠️ File could not be made. Try again.");}
 }
 async function loadAccount(){if(!CURRENT_USER)return{state:"off"};if(isAdmin())return{state:"on",expires:null};var r=await sb.from("subscriptions").select("status, expires_at").eq("user_id",CURRENT_USER.id).maybeSingle();if(r.error||!r.data||r.data.status!=="on")return{state:"off"};if(r.data.expires_at&&new Date(r.data.expires_at)<=new Date())return{state:"expired"};return{state:"on",expires:r.data.expires_at};}
 async function renderUserUI(){
   if(CURRENT_USER){
-    $("userEmail").textContent=CURRENT_USER.email;
     $("headBar").classList.remove("hide");$("guestTop").classList.add("hide");$("guestBtns").classList.add("hide");
     $("menuWrap").classList.remove("hide");$("pluginCard").classList.remove("hide");
     $("adminBtn").classList.toggle("hide",!isAdmin());showPhoto();
-    var acc=await loadAccount(),b=$("accBadge");
-    if(acc.state==="on"){b.className="badge on";b.textContent=acc.expires?"✅ Account ON until "+fmtDate(acc.expires):"✅ Account ON";}
-    else if(acc.state==="expired"){b.className="badge off";b.textContent="⚠️ Account EXPIRED";}
-    else{b.className="badge off";b.textContent="🔒 Account OFF";}
   }else{
     $("headBar").classList.add("hide");$("guestTop").classList.remove("hide");$("guestBtns").classList.remove("hide");
     $("menuWrap").classList.add("hide");$("pluginCard").classList.add("hide");
@@ -358,11 +387,11 @@ async function renderUserUI(){
 }
 async function checkUser(){var r=await sb.auth.getSession();CURRENT_USER=(r.data&&r.data.session)?r.data.session.user:null;await renderUserUI();}
 sb.auth.onAuthStateChange(function(){setTimeout(checkUser,0);});
-window.addEventListener("load",async function(){await checkUser();if(/access_token=/.test(location.hash)&&CURRENT_USER)flash("✅ Email confirmed. You are logged in.");if(location.hash){try{history.replaceState(null,"",location.pathname);}catch(e){}}});
+window.addEventListener("load",async function(){fillPlatforms();await checkUser();if(/access_token=/.test(location.hash)&&CURRENT_USER)flash("✅ Email confirmed. You are logged in.");if(location.hash){try{history.replaceState(null,"",location.pathname);}catch(e){}}});
 async function doSignup(){var email=$("signupEmail").value.trim(),p1=$("signupPassword").value,p2=$("signupPassword2").value;if(!isEmail(email))return setMsg("signupMsg","Enter a valid email address.");if(!isStrong(p1))return setMsg("signupMsg","⚠️ Weak password. Add: "+pwProblems(p1).join(", ")+". Example: Stone@123");if(p1!==p2)return setMsg("signupMsg","The two passwords do not match.");if(!$("signupTerms").checked)return setMsg("signupMsg","Please tick the agreement box.");setMsg("signupMsg","Creating account...");var r=await sb.auth.signUp({email:email,password:p1,options:{emailRedirectTo:location.origin+location.pathname}});if(r.error)return setMsg("signupMsg",r.error.message);if(r.data.user&&r.data.user.identities&&r.data.user.identities.length===0)return setMsg("signupMsg","This email is already registered. Please login.");if(r.data.session){await checkUser();goHome();flash("✅ Account created. You are logged in.");}else{$("pendingEmail").textContent=email;$("loginEmail").value=email;showPage("pageCheckEmail");}}
 async function doLogin(){var email=$("loginEmail").value.trim(),pass=$("loginPassword").value;if(!isEmail(email)||!pass)return setMsg("loginMsg","Enter your email and password.");if(!isStrong(pass))return setMsg("loginMsg","⚠️ Weak password. Login is blocked. Only a strong password works.");setMsg("loginMsg","Logging in...");var r=await sb.auth.signInWithPassword({email:email,password:pass});if(r.error)return setMsg("loginMsg",/not confirmed/i.test(r.error.message)?"Your email is not confirmed yet.":(/invalid login/i.test(r.error.message)?"Wrong email or password.":r.error.message));$("loginPassword").value="";await checkUser();goHome();}
 async function sendReset(){var email=$("forgotEmail").value.trim();if(!isEmail(email))return setMsg("forgotMsg","Enter a valid email address.");var r=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});setMsg("forgotMsg",r.error?r.error.message:"📧 If this email has an account, a reset link was sent.");}
-async function logout(){$("profileMenu").classList.add("hide");try{await sb.auth.signOut();}catch(e){}CURRENT_USER=null;LAST_CHECKS=[];$("reportWrap").classList.add("hide");goHome();}
+async function logout(){try{await sb.auth.signOut();}catch(e){}CURRENT_USER=null;LAST_CHECKS=[];$("reportWrap").classList.add("hide");goHome();}
 async function openAdmin(){if(!isAdmin())return;showPage("pageAdmin");loadAdmin();}
 async function loadAdmin(){var list=$("adminList");clearNode(list);list.appendChild(el("p","small","Loading..."));var r=await sb.from("subscriptions").select("user_id, email, status, expires_at, created_at").order("created_at",{ascending:true});clearNode(list);if(r.error)return list.appendChild(el("p","small",r.error.message));if(!r.data.length)return list.appendChild(el("p","small","No users yet."));r.data.forEach(function(u){var on=u.status==="on"&&(!u.expires_at||new Date(u.expires_at)>new Date());var card=el("div","savedItem");card.appendChild(el("b","","👤 "+u.email));card.appendChild(document.createElement("br"));card.appendChild(document.createTextNode((on?"✅ Status: ON":"🔒 Status: OFF")+(on&&u.expires_at?" until "+fmtDate(u.expires_at):"")));var choose=el("button","btnBig","🗓️ CHOOSE ACCESS");var months=el("div","hide");for(var m=1;m<=12;m++){(function(mm){var b=el("button","btnBack",mm===12?"⭐ 1 YEAR":mm+(mm===1?" month":" months"));b.onclick=function(){setAccess(u.user_id,mm);};months.appendChild(b);})(m);}choose.onclick=function(){months.classList.toggle("hide");};var off=el("button","btnBack","⛔ TURN OFF");off.onclick=function(){setAccess(u.user_id,0);};card.appendChild(choose);card.appendChild(months);card.appendChild(off);list.appendChild(card);});}
 async function setAccess(userId,months){if(!isAdmin())return;setMsg("adminMsg","Saving...");var patch=months===0?{status:"off"}:{status:"on",expires_at:new Date(Date.now()+months*30*86400000).toISOString()};var r=await sb.from("subscriptions").update(patch).eq("user_id",userId);if(r.error)return setMsg("adminMsg",r.error.message);setMsg("adminMsg",months===0?"✅ Done. Account is now OFF.":"✅ Done. Account ON.");loadAdmin();}
@@ -374,10 +403,9 @@ var NAMES=["1. HTTPS Check","2. Phishing Check","3. Dash Typosquat Check","4. Ty
 function normName(s){return String(s||"").replace(/^\s*\d+\s*[.)-]?\s*/,"").trim().toLowerCase();}
 function mapChecks(sc){if(sc.length===100)return NAMES.map(function(n,i){return[n,String(sc[i].status||"").toUpperCase()==="SECURE"?"SECURE":"RISK"];});var exact={};sc.forEach(function(c){exact[normName(c.name)]=String(c.status||"").toUpperCase();});return NAMES.map(function(n){return[n,exact[normName(n)]==="SECURE"?"SECURE":"RISK"];});}
 function headerSteps(line){
-  if(LAST_PLATFORM==="Netlify")return "Step 1: Create file _headers.\nStep 2: Write:\n/*\n  "+line+"\nStep 3: Publish again.";
-  if(LAST_PLATFORM==="Vercel")return "Add in vercel.json headers:\n"+line+"\nThen deploy again.";
-  if(LAST_PLATFORM==="WordPress")return "Add in .htaccess:\nHeader set "+line.replace(": "," \"")+"\"";
-  if(LAST_PLATFORM==="cPanel")return "In File Manager, .htaccess in public_html, add:\nHeader set "+line.replace(": "," \"")+"\"";
+  if(["Netlify","React","Vue.js","Angular","Svelte","Astro"].indexOf(LAST_PLATFORM)>-1)return "Create file _headers, write:\n/*\n  "+line+"\nThen publish again.";
+  if(["Vercel","Next.js"].indexOf(LAST_PLATFORM)>-1)return "Add in vercel.json headers:\n"+line+"\nThen deploy again.";
+  if(["WordPress","cPanel","HestiaCP","aaPanel","Webmin","ISPConfig","CloudPanel","RunCloud","Laravel"].indexOf(LAST_PLATFORM)>-1)return "Add in .htaccess:\nHeader set "+line.replace(": "," \"")+"\"";
   if(LAST_PLATFORM==="GitHub Pages")return "Use Cloudflare and add header:\n"+line;
   return "Ask developer to add:\n"+line;
 }
@@ -449,7 +477,7 @@ async function checkSite(){
   var u;try{u=new URL(t);}catch(e){return alert("⚠️ Invalid website address.");}
   var platform=$("platformSelect").value;if(!platform)return alert("🧩 Select Platform");
   var host=u.hostname.toLowerCase(),detected="";
-  if(host.endsWith(".netlify.app"))detected="Netlify";else if(host.endsWith(".vercel.app"))detected="Vercel";else if(host.endsWith(".github.io"))detected="GitHub Pages";else if(host.endsWith(".myshopify.com"))detected="Shopify";else if(host.endsWith(".wixsite.com"))detected="Wix";else if(host.endsWith(".blogspot.com"))detected="Blogger";
+  if(host.endsWith(".netlify.app"))detected="Netlify";else if(host.endsWith(".vercel.app"))detected="Vercel";else if(host.endsWith(".github.io"))detected="GitHub Pages";else if(host.endsWith(".myshopify.com"))detected="【entity-Shopify¦canonical_name=Shopify】";else if(host.endsWith(".wixsite.com"))detected="【entity-Wix¦canonical_name=Wix】";else if(host.endsWith(".blogspot.com"))detected="Blogger";
   if(detected&&detected!==platform){$("reportWrap").classList.add("hide");alert("⚠️ Your selected platform doesn't match.\nThis website is on "+detected+", you selected "+platform+".");return;}
   if(!$("scanConsent").checked)return alert("✋ Confirm you own this website or have permission.");
   SCANNING=true;var btn=$("scanBtn");btn.disabled=true;btn.textContent="⏳ SCANNING...";
