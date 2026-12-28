@@ -1,269 +1,110 @@
 <!DOCTYPE html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>STONE SECURITY</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
-*{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#0a1e3a;color:#fff;padding-bottom:40px}
-.hide{display:none!important}
-.top{text-align:center;padding:26px 15px 8px}
-.top h1{color:#facc15;font-size:30px;letter-spacing:2px;margin:8px 0 4px}
-.top p{color:#cbd5e1;margin:0}
-.pill{background:#facc15;color:#0a1e3a;display:inline-block;padding:9px 20px;border-radius:20px;font-weight:bold;font-size:13px;margin-top:14px}
-.card{background:#14305a;border:1px solid #2a4a7a;border-radius:20px;margin:18px;padding:22px;text-align:center}
-.card h2{color:#facc15;margin:8px 0}.card p{color:#cbd5e1;line-height:1.6}
-.btn{background:#facc15;color:#0a1e3a;border:0;padding:15px 34px;border-radius:20px;font-size:17px;font-weight:bold}
-.btnBig{background:#facc15;color:#0a1e3a;border:0;width:100%;padding:15px;border-radius:14px;font-size:17px;font-weight:bold;margin-top:8px}
-.btnBack{background:#0f2440;color:#fff;border:0;width:100%;padding:13px;border-radius:14px;font-size:16px;font-weight:bold;margin-top:10px}
-.linkbtn{background:none;border:0;color:#facc15;font-size:15px;text-decoration:underline;padding:12px;width:100%}
-.wrap{padding:0 15px}.label{color:#facc15;font-weight:bold;font-size:14px;margin:14px 0 8px 2px}
+body{margin:0;background:#0a1e3a;color:#fff;font-family:Arial;padding:20px}
+h1{color:#facc15;text-align:center;font-size:26px}
+p{text-align:center;color:#cbd5e1}
+label{color:#facc15;font-weight:bold;display:block;margin:16px 0 8px}
 .field{position:relative}
-.field input{width:100%;padding:14px 48px;border-radius:12px;border:0;font-size:16px;outline:none;background:#2a3f5f;color:#fff}
-.field .icon{position:absolute;left:15px;top:50%;transform:translateY(-50%);font-size:19px}
-.field .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:21px;padding:8px}
-select,textarea{width:100%;padding:14px;border-radius:12px;border:0;font-size:16px;background:#2a3f5f;color:#fff}
-textarea{font-size:11px;height:140px}
-.msg{color:#facc15;text-align:center;line-height:1.6;min-height:24px;margin:10px 0;font-weight:bold}
-.small{color:#94a3b8;text-align:center;font-size:13px;line-height:1.7;padding:8px}
-.consent{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:#cbd5e1;margin:14px 0;line-height:1.5}
-.consent input{width:22px;height:22px;flex:0 0 22px}
-.pwRule{font-size:17px;font-weight:bold;color:#f87171;line-height:1.9;margin-top:10px}
-.pwRule .ok{color:#22c55e}
-.headBar{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 4px}
-.brand{font-size:19px;font-weight:bold;color:#facc15}
-.avatar{width:46px;height:46px;border-radius:50%;background:#facc15;color:#0a1e3a;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:bold;overflow:hidden;border:2px solid #facc15}
-.avatar img,.bigAvatar img{width:100%;height:100%;object-fit:cover}
-.menu{margin:0 18px}
-#pageProfile{background:#fff;color:#0a1e3a;min-height:100vh;padding-bottom:40px}
-.bigAvatar{width:120px;height:120px;border-radius:50%;background:#facc15;color:#0a1e3a;display:flex;align-items:center;justify-content:center;font-size:48px;font-weight:bold;overflow:hidden;margin:30px auto 14px;border:4px solid #facc15}
-.profileEmail{text-align:center;font-weight:bold;word-break:break-all}
-.badge{display:inline-block;border-radius:10px;padding:4px 12px;font-size:12px;font-weight:bold;margin:8px 0}
-.on{background:#22c55e;color:#fff}.off{background:#ef4444;color:#fff}
-.whiteTop{display:flex;align-items:center;gap:14px;padding:18px 20px 0}
-.whiteTop button{background:#f1f5f9;border:0;width:42px;height:42px;border-radius:50%;font-size:22px;color:#0a1e3a}
-.whiteTop h2{margin:0}
-#report{margin:15px;background:#000;border-radius:8px;overflow:hidden}
-.repHead{background:#1e3a8a;color:#fff;padding:14px}.repHead b{color:#facc15}.repHead p{margin:2px 0 0;font-size:12px}
-.repMeta,.who{padding:10px 12px;font-size:11px;line-height:1.6;color:#e5e7eb;white-space:pre-line}
-.row{display:flex;justify-content:space-between;gap:8px;padding:6px 12px;font-size:11px;border-bottom:1px solid #1f2937}
-.fix{padding:8px 12px 12px;font-size:12px;line-height:1.7;color:#fde68a;background:#1a1205;border-bottom:1px solid #1f2937;white-space:pre-line}
-.fix b{color:#22c55e}
-.tag{padding:3px 10px;font-size:10px;font-weight:bold;min-width:62px;text-align:center;color:#fff}
-.SECURE{background:#22c55e}.RISK{background:#ef4444}
-.box{background:#14305a;border:1px solid #2a4a7a;border-radius:14px;margin:15px;padding:16px;font-size:14px;line-height:1.8;word-break:break-all}
-.box b{color:#facc15}
-.flash{background:#166534;color:#fff;margin:15px;padding:12px;border-radius:12px;text-align:center}
-.steps{background:#0f2440;border-radius:14px;padding:14px;font-size:15px;line-height:1.9;white-space:pre-line;text-align:left;margin-top:12px;color:#e5e7eb}
-</style>
-<script>
-var PAGES=["page1","pageSignup","pageLogin","pageCheck","pageForgot","pageProfile","pageReports","pageAdmin","pageScan"];
-function showPage(id){for(var i=0;i<PAGES.length;i++){var p=document.getElementById(PAGES[i]);if(p)p.classList.add("hide");}document.getElementById(id).classList.remove("hide");document.body.style.background=id==="pageProfile"?"#fff":"#0a1e3a";window.scrollTo(0,0);}
-function openSignup(){showPage("pageSignup");showPwRules();}
-function openLogin(){showPage("pageLogin");try{var e=localStorage.getItem("stone_email");if(e)document.getElementById("loginEmail").value=e;}catch(x){}}
-function goHome(){showPage("page1");if(window.renderUI)renderUI();}
-function hasAccount(){try{return localStorage.getItem("stone_has_account")==="1";}catch(x){return false;}}
-function guestMain(){hasAccount()?openLogin():openSignup();}
-function toggleEye(id,btn){var i=document.getElementById(id);if(i.type==="password"){i.type="text";btn.textContent="🙈";}else{i.type="password";btn.textContent="👁️";}}
-function pwBad(p){var l=[];if(p.length<8)l.push("8+ characters");if(!/[A-Z]/.test(p))l.push("CAPITAL letter");if(!/[a-z]/.test(p))l.push("small letter");if(!/[0-9]/.test(p))l.push("number");if(!/[^A-Za-z0-9]/.test(p))l.push("symbol @ # $ !");return l;}
-function showPwRules(){
- var el=document.getElementById("pwRules");if(!el)return;
- var p=document.getElementById("signupPassword").value;
- var r=[["8+ characters",p.length>=8],["CAPITAL letter A-Z",/[A-Z]/.test(p)],["small letter a-z",/[a-z]/.test(p)],["number 0-9",/[0-9]/.test(p)],["symbol @ # $ !",/[^A-Za-z0-9]/.test(p)]];
- el.innerHTML=r.map(function(x){return '<span class="'+(x[1]?"ok":"")+'">'+(x[1]?"✅ ":"❌ ")+x[0]+"</span>";}).join("<br>");
-}
-</script></head><body>
+.field input{width:100%;box-sizing:border-box;padding:14px 48px;border:0;border-radius:12px;background:#2a3f5f;color:#fff;font-size:16px}
+.icon{position:absolute;left:15px;top:13px;font-size:19px}
+.eye{position:absolute;right:6px;top:6px;background:none;border:0;font-size:21px;padding:8px}
+.btn{width:100%;background:#facc15;color:#0a1e3a;border:0;padding:15px;border-radius:14px;font-size:17px;font-weight:bold;margin-top:16px}
+.back{width:100%;background:#0f2440;color:#fff;border:0;padding:13px;border-radius:14px;font-size:16px;font-weight:bold;margin-top:10px}
+#rules{font-size:17px;font-weight:bold;color:#f87171;line-height:1.9;margin-top:10px}
+#rules .ok{color:#22c55e}
+#msg{color:#facc15;font-weight:bold;text-align:center;line-height:1.6}
+.hide{display:none}
+</style></head><body>
 
-<div id="page1">
- <div id="headBar" class="headBar hide"><div class="brand">🛡️ STONE SECURITY</div><div class="avatar" id="avatarBox" onclick="openProfile()">👤</div></div>
- <div id="guestTop" class="top"><div style="font-size:64px">🛡️</div><h1>STONE SECURITY</h1><p>Website Security Monitoring &amp; Reports</p><span class="pill">🔒 PROFESSIONAL SCANNER</span></div>
- <div id="flash" class="flash hide"></div>
- <div class="card"><div style="font-size:64px">🌐</div><h2>Website Security Check</h2>
- <p>100 security checks with a full PDF report.<br>Every check shows ✅ SECURE or ⚠️ RISK, with a clear fix.</p>
- <div id="guestBtns">
-  <button type="button" id="createBtn" class="btn" onclick="openSignup()">✍️ CREATE ACCOUNT</button>
-  <button type="button" id="loginBtn" class="btn hide" onclick="openLogin()">🔑 LOGIN</button>
- </div></div>
- <div id="menu" class="menu hide">
-  <button type="button" class="btnBig" onclick="openScanner()">🔍 SCAN NOW</button>
-  <button type="button" class="btnBig" onclick="openReports()">📋 MY REPORTS</button>
-  <button type="button" id="adminBtn" class="btnBig hide" onclick="openAdmin()">👑 ADMIN PANEL</button>
- </div>
- <div id="connectCard" class="card hide">
-  <div style="font-size:52px">🧩</div><h2>Connect Website</h2>
-  <p><b style="color:#facc15">1.</b> Select platform <b style="color:#facc15">2.</b> Tap COPY <b style="color:#facc15">3.</b> Paste where steps say</p>
-  <p class="label" style="text-align:left">🧩 SELECT PLATFORM</p>
-  <select id="connectPlatform" onchange="showConnect()"></select>
-  <div id="connectBox" class="hide">
-   <p id="connectFile" style="font-weight:bold;color:#facc15"></p>
-   <button type="button" class="btnBig" onclick="copyCode()">📋 COPY CODE - ONE TAP</button>
-   <div id="connectSteps" class="steps"></div>
-   <p style="text-align:left;font-size:13px">Code:</p><textarea id="connectCode" readonly></textarea>
-  </div><p id="connectMsg" class="msg"></p>
- </div>
- <p class="small">🛡️ STONE SECURITY • Scan only websites you own or have permission to test.</p>
+<h1>🛡️ STONE SECURITY</h1>
+<p id="title">✍️ Create Account</p>
+
+<div id="form">
+<label>📧 EMAIL</label>
+<div class="field"><span class="icon">📧</span>
+<input id="email" type="email" placeholder="Enter your email"></div>
+
+<label>🔒 STRONG PASSWORD</label>
+<div class="field"><span class="icon">🔒</span>
+<input id="pass" type="password" placeholder="Example: Stone@123" oninput="rules()">
+<button class="eye" onclick="eye('pass',this)">👁️</button></div>
+<div id="rules"></div>
+
+<div id="confirmBox">
+<label>🔒 CONFIRM PASSWORD</label>
+<div class="field"><span class="icon">🔒</span>
+<input id="pass2" type="password" placeholder="Type the password again">
+<button class="eye" onclick="eye('pass2',this)">👁️</button></div>
 </div>
 
-<div id="pageSignup" class="hide">
- <div class="top"><h1 style="font-size:22px">🛡️ STONE SECURITY</h1><p>✍️ Create Account</p></div>
- <div class="wrap">
-  <p class="label">📧 EMAIL</p>
-  <div class="field"><span class="icon">📧</span><input id="signupEmail" type="email" placeholder="Enter your email"></div>
-  <p class="label">🔒 STRONG PASSWORD</p>
-  <div class="field"><span class="icon">🔒</span><input id="signupPassword" type="password" placeholder="Example: Stone@123" oninput="showPwRules()"><button type="button" class="eye" onclick="toggleEye('signupPassword',this)">👁️</button></div>
-  <div id="pwRules" class="pwRule"></div>
-  <p class="label">🔒 CONFIRM PASSWORD</p>
-  <div class="field"><span class="icon">🔒</span><input id="signupPassword2" type="password" placeholder="Type the password again"><button type="button" class="eye" onclick="toggleEye('signupPassword2',this)">👁️</button></div>
-  <label class="consent"><input id="signupTerms" type="checkbox"><span>I agree to scan only websites that I own or have permission to test.</span></label>
-  <p id="signupMsg" class="msg"></p>
-  <button type="button" class="btnBig" onclick="doSignup()">✍️ CREATE ACCOUNT</button>
-  <button type="button" class="btnBack" onclick="goHome()">← BACK</button>
- </div>
+<p id="msg"></p>
+<button class="btn" id="mainBtn" onclick="main()">✍️ CREATE ACCOUNT</button>
+<button class="back" id="switchBtn" onclick="switchMode()">🔑 I already have an account - LOGIN</button>
 </div>
 
-<div id="pageLogin" class="hide">
- <div class="top"><h1 style="font-size:22px">🛡️ STONE SECURITY</h1><p>🔑 Login</p></div>
- <div class="wrap">
-  <p class="label">📧 EMAIL</p>
-  <div class="field"><span class="icon">📧</span><input id="loginEmail" type="email" placeholder="Enter your email"></div>
-  <p class="label">🔒 PASSWORD</p>
-  <div class="field"><span class="icon">🔒</span><input id="loginPassword" type="password" placeholder="Enter your password"><button type="button" class="eye" onclick="toggleEye('loginPassword',this)">👁️</button></div>
-  <p id="loginMsg" class="msg"></p>
-  <button type="button" class="btnBig" onclick="doLogin()">🔑 LOGIN</button>
-  <button type="button" class="linkbtn" onclick="showPage('pageForgot')">Forgot password?</button>
-  <button type="button" class="btnBack" onclick="goHome()">← BACK</button>
- </div>
-</div>
-
-<div id="pageCheck" class="hide">
- <div class="top"><div style="font-size:60px">📧</div><h1 style="font-size:22px">Check your email</h1></div>
- <div class="wrap"><p class="small" style="font-size:15px">We sent a confirmation link to<br><b id="pendingEmail" style="color:#facc15"></b><br>Open it, then come back and login.</p>
- <button type="button" class="btnBig" onclick="openLogin()">✅ I CONFIRMED - GO TO LOGIN</button>
- <button type="button" class="btnBack" onclick="goHome()">← BACK</button></div>
-</div>
-
-<div id="pageForgot" class="hide">
- <div class="top"><h1 style="font-size:22px">🛡️ STONE SECURITY</h1><p>🔑 Reset Password</p></div>
- <div class="wrap"><p class="label">📧 EMAIL</p>
- <div class="field"><span class="icon">📧</span><input id="forgotEmail" type="email" placeholder="Enter your account email"></div>
- <p id="forgotMsg" class="msg"></p>
- <button type="button" class="btnBig" onclick="sendReset()">📧 SEND RESET LINK</button>
- <button type="button" class="btnBack" onclick="openLogin()">← BACK TO LOGIN</button></div>
-</div>
-
-<div id="pageProfile" class="hide">
- <div class="whiteTop"><button type="button" onclick="goHome()">←</button><h2>My Profile</h2></div>
- <div class="wrap"><div class="bigAvatar" id="bigAvatar">👤</div>
- <div class="profileEmail" id="profileEmail"></div>
- <div style="text-align:center"><span id="profileBadge" class="badge off">Checking...</span></div>
- <input id="photoInput" type="file" accept="image/*" class="hide" onchange="savePhoto(this)">
- <button type="button" class="btnBig" style="background:#0a1e3a;color:#fff" onclick="document.getElementById('photoInput').click()">🖼️ Select Image</button>
- <button type="button" class="btnBack" style="background:#fff;color:#ef4444;border:2px solid #ef4444" onclick="logout()">🚪 Logout</button></div>
-</div>
-
-<div id="pageReports" class="hide">
- <div class="top"><h1 style="font-size:22px">🛡️ STONE SECURITY</h1><p>📋 My Reports</p></div>
- <p id="reportsMsg" class="msg"></p><div id="reportsList"></div>
- <div class="wrap"><button type="button" class="btnBack" onclick="goHome()">← BACK</button></div>
-</div>
-
-<div id="pageAdmin" class="hide">
- <div class="top"><h1 style="font-size:22px">🛡️ STONE SECURITY</h1><p>👑 Admin Panel</p></div>
- <p id="adminMsg" class="msg"></p><div id="adminList"></div>
- <div class="wrap"><button type="button" class="btnBack" onclick="goHome()">← BACK</button></div>
-</div>
-
-<div id="pageScan" class="hide">
- <div class="top"><h1 style="font-size:22px">🛡️ STONE SECURITY</h1><p>🌐 Website Security Check</p></div>
- <div class="wrap">
-  <p class="label">🌐 WEBSITE</p>
-  <div class="field"><span class="icon">🌐</span><input id="urlInput" placeholder="Enter website, example.com" autocapitalize="off"></div>
-  <p class="label">🧩 PLATFORM</p><select id="platformSelect"></select>
-  <label class="consent"><input id="scanConsent" type="checkbox"><span>I own this website or I have permission to scan it.</span></label>
-  <button type="button" id="scanBtn" class="btnBig" onclick="checkSite()">🔍 SCAN NOW - 100 CHECKS</button>
-  <p id="scanMsg" class="msg"></p>
-  <button type="button" class="btnBack" onclick="goHome()">← BACK</button>
- </div>
- <div id="reportWrap" class="hide">
-  <div id="extraBoxes"></div>
-  <div id="report">
-   <div class="repHead"><b>🛡️ STONE SECURITY</b><p>Website Security Report</p></div>
-   <div class="repMeta" id="repMeta"></div><div id="list1"></div>
-   <div class="repHead"><b>🛡️ STONE SECURITY</b><p>Website Security Report</p></div>
-   <div class="repMeta" id="repMeta2"></div><div id="list2"></div>
-   <div class="repHead"><b>🌍 DOMAIN INFORMATION (WHOIS)</b><p>Domain details</p></div>
-   <div class="who" id="whoBox"></div>
-  </div>
-  <div class="wrap"><p id="saveMsg" class="small"></p>
-   <button type="button" class="btnBig" onclick="sharePDF()">📄 SHARE / OPEN PDF REPORT</button>
-   <button type="button" class="btnBack" onclick="savePDF()">⬇️ DOWNLOAD PDF</button>
-  </div>
- </div>
+<div id="done" class="hide">
+<p style="font-size:60px">✅</p>
+<p id="doneText" style="font-size:18px"></p>
+<button class="back" onclick="logout()">🚪 LOGOUT</button>
 </div>
 
 <script>
-var SUPABASE_URL="https://ferbmxwqnawvhkhegjso.supabase.co";
-var SUPABASE_KEY="sb_publishable_IT4STBhn5HDDPcfKHbOilQ_dFHnsoQn";
-var ADMIN_EMAIL="hamadraza5852+stone@gmail.com";
-var SERVER_URL="https://stone-security-server.vercel.app/check";
-function getSession(){try{return JSON.parse(localStorage.getItem("stone_session")||"null");}catch(x){return null;}}
-function setSession(s){try{s?localStorage.setItem("stone_session",JSON.stringify(s)):localStorage.removeItem("stone_session");}catch(x){}}
-function authHeaders(){var s=getSession();return{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+(s&&s.access_token?s.access_token:SUPABASE_KEY),"Content-Type":"application/json"};}
-async function authPost(path,body){
- var r=await fetch(SUPABASE_URL+path,{method:"POST",headers:{"apikey":SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});
- var j={};try{j=await r.json();}catch(x){}
- if(!r.ok)return{data:{},[STRIPPED]"Something went wrong"}};
- return{data:j,[STRIPPED]
-}
-function Q(t){this.t=t;this.m="GET";this.q=[];this.body=null;this.single=false;}
-Q.prototype.select=function(c){this.q.push("select="+encodeURIComponent(c));return this;};
-Q.prototype.eq=function(c,v){this.q.push(c+"=eq."+encodeURIComponent(v));return this;};
-Q.prototype.order=function(c,o){this.q.push("order="+c+"."+(o&&o.ascending===false?"desc":"asc"));return this;};
-Q.prototype.limit=function(n){this.q.push("limit="+n);return this;};
-Q.prototype.maybeSingle=function(){this.single=true;return this.run();};
-Q.prototype.insert=function(v){this.m="POST";this.body=v;return this.run();};
-Q.prototype.update=function(v){this.m="PATCH";this.body=v;return this;};
-Q.prototype.then=function(res,rej){return this.run().then(res,rej);};
-Q.prototype.run=async function(){
- try{
-  var h=authHeaders();h["Prefer"]="return=representation";
-  var r=await fetch(SUPABASE_URL+"/rest/v1/"+this.t+(this.q.length?"?"+this.q.join("&"):""),{method:this.m,headers:h,body:this.body?JSON.stringify(this.body):undefined});
-  var j=null;try{j=await r.json();}catch(x){}
-  if(!r.ok)return{data:null,[STRIPPED]"Request failed"}};
-  if(this.single)return{data:(j&&j[0])||null,[STRIPPED]
-  return{data:j||[],[STRIPPED]
- }catch(e){return{data:null,[STRIPPED]
-};
-var sb={
- auth:{
-  getSession:async function(){return{data:{session:getSession()}};},
-  signUp:async function(o){
-   var r=await authPost("/auth/v1/signup",{email:o.email,password:o.password});
-   if(r.error)return r;
-   var user=r.data.user||r.data,session=r.data.access_token?{access_token:r.data.access_token,user:user}:null;
-   if(session)setSession(session);
-   return{data:{user:user,[STRIPPED]
-  },
-  signInWithPassword:async function(o){
-   var r=await authPost("/auth/v1/token?grant_type=password",{email:o.email,password:o.password});
-   if(r.error)return r;
-   var session={access_token:r.data.access_token,user:r.data.user};setSession(session);
-   return{data:{user:r.data.user,[STRIPPED]
-  },
-  signOut:async function(){setSession(null);return{};},
-  resetPasswordForEmail:async function(email){return authPost("/auth/v1/recover",{email:email});}
- },
- from:function(t){return new Q(t);}
-};
-var USER=null,LAST={checks:[],url:"",platform:"",grade:"",score:0,secure:0,risk:0,who:"",domain:""};
-var PLATFORMS=["WordPress","cPanel","Vercel","Netlify","GitHub Pages"," 【entity-Shopify¦canonical_name=Shopify】"," 【entity-Wix¦canonical_name=Wix】","Blogger","HestiaCP","aaPanel","Webmin","ISPConfig","CloudPanel","RunCloud","React","Next.js","Vue.js","Nuxt.js","Angular","Svelte","SvelteKit","Astro","Laravel","Django","Flask","Ruby on Rails","Express.js","NestJS","ASP.NET Core","Other"];
+var URL1="https://ferbmxwqnawvhkhegjso.supabase.co";
+var KEY="sb_publishable_IT4STBhn5HDDPcfKHbOilQ_dFHnsoQn";
+var mode="signup";
 function $(id){return document.getElementById(id);}
-function msg(id,t){$(id).textContent=t||"";}
-function isEmail(v){return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);}
-function fmtDate(s){if(!s)return "";var d=new Date(s),m=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];return d.getDate()+" "+m[d.getMonth()]+" "+d.getFullYear();}
-function mark(email){try{localStorage.setItem("stone_has_account","1");if(email)localStorage.setItem("stone_email",email);}catch(x){}}
-function fillPlatforms(){["platformSelect","connectPlatform"].forEach(function(id){$(id).innerHTML='<option value="">Select Platform</option>'+PLATFORMS.map(function(p){return '<option value="'+p+'">'+p+"</option>";}).join("");});}
-function flash(t){var f=$("flash");f.textContent=t;f.className="flash";setTimeout(function(){f.className="flash hide";},8000);}
-function isAdmin(){return USER&&USER.email.toLowerCase()===ADMIN_EMAIL;}
-function showPhoto(){var s=null;try{s=localStorage.getItem("stone_photo_"+USER.id);}catch(x){}["avatarBox","bigAvatar"].forEach(function(id){$(id).innerHTML=s?'<img src="'+s+'">':USER.email.charAt(0).toUpperCase();});}
-function savePhoto(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var img=new Image();img.onload=function(){var c=document.createElement("canvas");c.width=300;c.height=300;var side=Math.min(img.width,img.height);c.getContext("2d").drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,300,300);try{localStorage.setItem("stone_photo_"+USER.id,c.toDataURL("image/jpeg",.88));}catch(x){}s
+function eye(id,b){var i=$(id);i.type=i.type==="password"?"text":"password";b.textContent=i.type==="password"?"👁️":"🙈";}
+function bad(p){var l=[];if(p.length<8)l.push("8+ characters");if(!/[A-Z]/.test(p))l.push("CAPITAL letter");if(!/[a-z]/.test(p))l.push("small letter");if(!/[0-9]/.test(p))l.push("number");if(!/[^A-Za-z0-9]/.test(p))l.push("symbol @ # $ !");return l;}
+function rules(){
+ var p=$("pass").value;
+ var r=[["8+ characters",p.length>=8],["CAPITAL letter A-Z",/[A-Z]/.test(p)],["small letter a-z",/[a-z]/.test(p)],["number 0-9",/[0-9]/.test(p)],["symbol @ # $ !",/[^A-Za-z0-9]/.test(p)]];
+ $("rules").innerHTML=r.map(function(x){return '<span class="'+(x[1]?"ok":"")+'">'+(x[1]?"✅ ":"❌ ")+x[0]+"</span>";}).join("<br>");
+}
+function switchMode(){
+ mode=mode==="signup"?"login":"signup";
+ $("title").textContent=mode==="signup"?"✍️ Create Account":"🔑 Login";
+ $("mainBtn").textContent=mode==="signup"?"✍️ CREATE ACCOUNT":"🔑 LOGIN";
+ $("switchBtn").textContent=mode==="signup"?"🔑 I already have an account - LOGIN":"✍️ Create new account";
+ $("confirmBox").className=mode==="signup"?"":"hide";
+ $("msg").textContent="";rules();
+}
+async function main(){
+ var email=$("email").value.trim(),p=$("pass").value;
+ $("msg").textContent="⏳ Please wait...";
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){$("msg").textContent="⚠️ Enter a valid email.";return;}
+ if(bad(p).length){$("msg").textContent="⚠️ Weak password. Add: "+bad(p).join(", ");return;}
+ if(mode==="signup"&&p!==$("pass2").value){$("msg").textContent="⚠️ The two passwords do not match.";return;}
+ try{
+  var path=mode==="signup"?"/auth/v1/signup":"/auth/v1/token?grant_type=password";
+  var r=await fetch(URL1+path,{method:"POST",headers:{"apikey":KEY,"Content-Type":"application/json"},body:JSON.stringify({email:email,password:p})});
+  var j=await r.json();
+  if(!r.ok){$("msg").textContent="⚠️ "+(j.msg||j.message||j.error_description||"Something went wrong");return;}
+  if(mode==="signup"&&j.user&&j.user.identities&&j.user.identities.length===0){
+   $("msg").textContent="⚠️ This email is already registered. Tap LOGIN below.";return;
+  }
+  if(j.access_token){
+   localStorage.setItem("stone_session",JSON.stringify(j));
+   localStorage.setItem("stone_has_account","1");
+   showDone(email);
+  }else{
+   $("msg").textContent="📧 Account created. Check your email, then LOGIN.";
+   switchMode();
+  }
+ }catch(e){$("msg").textContent="⚠️ "+e.message;}
+}
+function showDone(email){
+ $("form").className="hide";$("done").className="";
+ $("doneText").textContent="✅ Logged in: "+email;
+}
+function logout(){localStorage.removeItem("stone_session");location.reload();}
+rules();
+try{
+ var s=JSON.parse(localStorage.getItem("stone_session")||"null");
+ if(s&&s.user)showDone(s.user.email);
+ else if(localStorage.getItem("stone_has_account")==="1")switchMode();
+}catch(e){}
+</script></body></html>
