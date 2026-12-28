@@ -82,6 +82,16 @@ textarea{font-size:11px;height:150px;text-align:left;white-space:pre}
 .fileBox{background:#0f2440;border-radius:14px;padding:14px;margin-top:12px;text-align:left}.fileBox b{color:#facc15;word-break:break-all}
 .pdfPage{width:100%;background:#fff;border-radius:8px;margin:12px 0;display:block}
 </style>
+<script>
+var PAGES=["page1","pagePdf","pageProfile","pageSignup","pageLogin","pageCheckEmail","pageForgot","pageReports","pageAdmin","page2"];
+function showPage(id){for(var i=0;i<PAGES.length;i++){var p=document.getElementById(PAGES[i]);if(p)p.classList.add("hide");}var t=document.getElementById(id);if(t)t.classList.remove("hide");document.body.style.background=(id==="pageProfile")?"#fff":"#0a1e3a";window.scrollTo(0,0);}
+function openSignup(){showPage("pageSignup");if(window.showPwRules)showPwRules();}
+function openLogin(){showPage("pageLogin");try{var e=localStorage.getItem("stone_email");var inp=document.getElementById("loginEmail");if(e&&inp&&!inp.value)inp.value=e;}catch(err){}}
+function openForgot(){var a=document.getElementById("loginEmail"),b=document.getElementById("forgotEmail");if(a&&b)b.value=a.value;showPage("pageForgot");}
+function goHome(){showPage("page1");if(window.renderUserUI)renderUserUI();}
+function hasAccount(){try{return localStorage.getItem("stone_has_account")==="1";}catch(e){return false;}}
+function guestMain(){if(hasAccount())openLogin();else openSignup();}
+</script>
 </head>
 <body>
 <div id="page1">
@@ -90,7 +100,10 @@ textarea{font-size:11px;height:150px;text-align:left;white-space:pre}
   <div id="flash" class="flash hide"></div>
   <div class="card"><div style="font-size:64px">🌐</div><h2>Website Security Check</h2>
     <p>100 security checks with a full PDF report.<br>Every check shows ✅ SECURE or ⚠️ RISK, with a clear fix.</p>
-    <div id="guestBtns"><button id="guestMainBtn" class="btn" onclick="guestMain()">✍️ CREATE ACCOUNT</button></div>
+    <div id="guestBtns">
+      <button id="createBtn" class="btn" onclick="openSignup()">✍️ CREATE ACCOUNT</button>
+      <button id="loginBtn" class="btn hide" onclick="openLogin()">🔑 LOGIN</button>
+    </div>
   </div>
   <div id="menuWrap" class="menuWrap hide">
     <button class="btnBig" onclick="openScanner()">🔍 SCAN NOW</button>
@@ -237,12 +250,5 @@ function clearNode(n){while(n.firstChild)n.removeChild(n.firstChild);}
 function setMsg(id,t){$(id).textContent=t||"";}
 function isEmail(v){return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);}
 function fmtDate(iso){if(!iso)return "";var d=new Date(iso),m=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];return d.getDate()+" "+m[d.getMonth()]+" "+d.getFullYear();}
-function hasAccount(){try{return localStorage.getItem("stone_has_account")==="1";}catch(e){return false;}}
 function markHasAccount(email){try{localStorage.setItem("stone_has_account","1");if(email)localStorage.setItem("stone_email",email);}catch(e){}}
-function guestMain(){if(hasAccount())openLogin();else openSignup();}
-function pwProblems(p){var l=[];if(p.length<8)l.push("8+ characters");if(!/[A-Z]/.test(p))l.push("one CAPITAL letter (A-Z)");if(!/[a-z]/.test(p))l.push("one small letter (a-z)");if(!/[0-9]/.test(p))l.push("one number (0-9)");if(!/[^A-Za-z0-9]/.test(p))l.push("one symbol like @ # $ !");return l;}
-function isStrong(p){return pwProblems(p).length===0;}
-function showPwRules(){var p=$("signupPassword").value;var rules=[["8+ characters",p.length>=8],["CAPITAL letter A-Z",/[A-Z]/.test(p)],["small letter a-z",/[a-z]/.test(p)],["number 0-9",/[0-9]/.test(p)],["symbol @ # $ !",/[^A-Za-z0-9]/.test(p)]];var box=$("pwRules");clearNode(box);rules.forEach(function(r){box.appendChild(el("span",r[1]?"ok":"",(r[1]?"✅ ":"❌ ")+r[0]));box.appendChild(document.createElement("br"));});}
-function fillPlatforms(){["platformSelect","connectPlatform"].forEach(function(id){var s=$(id);clearNode(s);var o=document.createElement("option");o.value="";o.textContent="Select Platform";s.appendChild(o);PLATFORMS.forEach(function(p){var op=document.createElement("option");op.value=p;op.textContent=p;s.appendChild(op);});});}
-var PAGES=["page1","pagePdf","pageProfile","pageSignup","pageLogin","pageCheckEmail","pageForgot","pageReports","pageAdmin","page2"];
-function showPage(id){PAGES.forEach(function(p){$(p).classList.add(
+function pwProblems(p){var l=[];if(p.length<8)l.push("8+ characters");if(!/[A-Z]/.test(p))l.push("one CAPITAL letter (A-Z)");if(!/[a-z]/.test(p))l.push("one small letter (a-z)");if(!/[0-9]/.test(p))l.push("one number (0-9)");if(!/[^A-Za-z0-9]/.test(p))l.push("one symbol like @
