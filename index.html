@@ -66,24 +66,28 @@ input::placeholder{color:#cbd5e1}
 .alertBox b{color:#facc15}
 .alertItem{background:#7f1d1d;border:1px solid #ef4444;border-radius:14px;margin:12px 15px;padding:14px;font-size:14px;line-height:1.7;word-break:break-all}
 .alertItem b{color:#facc15}
-textarea.code{width:100%;height:180px;background:#0f2440;color:#a5f3fc;border:1px solid #2a4a7a;border-radius:12px;padding:12px;font-size:11px;font-family:monospace}
-.topicBox{background:#0f2440;border:2px dashed #facc15;border-radius:12px;padding:14px;font-size:13px;color:#facc15;word-break:break-all;text-align:center;margin:10px 0}
+.statusCard{background:#14305a;border:1px solid #2a4a7a;border-radius:16px;margin:15px;padding:20px;text-align:center}
+.statusCard .big{font-size:20px;font-weight:bold;color:#22c55e;margin:8px 0}
+.statusCard p{color:#cbd5e1;font-size:14px;line-height:1.6;margin:4px 0}
+.siteRow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #2a4a7a;font-size:14px}
+.siteRow:last-child{border-bottom:0}
 </style>
 </head>
 <body>
 <div id="page1">
-  <div class="top"><div style="font-size:70px">🛡️</div><h1>STONE SECURITY</h1><p>Website Security Check - Full Report</p><br><span class="pill">🔒 PROFESSIONAL SCANNER</span></div>
+  <div class="top"><div style="font-size:70px">🛡️</div><h1>STONE SECURITY</h1><p>Website Security Monitoring &amp; Reports</p><br><span class="pill">🔒 PROFESSIONAL SCANNER</span></div>
   <div id="flash" class="flash hide"></div>
   <div id="userBar" class="hide">
     <div id="userEmail"></div><div id="accBadge" class="badge off">Checking account...</div>
+    <button class="btnBig" onclick="openScanner()">🌐 SCAN A WEBSITE</button>
     <button class="btnBig" onclick="openReports()">📋 MY REPORTS</button>
-    <button class="btnBig" onclick="openAlerts()">🚨 MY ALERTS</button>
-    <button id="adminBtn" class="btnBig hide" onclick="openAdmin()">👑 ADMIN - ON / OFF</button>
+    <button class="btnBig" onclick="openAlerts()">🔔 ALERTS</button>
+    <button id="adminBtn" class="btnBig hide" onclick="openAdmin()">👑 ADMIN PANEL</button>
     <button class="btnBack" onclick="logout()">🚪 LOGOUT</button>
   </div>
   <div class="card"><div style="font-size:70px">🌐</div><h2>Website Security Check</h2>
-    <p>Get a full security report for a website you own or manage.<br>Every check shows ✅ SECURE or ⚠️ RISK.</p>
-    <button id="tapBtn" class="btn hide" onclick="openScanner()">👆 TAP TO OPEN</button>
+    <p>100 security checks with a full PDF report.<br>Every check shows ✅ SECURE or ⚠️ RISK, with a clear fix.</p>
+    <button id="loginBtn" class="btn" onclick="openLogin()">🔑 LOGIN</button>
     <button id="signupBtn" class="btn" onclick="openSignup()">✍️ CREATE ACCOUNT</button>
   </div>
   <p class="small">🛡️ STONE SECURITY &bull; Scan only websites you own or have permission to test.</p>
@@ -132,69 +136,48 @@ textarea.code{width:100%;height:180px;background:#0f2440;color:#a5f3fc;border:1p
   </div>
 </div>
 <div id="pageReports" class="hide">
-  <div class="top"><h1 style="font-size:22px">🛡️ STONE SECURITY</h1><p>📋 My Saved Reports</p></div>
+  <div class="top"><h1 style="font-size:22px">🛡️ STONE SECURITY</h1><p>📋 My Reports</p></div>
   <p id="reportsMsg" class="msg"></p><div id="reportsList"></div>
   <div style="padding:0 15px"><button class="btnBack" onclick="goHome()">&larr; BACK</button></div>
 </div>
 <div id="pageAlerts" class="hide">
-  <div class="top"><h1 style="font-size:22px">🛡️ STONE SECURITY</h1><p>🚨 My Alerts</p></div>
-  <div class="hist">
-    <b>📱 MOBILE / LAPTOP ALERTS</b><br>
-    Get a message on your phone even when this app is closed.<br><br>
-    <b>Step 1:</b> Install the free <b>ntfy</b> app from Play Store / App Store.<br>
-    <b>Step 2:</b> Open ntfy and tap <b>+</b><br>
-    <b>Step 3:</b> Paste your secret topic below and tap Subscribe.<br>
-    <b>Step 4:</b> Come back here and tap SEND TEST ALERT.<br>
-    <div class="topicBox" id="myTopic"></div>
-    <button class="btnBig" onclick="copyTopic()">📋 COPY MY TOPIC</button>
-    <p class="small">🔒 Keep this topic secret. Only you should know it.</p>
-  </div>
-  <div style="padding:0 15px">
+  <div class="top"><h1 style="font-size:22px">🛡️ STONE SECURITY</h1><p>🔔 Alerts</p></div>
+  <div class="statusCard">
+    <div style="font-size:46px">🔔</div>
+    <div class="big">✅ ALERTS ARE ON</div>
+    <p>STONE SECURITY is watching your websites.<br>If a website goes down, its SSL is expiring, or a scan finds danger, you will get a notification on your phone.</p>
     <button class="btnBig" onclick="sendTestAlert()">🧪 SEND TEST ALERT</button>
     <p id="alertsMsg" class="msg"></p>
   </div>
+  <div class="hist" id="monitoredBox"></div>
   <div id="alertsList"></div>
-  <div class="hist">
-    <b>🧩 CONNECT YOUR WEBSITE</b><br>
-    Put one of these codes on your website. After that, every danger will come to your phone and here.<br><br>
-    <b>1️⃣ WordPress website</b><br>
-    Install the free plugin "Code Snippets", add a new PHP snippet, paste this code, turn it ON.<br>
-    Alerts for: wrong password, admin login, new admin user, plugin installed.
-    <textarea id="wpCode" class="code" readonly></textarea>
-    <button class="btnBig" onclick="copyCode('wpCode')">📋 COPY WORDPRESS CODE</button>
-    <br><br>
-    <b>2️⃣ Netlify / Vercel / other website</b><br>
-    Paste this in your login page. Call stoneAlert("Wrong password tried") when password is wrong.
-    <textarea id="jsCode" class="code" readonly></textarea>
-    <button class="btnBig" onclick="copyCode('jsCode')">📋 COPY WEBSITE CODE</button>
-  </div>
   <div style="padding:0 15px"><button class="btnBack" onclick="goHome()">&larr; BACK</button></div>
 </div>
 <div id="pageAdmin" class="hide">
-  <div class="top"><h1 style="font-size:22px">🛡️ STONE SECURITY</h1><p>👑 Admin - ON / OFF</p></div>
+  <div class="top"><h1 style="font-size:22px">🛡️ STONE SECURITY</h1><p>👑 Admin Panel</p></div>
   <p id="adminMsg" class="msg"></p><div id="adminList"></div>
   <div style="padding:0 15px"><button class="btnBack" onclick="goHome()">&larr; BACK</button></div>
 </div>
 <div id="page2" class="hide">
-  <div class="top"><h1 style="font-size:22px">🛡️ STONE SECURITY</h1><p>🌐 Website Security Check - Full Report</p></div>
+  <div class="top"><h1 style="font-size:22px">🛡️ STONE SECURITY</h1><p>🌐 Website Security Check</p></div>
   <div style="padding:0 15px">
-    <p class="label">🌐 YOUR WEBSITE</p>
-    <input id="urlInput" placeholder="Enter your website, example.com" autocapitalize="off" autocorrect="off" spellcheck="false">
-    <p class="label">🧩 YOUR WEBSITE IS MADE ON</p>
+    <p class="label">🌐 WEBSITE</p>
+    <input id="urlInput" placeholder="Enter website, example.com" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <p class="label">🧩 PLATFORM</p>
     <select id="platformSelect">
-      <option value="">Select Platform</option><option value="WordPress">WordPress</option><option value="cPanel">cPanel</option><option value="Vercel">Vercel</option><option value="Netlify">Netlify</option><option value="GitHub Pages">GitHub Pages</option><option value=" Shopify"> Shopify</option><option value=" Wix"> Wix</option><option value="Blogger">Blogger</option><option value="Other">Other</option>
+      <option value="">Select Platform</option><option value="WordPress">WordPress</option><option value="cPanel">cPanel</option><option value="Vercel">Vercel</option><option value="Netlify">Netlify</option><option value="GitHub Pages">GitHub Pages</option><option value="【entity-Shopify¦canonical_name=Shopify】">【entity-Shopify¦canonical_name=Shopify】</option><option value="【entity-Wix¦canonical_name=Wix】">【entity-Wix¦canonical_name=Wix】</option><option value="Blogger">Blogger</option><option value="Other">Other</option>
     </select>
     <label class="consent"><input id="scanConsent" type="checkbox"><span>I own this website or I have permission to scan it.</span></label>
-    <button id="scanBtn" class="btnBig" onclick="checkSite()">🔍 CHECK NOW - 100 CHECKS</button>
+    <button id="scanBtn" class="btnBig" onclick="checkSite()">🔍 RUN 100 CHECKS</button>
     <p id="scanMsg" class="msg"></p>
     <button class="btnBack" onclick="goHome()">&larr; BACK</button>
   </div>
   <div id="reportWrap" class="hide">
     <div id="alertBox" class="alertBox hide"></div><div id="uptimeBox" class="hist hide"></div><div id="historyBox" class="hist hide"></div><div id="emailBox" class="hist hide"></div><div id="subBox" class="hist hide"></div>
     <div id="report">
-      <div class="repHead"><b>🛡️ STONE SECURITY</b><p>Website Security Check - Full Report</p></div>
+      <div class="repHead"><b>🛡️ STONE SECURITY</b><p>Website Security Report</p></div>
       <div class="repMeta" id="repMeta"></div><div id="list1"></div>
-      <div class="repHead" style="margin-top:14px"><b>🛡️ STONE SECURITY</b><p>Website Security Check - Full Report</p></div>
+      <div class="repHead" style="margin-top:14px"><b>🛡️ STONE SECURITY</b><p>Website Security Report</p></div>
       <div class="repMeta" id="repMeta2"></div><div id="list2"></div>
       <div class="repHead" style="margin-top:14px"><b>🌍 DOMAIN INFORMATION (WHOIS)</b><p>Domain details</p></div>
       <div class="who" id="whoBox"></div>
@@ -228,7 +211,7 @@ function openForgot(){$("forgotEmail").value=$("loginEmail").value;showPage("pag
 function flash(t){var f=$("flash");f.textContent=t;f.className="flash";setTimeout(function(){f.className="flash hide";},8000);}
 function isAdmin(){return !!(CURRENT_USER&&CURRENT_USER.email.toLowerCase()===ADMIN_EMAIL);}
 async function loadAccount(){if(!CURRENT_USER)return{state:"off"};if(isAdmin())return{state:"on",expires:null};var r=await sb.from("subscriptions").select("status, expires_at").eq("user_id",CURRENT_USER.id).maybeSingle();if(r.error||!r.data||r.data.status!=="on")return{state:"off"};if(r.data.expires_at&&new Date(r.data.expires_at)<=new Date())return{state:"expired"};return{state:"on",expires:r.data.expires_at};}
-async function renderUserUI(){if(CURRENT_USER){$("userEmail").textContent="👤 Logged in: "+CURRENT_USER.email;$("userBar").classList.remove("hide");$("adminBtn").classList.toggle("hide",!isAdmin());$("tapBtn").classList.remove("hide");$("signupBtn").classList.add("hide");var acc=await loadAccount(),b=$("accBadge");if(acc.state==="on"){b.className="badge on";b.textContent=acc.expires?"✅ Account ON until "+fmtDate(acc.expires):"✅ Account ON";}else if(acc.state==="expired"){b.className="badge off";b.textContent="⚠️ Account EXPIRED - contact STONE SECURITY";}else{b.className="badge off";b.textContent="🔒 Account OFF - contact STONE SECURITY to activate";}}else{$("userBar").classList.add("hide");$("tapBtn").classList.add("hide");$("signupBtn").classList.remove("hide");}}
+async function renderUserUI(){if(CURRENT_USER){$("userEmail").textContent="👤 "+CURRENT_USER.email;$("userBar").classList.remove("hide");$("adminBtn").classList.toggle("hide",!isAdmin());$("loginBtn").classList.add("hide");$("signupBtn").classList.add("hide");var acc=await loadAccount(),b=$("accBadge");if(acc.state==="on"){b.className="badge on";b.textContent=acc.expires?"✅ Account ON until "+fmtDate(acc.expires):"✅ Account ON";}else if(acc.state==="expired"){b.className="badge off";b.textContent="⚠️ Account EXPIRED - contact STONE SECURITY";}else{b.className="badge off";b.textContent="🔒 Account OFF - contact STONE SECURITY to activate";}}else{$("userBar").classList.add("hide");$("loginBtn").classList.remove("hide");$("signupBtn").classList.remove("hide");}}
 async function checkUser(){var r=await sb.auth.getSession();CURRENT_USER=(r.data&&r.data.session)?r.data.session.user:null;await renderUserUI();}
 sb.auth.onAuthStateChange(function(){setTimeout(checkUser,0);});
 window.addEventListener("load",async function(){await checkUser();if(/access_token=/.test(location.hash)&&CURRENT_USER)flash("✅ Email confirmed. You are logged in.");if(location.hash){try{history.replaceState(null,"",location.pathname);}catch(e){}}});
@@ -241,52 +224,38 @@ async function loadAdmin(){var list=$("adminList");clearNode(list);list.appendCh
 async function setAccess(userId,months){if(!isAdmin())return;setMsg("adminMsg","Saving...");var patch=months===0?{status:"off"}:{status:"on",expires_at:new Date(Date.now()+months*30*86400000).toISOString()};var r=await sb.from("subscriptions").update(patch).eq("user_id",userId);if(r.error)return setMsg("adminMsg",r.error.message);setMsg("adminMsg",months===0?"✅ Done. Account is now OFF.":"✅ Done. Account ON.");loadAdmin();}
 async function shareReport(x){var text="🛡️ STONE SECURITY Report\n🌐 Website: "+x.website+"\n🏆 Grade: "+x.grade+" | Score: "+x.score+"/100\n✅ Secure: "+x.secure_count+" | ⚠️ Risk: "+x.risk_count+"\n📅 Date: "+new Date(x.created_at).toLocaleString();if(navigator.share){try{await navigator.share({title:"STONE SECURITY Report",text:text});setMsg("reportsMsg","✅ Shared.");return;}catch(e){if(e&&e.name==="AbortError")return;}}try{await navigator.clipboard.writeText(text);}catch(e){}window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank");}
 async function openReports(){showPage("pageReports");var list=$("reportsList");clearNode(list);list.appendChild(el("p","small","Loading reports..."));var r=await sb.from("reports").select("id, website, grade, score, secure_count, risk_count, created_at").order("created_at",{ascending:false}).limit(50);clearNode(list);if(r.error)return list.appendChild(el("p","small",r.error.message));if(!r.data.length)return list.appendChild(el("p","small","No saved reports yet."));r.data.forEach(function(x){var c=el("div","savedItem");c.appendChild(el("b","","🌐 "+x.website));c.appendChild(document.createElement("br"));c.appendChild(document.createTextNode("🏆 Grade: "+x.grade+" | 📊 Score: "+x.score+"/100"));c.appendChild(document.createElement("br"));c.appendChild(document.createTextNode("✅ Secure: "+x.secure_count+" | ⚠️ Risk: "+x.risk_count));c.appendChild(document.createElement("br"));c.appendChild(document.createTextNode("📅 "+new Date(x.created_at).toLocaleString()));var share=el("button","btnBig","📤 SHARE");share.onclick=function(){shareReport(x);};var del=el("button","btnRed","🗑️ DELETE");del.onclick=async function(){if(del.textContent.indexOf("TAP AGAIN")<0){del.textContent="⚠️ TAP AGAIN TO DELETE";return;}var d=await sb.from("reports").delete().eq("id",x.id).eq("user_id",CURRENT_USER.id).select("id");if(d.error||!d.data||!d.data.length){del.textContent="🗑️ DELETE";setMsg("reportsMsg","Could not delete.");}else{c.remove();setMsg("reportsMsg","✅ Report deleted.");}};c.appendChild(share);c.appendChild(del);list.appendChild(c);});}
-function myTopic(){return CURRENT_USER?("stone-"+CURRENT_USER.id.replace(/-/g,"")):"";}
-async function copyTopic(){try{await navigator.clipboard.writeText(myTopic());setMsg("alertsMsg","✅ Topic copied.");}catch(e){setMsg("alertsMsg","Copy this topic: "+myTopic());}}
-function sendPush(title,body){
-  if(!CURRENT_USER)return;
-  var u="https://ntfy.sh/"+myTopic()+"/publish?title="+encodeURIComponent("STONE SECURITY - "+title)+"&message="+encodeURIComponent(body)+"&priority=5&tags=warning";
-  var img=new Image();img.src=u;
-}
-async function saveAlert(website,event,detail){await sb.from("alerts").insert({user_id:CURRENT_USER.id,website:website,event:event,detail:detail});sendPush(event,website+" - "+detail);}
-function buildConnectCodes(){
-  var id=CURRENT_USER?CURRENT_USER.id:"YOUR-ID";var topic=myTopic();$("myTopic").textContent=topic;
-  $("wpCode").value=
-"function stone_alert($event,$detail){\n"+
-"  wp_remote_post('"+SUPABASE_URL+"/rest/v1/alerts',array('headers'=>array('apikey'=>'"+SUPABASE_KEY+"','Authorization'=>'Bearer "+SUPABASE_KEY+"','Content-Type'=>'application/json'),'body'=>wp_json_encode(array('user_id'=>'"+id+"','website'=>get_site_url(),'event'=>$event,'detail'=>$detail)),'timeout'=>5));\n"+
-"  wp_remote_get('https://ntfy.sh/"+topic+"/publish?title='.urlencode('STONE SECURITY - '.$event).'&message='.urlencode(get_site_url().' - '.$detail).'&priority=5&tags=warning',array('timeout'=>5));\n"+
-"}\n"+
-"add_action('wp_login_failed',function($u){stone_alert('Wrong password tried','Username: '.$u.' | IP: '.$_SERVER['REMOTE_ADDR']);});\n"+
-"add_action('wp_login',function($u,$user){if(in_array('administrator',(array)$user->roles))stone_alert('Admin login','Admin: '.$u.' | IP: '.$_SERVER['REMOTE_ADDR']);},10,2);\n"+
-"add_action('user_register',function($uid){$user=get_userdata($uid);if(in_array('administrator',(array)$user->roles))stone_alert('New ADMIN user created','Username: '.$user->user_login);});\n"+
-"add_action('activated_plugin',function($plugin){stone_alert('Plugin installed','Plugin: '.$plugin);});";
-  $("jsCode").value=
-"<script>\n"+
-"function stoneAlert(event, detail) {\n"+
-"  fetch('"+SUPABASE_URL+"/rest/v1/alerts', {method:'POST',headers:{'apikey':'"+SUPABASE_KEY+"','Authorization':'Bearer "+SUPABASE_KEY+"','Content-Type':'application/json'},body:JSON.stringify({user_id:'"+id+"',website:location.hostname,event:event,detail:detail||''})});\n"+
-"  var img=new Image();\n"+
-"  img.src='https://ntfy.sh/"+topic+"/publish?title='+encodeURIComponent('STONE SECURITY - '+event)+'&message='+encodeURIComponent(location.hostname+' - '+(detail||''))+'&priority=5&tags=warning';\n"+
-"}\n"+
-"<\/script>";
-}
-async function copyCode(id){try{await navigator.clipboard.writeText($(id).value);setMsg("alertsMsg","✅ Code copied.");}catch(e){$(id).select();setMsg("alertsMsg","Code selected. Press copy.");}}
+async function saveAlert(website,event,detail){await sb.from("alerts").insert({user_id:CURRENT_USER.id,website:website,event:event,detail:detail});}
 async function sendTestAlert(){
   setMsg("alertsMsg","Sending test alert to your phone...");
-  var r=await sb.from("alerts").insert({user_id:CURRENT_USER.id,website:"test-website.com",event:"Test alert",detail:"This is only a test. Your mobile alert system is working."});
+  var r=await sb.from("alerts").insert({user_id:CURRENT_USER.id,website:"STONE SECURITY",event:"Test alert",detail:"Your alert system is working."});
   if(r.error)return setMsg("alertsMsg","⚠️ "+r.error.message);
-  sendPush("Test alert","test-website.com - This is only a test. Your mobile alert system is working.");
-  setMsg("alertsMsg","✅ Test alert sent. Wait 5 seconds and check your phone notification.");
+  setMsg("alertsMsg","✅ Test alert sent. Check your phone notification.");
   loadAlerts();
 }
-async function openAlerts(){showPage("pageAlerts");buildConnectCodes();loadAlerts();}
+async function openAlerts(){showPage("pageAlerts");loadMonitored();loadAlerts();}
+async function loadMonitored(){
+  var box=$("monitoredBox");clearNode(box);
+  box.appendChild(el("b","","👁️ WEBSITES UNDER WATCH"));box.appendChild(document.createElement("br"));
+  var r=await sb.from("reports").select("website, score, grade, created_at").order("created_at",{ascending:false}).limit(50);
+  if(r.error||!r.data||!r.data.length){box.appendChild(document.createTextNode("No website yet. Scan a website and it will come under watch automatically."));return;}
+  var seen={},count=0;
+  r.data.forEach(function(x){
+    if(seen[x.website])return;seen[x.website]=1;count++;
+    var row=el("div","siteRow");
+    row.appendChild(el("span","","🌐 "+x.website.replace(/^https?:\/\//,"").replace(/\/$/,"")));
+    row.appendChild(el("span","",(x.score>=80?"🟢 ":"🟠 ")+x.score+"/100 ("+x.grade+")"));
+    box.appendChild(row);
+  });
+  box.appendChild(el("p","small","👁️ "+count+" website(s) under watch"));
+}
 async function loadAlerts(){
   var list=$("alertsList");clearNode(list);list.appendChild(el("p","small","Loading alerts..."));
   var r=await sb.from("alerts").select("id, website, event, detail, created_at").order("created_at",{ascending:false}).limit(50);
   clearNode(list);if(r.error)return list.appendChild(el("p","small",r.error.message));
-  if(!r.data.length)return list.appendChild(el("p","small","✅ No alerts yet."));
+  if(!r.data.length)return list.appendChild(el("p","small","✅ No alerts yet. Everything is safe."));
   r.data.forEach(function(x){
     var c=el("div","alertItem");c.appendChild(el("b","","🚨 "+x.event));c.appendChild(document.createElement("br"));
-    c.appendChild(document.createTextNode("🌐 Website: "+x.website));c.appendChild(document.createElement("br"));
+    c.appendChild(document.createTextNode("🌐 "+x.website));c.appendChild(document.createElement("br"));
     if(x.detail){c.appendChild(document.createTextNode("📌 "+x.detail));c.appendChild(document.createElement("br"));}
     c.appendChild(document.createTextNode("🕐 "+new Date(x.created_at).toLocaleString()));
     var del=el("button","btnRed","🗑️ DELETE");
@@ -374,7 +343,7 @@ async function checkSite(){
   var u;try{u=new URL(t);}catch(e){return alert("⚠️ Invalid website address.");}
   var platform=$("platformSelect").value;if(!platform)return alert("🧩 Select Platform");
   var host=u.hostname.toLowerCase(),detected="";
-  if(host.endsWith(".netlify.app"))detected="Netlify";else if(host.endsWith(".vercel.app"))detected="Vercel";else if(host.endsWith(".github.io"))detected="GitHub Pages";else if(host.endsWith(".myshopify.com"))detected=" Shopify";else if(host.endsWith(".wixsite.com"))detected=" Wix";else if(host.endsWith(".blogspot.com"))detected="Blogger";
+  if(host.endsWith(".netlify.app"))detected="Netlify";else if(host.endsWith(".vercel.app"))detected="Vercel";else if(host.endsWith(".github.io"))detected="GitHub Pages";else if(host.endsWith(".myshopify.com"))detected="Shopify";else if(host.endsWith(".wixsite.com"))detected="Wix";else if(host.endsWith(".blogspot.com"))detected="Blogger";
   if(detected&&detected!==platform){$("reportWrap").classList.add("hide");alert("⚠️ Your selected platform doesn't match.\nThis website is on "+detected+", you selected "+platform+".");return;}
   if(!$("scanConsent").checked)return alert("✋ Confirm you own this website or have permission.");
   SCANNING=true;var btn=$("scanBtn");btn.disabled=true;btn.textContent="⏳ SCANNING...";
@@ -395,7 +364,7 @@ async function checkSite(){
     $("saveMsg").textContent=s.error?"⚠️ Report not saved":"✅ Report saved in MY REPORTS.";
     if(!s.error)showHistory();
   }catch(e){alert("⚠️ Something went wrong.");}
-  finally{SCANNING=false;btn.disabled=false;btn.textContent="🔍 CHECK NOW - 100 CHECKS";}
+  finally{SCANNING=false;btn.disabled=false;btn.textContent="🔍 RUN 100 CHECKS";}
 }
 async function downloadPDF(){
   if(!LAST_CHECKS.length){$("dlMsg").textContent="🔍 Run a check first.";return;}
@@ -420,7 +389,7 @@ async function downloadPDF(){
 }
 document.querySelectorAll('input[type="email"], input[type="password"]').forEach(function(inp){
   var wrap=document.createElement("div");wrap.className="field";inp.parentNode.insertBefore(wrap,inp);wrap.appendChild(inp);
-  var icon=document.createElement("span");icon.className="icon";icon.textContent=inp.type==="email"?"🔍":"🔒";wrap.appendChild(icon);
+  var icon=document.createElement("span");icon.className="icon";icon.textContent=inp.type==="email"?"📧":"🔒";wrap.appendChild(icon);
   if(inp.type==="password"){var eye=document.createElement("button");eye.type="button";eye.className="eye";eye.textContent="👁️";eye.onclick=function(){if(inp.type==="password"){inp.type="text";eye.textContent="🙈";}else{inp.type="password";eye.textContent="👁️";}inp.focus();};wrap.appendChild(eye);}
 });
 </script>
