@@ -4,59 +4,111 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>STONE SECURITY</title>
 <style>
-body{margin:0;background:#0a1e3a;color:#fff;font-family:Arial;padding:20px}
+body{margin:0;background:#0a1e3a;color:#fff;font-family:Arial;padding-bottom:40px}
+.hide{display:none!important}
+.wrap{padding:0 18px}
 h1{color:#facc15;text-align:center;font-size:26px}
-p{text-align:center;color:#cbd5e1}
+.sub{text-align:center;color:#cbd5e1}
 label{color:#facc15;font-weight:bold;display:block;margin:16px 0 8px}
 .field{position:relative}
 .field input{width:100%;box-sizing:border-box;padding:14px 48px;border:0;border-radius:12px;background:#2a3f5f;color:#fff;font-size:16px}
+select{width:100%;box-sizing:border-box;padding:14px;border:0;border-radius:12px;background:#2a3f5f;color:#fff;font-size:16px}
 .icon{position:absolute;left:15px;top:13px;font-size:19px}
 .eye{position:absolute;right:6px;top:6px;background:none;border:0;font-size:21px;padding:8px}
 .btn{width:100%;background:#facc15;color:#0a1e3a;border:0;padding:15px;border-radius:14px;font-size:17px;font-weight:bold;margin-top:16px}
 .back{width:100%;background:#0f2440;color:#fff;border:0;padding:13px;border-radius:14px;font-size:16px;font-weight:bold;margin-top:10px}
 #rules{font-size:17px;font-weight:bold;color:#f87171;line-height:1.9;margin-top:10px}
 #rules .ok{color:#22c55e}
-#msg{color:#facc15;font-weight:bold;text-align:center;line-height:1.6}
-.hide{display:none}
+.msg{color:#facc15;font-weight:bold;text-align:center;line-height:1.6}
+.head{display:flex;justify-content:space-between;align-items:center;padding:16px 18px}
+.brand{color:#facc15;font-weight:bold;font-size:19px}
+.avatar{width:46px;height:46px;border-radius:50%;background:#facc15;color:#0a1e3a;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:20px;overflow:hidden;border:2px solid #facc15}
+.avatar img,.big img{width:100%;height:100%;object-fit:cover}
+.card{background:#14305a;border:1px solid #2a4a7a;border-radius:20px;margin:18px;padding:24px;text-align:center}
+.card h2{color:#facc15}.card p{color:#cbd5e1;line-height:1.6}
+#profile{background:#fff;color:#0a1e3a;min-height:100vh}
+.big{width:120px;height:120px;border-radius:50%;background:#facc15;color:#0a1e3a;display:flex;align-items:center;justify-content:center;font-size:48px;font-weight:bold;overflow:hidden;margin:30px auto 14px;border:4px solid #facc15}
+#report{margin:15px;background:#000;border-radius:8px;overflow:hidden}
+.repHead{background:#1e3a8a;padding:14px}.repHead b{color:#facc15}
+.meta{padding:10px 12px;font-size:12px;line-height:1.7;white-space:pre-line}
+.row{display:flex;justify-content:space-between;gap:8px;padding:7px 12px;font-size:12px;border-bottom:1px solid #1f2937}
+.tag{padding:3px 10px;font-size:10px;font-weight:bold;min-width:62px;text-align:center}
+.SECURE{background:#22c55e}.RISK{background:#ef4444}
+.fix{padding:9px 12px;font-size:13px;line-height:1.7;color:#fde68a;background:#1a1205;white-space:pre-line}
+.fix b{color:#22c55e}
+.consent{display:flex;gap:10px;color:#cbd5e1;font-size:13px;margin:14px 0;line-height:1.5}
+.consent input{width:22px;height:22px}
 </style></head><body>
 
+<div id="auth" class="wrap">
 <h1>🛡️ STONE SECURITY</h1>
-<p id="title">✍️ Create Account</p>
-
-<div id="form">
+<p class="sub" id="title">✍️ Create Account</p>
 <label>📧 EMAIL</label>
-<div class="field"><span class="icon">📧</span>
-<input id="email" type="email" placeholder="Enter your email"></div>
-
+<div class="field"><span class="icon">📧</span><input id="email" type="email" placeholder="Enter your email"></div>
 <label>🔒 STRONG PASSWORD</label>
-<div class="field"><span class="icon">🔒</span>
-<input id="pass" type="password" placeholder="Example: Stone@123" oninput="rules()">
+<div class="field"><span class="icon">🔒</span><input id="pass" type="password" placeholder="Example: Stone@123" oninput="rules()">
 <button class="eye" onclick="eye('pass',this)">👁️</button></div>
 <div id="rules"></div>
-
 <div id="confirmBox">
 <label>🔒 CONFIRM PASSWORD</label>
-<div class="field"><span class="icon">🔒</span>
-<input id="pass2" type="password" placeholder="Type the password again">
+<div class="field"><span class="icon">🔒</span><input id="pass2" type="password" placeholder="Type the password again">
 <button class="eye" onclick="eye('pass2',this)">👁️</button></div>
 </div>
-
-<p id="msg"></p>
+<p class="msg" id="msg"></p>
 <button class="btn" id="mainBtn" onclick="main()">✍️ CREATE ACCOUNT</button>
 <button class="back" id="switchBtn" onclick="switchMode()">🔑 I already have an account - LOGIN</button>
 </div>
 
-<div id="done" class="hide">
-<p style="font-size:60px">✅</p>
-<p id="doneText" style="font-size:18px"></p>
-<button class="back" onclick="logout()">🚪 LOGOUT</button>
+<div id="home" class="hide">
+<div class="head"><div class="brand">🛡️ STONE SECURITY</div>
+<div class="avatar" id="avatar" onclick="openProfile()">👤</div></div>
+<div class="card"><div style="font-size:64px">🌐</div>
+<h2>Website Security Check</h2>
+<p>100 security checks with a full report.<br>Every check shows ✅ SECURE or ⚠️ RISK, with a clear fix.</p>
+<button class="btn" onclick="show('scan')">🔍 SCAN NOW</button>
+</div></div>
+
+<div id="profile" class="hide">
+<div class="wrap">
+<button class="back" style="width:46px;background:#f1f5f9;color:#0a1e3a" onclick="show('home')">←</button>
+<div class="big" id="bigAvatar">👤</div>
+<p id="profileEmail" style="text-align:center;font-weight:bold"></p>
+<input id="photo" type="file" accept="image/*" class="hide" onchange="savePhoto(this)">
+<button class="btn" style="background:#0a1e3a;color:#fff" onclick="document.getElementById('photo').click()">🖼️ Select Image</button>
+<button class="back" style="background:#fff;color:#ef4444;border:2px solid #ef4444" onclick="logout()">🚪 Logout</button>
+</div></div>
+
+<div id="scan" class="hide"><div class="wrap">
+<h1 style="font-size:22px">🛡️ STONE SECURITY</h1>
+<p class="sub">🌐 Website Security Check</p>
+<label>🌐 WEBSITE</label>
+<div class="field"><span class="icon">🌐</span><input id="url" placeholder="Enter website, example.com"></div>
+<label>🧩 PLATFORM</label>
+<select id="platform"></select>
+<label class="consent"><input id="consent" type="checkbox"><span>I own this website or I have permission to scan it.</span></label>
+<button class="btn" id="scanBtn" onclick="scanSite()">🔍 SCAN NOW - 100 CHECKS</button>
+<p class="msg" id="scanMsg"></p>
+<button class="back" onclick="show('home')">← BACK</button>
 </div>
+<div id="report" class="hide">
+<div class="repHead"><b>🛡️ STONE SECURITY</b><div>Website Security Report</div></div>
+<div class="meta" id="meta"></div>
+<div id="list"></div>
+</div></div>
 
 <script>
 var URL1="https://ferbmxwqnawvhkhegjso.supabase.co";
 var KEY="sb_publishable_IT4STBhn5HDDPcfKHbOilQ_dFHnsoQn";
-var mode="signup";
+var SERVER="https://stone-security-server.vercel.app/check";
+var mode="signup",USER=null;
+var PLATFORMS=["WordPress","cPanel","Vercel","Netlify","GitHub Pages","Shopify","Wix","Blogger","HestiaCP","aaPanel","Webmin","ISPConfig","CloudPanel","RunCloud","React","Next.js","Vue.js","Nuxt.js","Angular","Svelte","SvelteKit","Astro","Laravel","Django","Flask","Ruby on Rails","Express.js","NestJS","ASP.NET Core","Other"];
 function $(id){return document.getElementById(id);}
+function show(id){
+ ["auth","home","profile","scan"].forEach(function(x){$(x).classList.add("hide");});
+ $(id).classList.remove("hide");
+ document.body.style.background=id==="profile"?"#fff":"#0a1e3a";
+ window.scrollTo(0,0);
+}
 function eye(id,b){var i=$(id);i.type=i.type==="password"?"text":"password";b.textContent=i.type==="password"?"👁️":"🙈";}
 function bad(p){var l=[];if(p.length<8)l.push("8+ characters");if(!/[A-Z]/.test(p))l.push("CAPITAL letter");if(!/[a-z]/.test(p))l.push("small letter");if(!/[0-9]/.test(p))l.push("number");if(!/[^A-Za-z0-9]/.test(p))l.push("symbol @ # $ !");return l;}
 function rules(){
@@ -89,22 +141,115 @@ async function main(){
   if(j.access_token){
    localStorage.setItem("stone_session",JSON.stringify(j));
    localStorage.setItem("stone_has_account","1");
-   showDone(email);
+   USER=j.user;openHome();
   }else{
    $("msg").textContent="📧 Account created. Check your email, then LOGIN.";
    switchMode();
   }
  }catch(e){$("msg").textContent="⚠️ "+e.message;}
 }
-function showDone(email){
- $("form").className="hide";$("done").className="";
- $("doneText").textContent="✅ Logged in: "+email;
+function openHome(){showPhoto();show("home");}
+function showPhoto(){
+ var s=localStorage.getItem("stone_photo_"+USER.id);
+ ["avatar","bigAvatar"].forEach(function(id){
+  $(id).innerHTML=s?'<img src="'+s+'">':USER.email.charAt(0).toUpperCase();
+ });
+}
+function openProfile(){$("profileEmail").textContent=USER.email;showPhoto();show("profile");}
+function savePhoto(inp){
+ var f=inp.files[0];if(!f)return;
+ var r=new FileReader();
+ r.onload=function(){
+  var img=new Image();
+  img.onload=function(){
+   var c=document.createElement("canvas");c.width=300;c.height=300;
+   var side=Math.min(img.width,img.height);
+   c.getContext("2d").drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,300,300);
+   localStorage.setItem("stone_photo_"+USER.id,c.toDataURL("image/jpeg",.88));
+   showPhoto();
+  };
+  img.src=r.result;
+ };
+ r.readAsDataURL(f);
 }
 function logout(){localStorage.removeItem("stone_session");location.reload();}
+function fixFor(name){
+ var n=name.toLowerCase();
+ if(n.indexOf("hsts")>-1)return"Add header: Strict-Transport-Security: max-age=31536000";
+ if(n.indexOf("x-frame")>-1||n.indexOf("clickjacking")>-1)return"Add header: X-Frame-Options: SAMEORIGIN";
+ if(n.indexOf("x-content")>-1)return"Add header: X-Content-Type-Options: nosniff";
+ if(n.indexOf("referrer")>-1)return"Add header: Referrer-Policy: strict-origin-when-cross-origin";
+ if(n.indexOf("permissions")>-1)return"Add header: Permissions-Policy: camera=(), microphone=(), geolocation=()";
+ if(n.indexOf("content security")>-1||n.indexOf("xss")>-1)return"Add header: Content-Security-Policy: default-src 'self'";
+ if(n.indexOf("spf")>-1)return"Open DNS, add TXT name @, value: v=spf1 include:_spf.google.com ~all";
+ if(n.indexOf("dkim")>-1)return"Turn on DKIM in email company, add TXT record in DNS.";
+ if(n.indexOf("dmarc")>-1||n.indexOf("spoofing")>-1)return"Open DNS, add TXT name _dmarc, value: v=DMARC1; p=quarantine";
+ if(n.indexOf("dnssec")>-1)return"Turn on DNSSEC where domain was bought, or in Cloudflare.";
+ if(n.indexOf("ssl")>-1||n.indexOf("tls")>-1)return"Install or renew Let's Encrypt certificate.";
+ if(n.indexOf("mixed")>-1)return"Change http:// to https:// in code.";
+ if(n.indexOf("cookie")>-1)return"Add Secure, HttpOnly, SameSite=Lax on cookie.";
+ if(/\.env|git|backup|config|database|log file|ds store|source map/.test(n))return"Delete this file now. Change every password/key inside it.";
+ if(n.indexOf("listing")>-1)return"Turn off directory listing.";
+ if(n.indexOf("wordpress")>-1)return"Update WordPress and plugins, delete unused plugins.";
+ if(n.indexOf("cors")>-1)return"Write only your domain in CORS instead of *.";
+ if(n.indexOf("api key")>-1||n.indexOf("private key")>-1)return"Delete key now, make new key, keep on server.";
+ if(n.indexOf("robots")>-1)return"Make robots.txt without secret folder names.";
+ if(n.indexOf("sitemap")>-1)return"Make sitemap.xml.";
+ if(n.indexOf("privacy")>-1)return"Make Privacy Policy page.";
+ if(n.indexOf("terms")>-1)return"Make Terms page.";
+ if(n.indexOf("contact")>-1)return"Make Contact page.";
+ if(n.indexOf("jquery")>-1)return"Update jQuery.";
+ if(n.indexOf("https")>-1)return"Install SSL, send http to https.";
+ return"Send this line to developer, fix it, run check again.";
+}
+async function scanSite(){
+ var t=$("url").value.trim();
+ if(!t){alert("🌐 Enter your website.");return;}
+ if(!/^https?:\/\//i.test(t))t="https://"+t;
+ var u;try{u=new URL(t);}catch(e){alert("⚠️ Invalid website address.");return;}
+ var platform=$("platform").value;
+ if(!platform){alert("🧩 Select Platform");return;}
+ var host=u.hostname.toLowerCase(),det="";
+ if(host.endsWith(".netlify.app"))det="Netlify";
+ else if(host.endsWith(".vercel.app"))det="Vercel";
+ else if(host.endsWith(".github.io"))det="GitHub Pages";
+ else if(host.endsWith(".myshopify.com"))det="Shopify";
+ else if(host.endsWith(".wixsite.com"))det="Wix";
+ else if(host.endsWith(".blogspot.com"))det="Blogger";
+ if(det&&det!==platform){alert("⚠️ Your selected platform doesn't match.\nThis website is on "+det+", you selected "+platform+".");return;}
+ if(!$("consent").checked){alert("✋ Confirm you own this website or have permission.");return;}
+ $("scanBtn").disabled=true;$("scanBtn").textContent="⏳ SCANNING...";
+ $("scanMsg").textContent="🔍 Running 100 checks...";
+ try{
+  var r=await fetch(SERVER+"?url="+encodeURIComponent(u.href)+"&consent=1");
+  var j=await r.json();
+  if(!j.checks||!j.checks.length)throw new Error("Scan could not finish.");
+  var checks=j.checks.map(function(c,i){
+   return[(i+1)+". "+String(c.name||"Check").replace(/^\s*\d+\s*[.)-]?\s*/,""),
+          String(c.status||"").toUpperCase()==="SECURE"?"SECURE":"RISK"];
+  });
+  var secure=checks.filter(function(c){return c[1]==="SECURE";}).length;
+  var risk=checks.length-secure;
+  var grade=secure>=90?"A":secure>=80?"B":secure>=70?"C":secure>=50?"D":"F";
+  $("meta").textContent="🌐 Website: "+u.href+"\n🧩 Platform: "+platform+
+   "\n🏆 Grade: "+grade+" | 📊 Score: "+secure+"/"+checks.length+
+   " | ✅ Secure: "+secure+" ⚠️ Risk: "+risk;
+  $("list").innerHTML=checks.map(function(c){
+   return '<div class="row"><span>'+(c[1]==="SECURE"?"✅ ":"⚠️ ")+c[0]+
+    '</span><span class="tag '+c[1]+'">'+c[1]+"</span></div>"+
+    (c[1]==="RISK"?'<div class="fix"><b>🔧 FIX - HOW TO FIX THIS:</b>\n'+fixFor(c[0])+"</div>":"");
+  }).join("");
+  $("report").classList.remove("hide");
+  $("scanMsg").textContent="";
+ }catch(e){$("scanMsg").textContent="⚠️ "+e.message;}
+ $("scanBtn").disabled=false;$("scanBtn").textContent="🔍 SCAN NOW - 100 CHECKS";
+}
+$("platform").innerHTML='<option value="">Select Platform</option>'+
+ PLATFORMS.map(function(p){return '<option value="'+p+'">'+p+"</option>";}).join("");
 rules();
 try{
  var s=JSON.parse(localStorage.getItem("stone_session")||"null");
- if(s&&s.user)showDone(s.user.email);
+ if(s&&s.user){USER=s.user;openHome();}
  else if(localStorage.getItem("stone_has_account")==="1")switchMode();
 }catch(e){}
 </script></body></html>
