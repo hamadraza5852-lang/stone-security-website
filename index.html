@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>STONE SECURITY</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
@@ -63,49 +64,73 @@ input::placeholder{color:#cbd5e1}
 .barFill.low{background:#ef4444}.barFill.mid{background:#f59e0b}
 .alertBox{background:#7f1d1d;border:2px solid #ef4444;border-radius:14px;margin:15px;padding:16px;font-size:15px;line-height:1.7;white-space:pre-line}
 .alertBox b{color:#facc15}
-.profileBar{display:flex;align-items:center;gap:12px;background:#14305a;border:1px solid #2a4a7a;border-radius:16px;margin:15px;padding:14px;position:relative}
-.avatarWrap{position:relative;flex:0 0 58px;width:58px;height:58px;cursor:pointer}
-.avatar{width:58px;height:58px;border-radius:50%;background:#facc15;color:#0a1e3a;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:bold;overflow:hidden;border:2px solid #facc15}
+.headBar{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 4px;position:relative}
+.headBar .brand{font-size:19px;font-weight:bold;color:#facc15;letter-spacing:1px}
+.avatar{width:46px;height:46px;border-radius:50%;background:#facc15;color:#0a1e3a;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:bold;overflow:hidden;border:2px solid #facc15;cursor:pointer;flex:0 0 46px}
 .avatar img{width:100%;height:100%;object-fit:cover}
-.cameraBadge{position:absolute;right:-2px;bottom:-2px;background:#0a1e3a;border:2px solid #facc15;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:12px}
-.profileInfo{flex:1;min-width:0}
-.profileInfo .email{font-size:14px;font-weight:bold;word-break:break-all}
-.profileMenu{position:absolute;top:78px;left:14px;background:#0f2440;border:1px solid #2a4a7a;border-radius:14px;padding:10px;width:230px;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.5)}
-.profileMenu button{width:100%;background:none;border:0;color:#fff;text-align:left;padding:12px;font-size:15px;border-radius:10px}
-.profileMenu button:active{background:#14305a}
-.menuWrap{margin:0 15px}
+.profileMenu{position:absolute;top:70px;right:16px;background:#0f2440;border:1px solid #2a4a7a;border-radius:16px;padding:14px;width:260px;z-index:30;box-shadow:0 12px 34px rgba(0,0,0,.55)}
+.profileMenu .email{font-size:14px;font-weight:bold;word-break:break-all}
+.profileMenu button{width:100%;background:#14305a;border:0;color:#fff;text-align:left;padding:13px;font-size:15px;border-radius:12px;margin-top:8px}
+.menuWrap{margin:0 18px}
+.cropOverlay{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:100;display:flex;flex-direction:column;align-items:center;padding:18px}
+.cropTop{width:100%;display:flex;justify-content:space-between;align-items:center;color:#fff;font-size:17px;font-weight:bold}
+.cropTop button{background:none;border:0;color:#fff;font-size:30px;padding:6px 12px}
+.cropTop .tick{color:#22c55e;font-size:34px}
+.cropFrame{width:290px;height:290px;border-radius:50%;overflow:hidden;border:3px solid #facc15;margin-top:36px;position:relative;background:#111;touch-action:none}
+.cropFrame img{position:absolute;left:0;top:0;max-width:none;user-select:none;-webkit-user-drag:none}
+.cropHint{color:#cbd5e1;font-size:14px;margin-top:18px;text-align:center;line-height:1.6}
+.cropOverlay input[type=range]{width:290px;margin-top:16px;padding:0}
 </style>
 </head>
 <body>
 <div id="page1">
-  <div class="top"><div style="font-size:64px">🛡️</div><h1>STONE SECURITY</h1><p>Website Security Monitoring &amp; Reports</p><br><span class="pill">🔒 PROFESSIONAL SCANNER</span></div>
-  <div id="flash" class="flash hide"></div>
-  <div id="profileBar" class="profileBar hide">
-    <div class="avatarWrap" onclick="toggleProfileMenu()">
-      <div class="avatar" id="avatarBox">👤</div>
-      <div class="cameraBadge">📷</div>
-    </div>
-    <input id="photoInput" type="file" accept="image/*" class="hide" onchange="savePhoto(this)">
-    <div class="profileInfo">
+  <div id="headBar" class="headBar hide">
+    <div class="brand">🛡️ STONE SECURITY</div>
+    <div class="avatar" id="avatarBox" onclick="toggleProfileMenu()">👤</div>
+    <input id="photoInput" type="file" accept="image/*" class="hide" onchange="startCrop(this)">
+    <div id="profileMenu" class="profileMenu hide">
       <div class="email" id="userEmail"></div>
       <div id="accBadge" class="badge off">Checking account...</div>
-    </div>
-    <div id="profileMenu" class="profileMenu hide">
-      <button onclick="document.getElementById('photoInput').click()">📷 Change photo</button>
+      <button onclick="document.getElementById('photoInput').click()">🖼️ Upload image</button>
       <button onclick="logout()">🚪 Logout</button>
     </div>
   </div>
+  <div id="guestTop" class="top"><div style="font-size:64px">🛡️</div><h1>STONE SECURITY</h1><p>Website Security Monitoring &amp; Reports</p><br><span class="pill">🔒 PROFESSIONAL SCANNER</span></div>
+  <div id="flash" class="flash hide"></div>
+  <div class="card"><div style="font-size:64px">🌐</div><h2>Website Security Check</h2>
+    <p>100 security checks with a full PDF report.<br>Every check shows ✅ SECURE or ⚠️ RISK, with a clear fix.</p>
+    <div id="guestBtns">
+      <button class="btn" onclick="openLogin()">🔑 LOGIN</button>
+      <button class="btn" onclick="openSignup()">✍️ CREATE ACCOUNT</button>
+    </div>
+  </div>
   <div id="menuWrap" class="menuWrap hide">
-    <button class="btnBig" onclick="openScanner()">🌐 SCAN A WEBSITE</button>
+    <button class="btnBig" onclick="openScanner()">🔍 SCAN NOW</button>
     <button class="btnBig" onclick="openReports()">📋 MY REPORTS</button>
     <button id="adminBtn" class="btnBig hide" onclick="openAdmin()">👑 ADMIN PANEL</button>
   </div>
-  <div id="mainCard" class="card"><div style="font-size:64px">🌐</div><h2>Website Security Check</h2>
-    <p>100 security checks with a full PDF report.<br>Every check shows ✅ SECURE or ⚠️ RISK, with a clear fix.</p>
-    <button class="btn" onclick="openLogin()">🔑 LOGIN</button>
-    <button class="btn" onclick="openSignup()">✍️ CREATE ACCOUNT</button>
+  <div id="pluginCard" class="card hide">
+    <div style="font-size:52px">🧩</div><h2>Login Protection Plugin</h2>
+    <p>For WordPress websites. After installing, you will get a phone alert for every wrong password, admin login and new admin user, at any time.</p>
+    <p style="text-align:left">
+      <b style="color:#facc15">Step 1:</b> Tap the button below, plugin file will download.<br>
+      <b style="color:#facc15">Step 2:</b> Open WordPress, go to Plugins, then Add New, then Upload Plugin.<br>
+      <b style="color:#facc15">Step 3:</b> Choose this file, tap Install, then Activate. Done.
+    </p>
+    <button class="btnBig" onclick="downloadPlugin()">⬇️ DOWNLOAD PLUGIN</button>
+    <p id="pluginMsg" class="msg"></p>
   </div>
   <p class="small">🛡️ STONE SECURITY &bull; Scan only websites you own or have permission to test.</p>
+</div>
+<div id="cropOverlay" class="cropOverlay hide">
+  <div class="cropTop">
+    <button onclick="closeCrop()">✕</button>
+    <span>Set your photo</span>
+    <button class="tick" onclick="saveCrop()">✓</button>
+  </div>
+  <div class="cropFrame" id="cropFrame"><img id="cropImg" alt=""></div>
+  <p class="cropHint">Drag the photo up, down, left or right.<br>Use the slider to zoom. Then tap ✓</p>
+  <input id="cropZoom" type="range" min="100" max="300" value="100" oninput="cropZoomChanged()">
 </div>
 <div id="pageLogin" class="hide">
   <div class="top"><h1 style="font-size:22px">🛡️ STONE SECURITY</h1><p>🔑 Login</p></div>
@@ -167,10 +192,10 @@ input::placeholder{color:#cbd5e1}
     <input id="urlInput" placeholder="Enter website, example.com" autocapitalize="off" autocorrect="off" spellcheck="false">
     <p class="label">🧩 PLATFORM</p>
     <select id="platformSelect">
-      <option value="">Select Platform</option><option value="WordPress">WordPress</option><option value="cPanel">cPanel</option><option value="Vercel">Vercel</option><option value="Netlify">Netlify</option><option value="GitHub Pages">GitHub Pages</option><option value="【entity-Shopify¦canonical_name=Shopify】">【entity-Shopify¦canonical_name=Shopify】</option><option value="【entity-Wix¦canonical_name=Wix】">【entity-Wix¦canonical_name=Wix】</option><option value="Blogger">Blogger</option><option value="Other">Other</option>
+      <option value="">Select Platform</option><option value="WordPress">WordPress</option><option value="cPanel">cPanel</option><option value="Vercel">Vercel</option><option value="Netlify">Netlify</option><option value="GitHub Pages">GitHub Pages</option><option value=" Shopify"> Shopify</option><option value=" Wix"> Wix</option><option value="Blogger">Blogger</option><option value="Other">Other</option>
     </select>
     <label class="consent"><input id="scanConsent" type="checkbox"><span>I own this website or I have permission to scan it.</span></label>
-    <button id="scanBtn" class="btnBig" onclick="checkSite()">🔍 RUN 100 CHECKS</button>
+    <button id="scanBtn" class="btnBig" onclick="checkSite()">🔍 SCAN NOW - 100 CHECKS</button>
     <p id="scanMsg" class="msg"></p>
     <button class="btnBack" onclick="goHome()">&larr; BACK</button>
   </div>
@@ -213,41 +238,122 @@ function openForgot(){$("forgotEmail").value=$("loginEmail").value;showPage("pag
 function flash(t){var f=$("flash");f.textContent=t;f.className="flash";setTimeout(function(){f.className="flash hide";},8000);}
 function isAdmin(){return !!(CURRENT_USER&&CURRENT_USER.email.toLowerCase()===ADMIN_EMAIL);}
 function toggleProfileMenu(){$("profileMenu").classList.toggle("hide");}
-document.addEventListener("click",function(e){var bar=$("profileBar");if(bar&&!bar.contains(e.target))$("profileMenu").classList.add("hide");});
+document.addEventListener("click",function(e){var bar=$("headBar");if(bar&&!bar.contains(e.target))$("profileMenu").classList.add("hide");});
 function showPhoto(){
   var box=$("avatarBox");clearNode(box);
   var saved=null;try{saved=localStorage.getItem("stone_photo_"+CURRENT_USER.id);}catch(e){}
   if(saved){var img=document.createElement("img");img.src=saved;box.appendChild(img);}
   else box.textContent=(CURRENT_USER.email||"?").charAt(0).toUpperCase();
 }
-function savePhoto(input){
+var CROP={img:null,base:1,zoom:1,x:0,y:0,dragging:false,sx:0,sy:0,ox:0,oy:0};
+function startCrop(input){
   var file=input.files&&input.files[0];if(!file)return;
+  $("profileMenu").classList.add("hide");
   var reader=new FileReader();
   reader.onload=function(){
     var img=new Image();
     img.onload=function(){
-      var c=document.createElement("canvas");c.width=200;c.height=200;
-      var ctx=c.getContext("2d");var s=Math.min(img.width,img.height);
-      ctx.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,200,200);
-      try{localStorage.setItem("stone_photo_"+CURRENT_USER.id,c.toDataURL("image/jpeg",0.85));}catch(e){}
-      showPhoto();$("profileMenu").classList.add("hide");flash("✅ Photo saved.");
+      CROP.img=img;CROP.zoom=1;$("cropZoom").value=100;
+      CROP.base=Math.max(290/img.width,290/img.height);
+      CROP.x=(290-img.width*CROP.base)/2;CROP.y=(290-img.height*CROP.base)/2;
+      $("cropImg").src=reader.result;
+      $("cropOverlay").classList.remove("hide");
+      drawCrop();
     };
     img.src=reader.result;
   };
   reader.readAsDataURL(file);
+  input.value="";
+}
+function drawCrop(){
+  if(!CROP.img)return;
+  var w=CROP.img.width*CROP.base*CROP.zoom,h=CROP.img.height*CROP.base*CROP.zoom;
+  CROP.x=Math.min(0,Math.max(290-w,CROP.x));
+  CROP.y=Math.min(0,Math.max(290-h,CROP.y));
+  var im=$("cropImg");im.style.width=w+"px";im.style.height=h+"px";im.style.left=CROP.x+"px";im.style.top=CROP.y+"px";
+}
+function cropZoomChanged(){
+  var old=CROP.zoom;CROP.zoom=$("cropZoom").value/100;
+  CROP.x=145-(145-CROP.x)*(CROP.zoom/old);
+  CROP.y=145-(145-CROP.y)*(CROP.zoom/old);
+  drawCrop();
+}
+function closeCrop(){$("cropOverlay").classList.add("hide");}
+function saveCrop(){
+  if(!CROP.img)return;
+  var c=document.createElement("canvas");c.width=300;c.height=300;
+  var scale=300/290,ctx=c.getContext("2d");
+  ctx.drawImage(CROP.img,CROP.x*scale,CROP.y*scale,CROP.img.width*CROP.base*CROP.zoom*scale,CROP.img.height*CROP.base*CROP.zoom*scale);
+  try{localStorage.setItem("stone_photo_"+CURRENT_USER.id,c.toDataURL("image/jpeg",0.88));}catch(e){}
+  closeCrop();showPhoto();flash("✅ Photo saved.");
+}
+(function(){
+  var frame=$("cropFrame");
+  frame.addEventListener("pointerdown",function(e){CROP.dragging=true;CROP.sx=e.clientX;CROP.sy=e.clientY;CROP.ox=CROP.x;CROP.oy=CROP.y;frame.setPointerCapture(e.pointerId);});
+  frame.addEventListener("pointermove",function(e){if(!CROP.dragging)return;CROP.x=CROP.ox+(e.clientX-CROP.sx);CROP.y=CROP.oy+(e.clientY-CROP.sy);drawCrop();});
+  frame.addEventListener("pointerup",function(){CROP.dragging=false;});
+  frame.addEventListener("pointercancel",function(){CROP.dragging=false;});
+})();
+async function downloadPlugin(){
+  if(!CURRENT_USER)return;
+  setMsg("pluginMsg","Making plugin file...");
+  var php="<?php\n"+
+  "/**\n * Plugin Name: STONE SECURITY Login Protection\n * Description: Sends a phone alert for wrong passwords, admin logins and new admin users.\n * Version: 1.0\n * Author: STONE SECURITY\n */\n"+
+  "if (!defined('ABSPATH')) exit;\n"+
+  "function stone_security_alert($event, $detail) {\n"+
+  "    wp_remote_post('"+SUPABASE_URL+"/rest/v1/alerts', array(\n"+
+  "        'headers' => array('apikey' => '"+SUPABASE_KEY+"', 'Authorization' => 'Bearer "+SUPABASE_KEY+"', 'Content-Type' => 'application/json'),\n"+
+  "        'body' => wp_json_encode(array('user_id' => '"+CURRENT_USER.id+"', 'website' => get_site_url(), 'event' => $event, 'detail' => $detail)),\n"+
+  "        'timeout' => 5\n"+
+  "    ));\n"+
+  "}\n"+
+  "add_action('wp_login_failed', function($username) {\n"+
+  "    stone_security_alert('Wrong password tried', 'Username: ' . $username . ' | IP: ' . $_SERVER['REMOTE_ADDR']);\n"+
+  "});\n"+
+  "add_action('wp_login', function($username, $user) {\n"+
+  "    if (in_array('administrator', (array) $user->roles)) {\n"+
+  "        stone_security_alert('Admin login', 'Admin: ' . $username . ' | IP: ' . $_SERVER['REMOTE_ADDR']);\n"+
+  "    }\n"+
+  "}, 10, 2);\n"+
+  "add_action('user_register', function($user_id) {\n"+
+  "    $user = get_userdata($user_id);\n"+
+  "    if ($user && in_array('administrator', (array) $user->roles)) {\n"+
+  "        stone_security_alert('New ADMIN user created', 'Username: ' . $user->user_login);\n"+
+  "    }\n"+
+  "});\n"+
+  "add_action('activated_plugin', function($plugin) {\n"+
+  "    stone_security_alert('Plugin installed', 'Plugin: ' . $plugin);\n"+
+  "});\n";
+  try{
+    var zip=new JSZip();
+    zip.folder("stone-security").file("stone-security.php",php);
+    var blob=await zip.generateAsync({type:"blob"});
+    var name="stone-security-plugin.zip";
+    if(window.File&&navigator.canShare){
+      var f=new File([blob],name,{type:"application/zip"});
+      if(navigator.canShare({files:[f]})){
+        try{await navigator.share({files:[f],title:"STONE SECURITY Plugin"});setMsg("pluginMsg","✅ Plugin file ready.");return;}
+        catch(e){if(e&&e.name==="AbortError"){setMsg("pluginMsg","");return;}}
+      }
+    }
+    var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();
+    setMsg("pluginMsg","✅ Plugin downloaded. Now upload it in WordPress.");
+  }catch(e){setMsg("pluginMsg","⚠️ Plugin could not be made. Try again.");}
 }
 async function loadAccount(){if(!CURRENT_USER)return{state:"off"};if(isAdmin())return{state:"on",expires:null};var r=await sb.from("subscriptions").select("status, expires_at").eq("user_id",CURRENT_USER.id).maybeSingle();if(r.error||!r.data||r.data.status!=="on")return{state:"off"};if(r.data.expires_at&&new Date(r.data.expires_at)<=new Date())return{state:"expired"};return{state:"on",expires:r.data.expires_at};}
 async function renderUserUI(){
   if(CURRENT_USER){
     $("userEmail").textContent=CURRENT_USER.email;
-    $("profileBar").classList.remove("hide");$("menuWrap").classList.remove("hide");$("mainCard").classList.add("hide");
+    $("headBar").classList.remove("hide");$("guestTop").classList.add("hide");$("guestBtns").classList.add("hide");
+    $("menuWrap").classList.remove("hide");$("pluginCard").classList.remove("hide");
     $("adminBtn").classList.toggle("hide",!isAdmin());showPhoto();
     var acc=await loadAccount(),b=$("accBadge");
     if(acc.state==="on"){b.className="badge on";b.textContent=acc.expires?"✅ Account ON until "+fmtDate(acc.expires):"✅ Account ON";}
     else if(acc.state==="expired"){b.className="badge off";b.textContent="⚠️ Account EXPIRED";}
     else{b.className="badge off";b.textContent="🔒 Account OFF";}
   }else{
-    $("profileBar").classList.add("hide");$("menuWrap").classList.add("hide");$("mainCard").classList.remove("hide");
+    $("headBar").classList.add("hide");$("guestTop").classList.remove("hide");$("guestBtns").classList.remove("hide");
+    $("menuWrap").classList.add("hide");$("pluginCard").classList.add("hide");
   }
 }
 async function checkUser(){var r=await sb.auth.getSession();CURRENT_USER=(r.data&&r.data.session)?r.data.session.user:null;await renderUserUI();}
@@ -364,7 +470,7 @@ async function checkSite(){
     $("saveMsg").textContent=s.error?"⚠️ Report not saved":"✅ Report saved in MY REPORTS.";
     if(!s.error)showHistory();
   }catch(e){alert("⚠️ Something went wrong.");}
-  finally{SCANNING=false;btn.disabled=false;btn.textContent="🔍 RUN 100 CHECKS";}
+  finally{SCANNING=false;btn.disabled=false;btn.textContent="🔍 SCAN NOW - 100 CHECKS";}
 }
 async function downloadPDF(){
   if(!LAST_CHECKS.length){$("dlMsg").textContent="🔍 Run a check first.";return;}
