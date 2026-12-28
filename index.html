@@ -46,7 +46,6 @@ input::placeholder{color:#cbd5e1}
 .foot b{color:#facc15}
 .who{padding:8px 12px 12px;font-size:11px;line-height:1.6;color:#e5e7eb;white-space:pre-line}
 .msg{color:#facc15;font-size:14px;text-align:center;line-height:1.6;min-height:22px;margin:4px 0 8px}
-#userBar{background:#14305a;border:1px solid #2a4a7a;border-radius:14px;margin:15px;padding:14px;text-align:center;font-size:14px}
 .badge{display:inline-block;border-radius:10px;padding:3px 10px;font-size:12px;font-weight:bold;margin:6px 0}
 .badge.on{background:#22c55e}.badge.off{background:#ef4444}
 .savedItem{background:#14305a;border:1px solid #2a4a7a;border-radius:14px;margin:12px 15px;padding:14px;font-size:14px;line-height:1.7;word-break:break-all}
@@ -64,31 +63,47 @@ input::placeholder{color:#cbd5e1}
 .barFill.low{background:#ef4444}.barFill.mid{background:#f59e0b}
 .alertBox{background:#7f1d1d;border:2px solid #ef4444;border-radius:14px;margin:15px;padding:16px;font-size:15px;line-height:1.7;white-space:pre-line}
 .alertBox b{color:#facc15}
-.alertItem{background:#7f1d1d;border:1px solid #ef4444;border-radius:14px;margin:12px 15px;padding:14px;font-size:14px;line-height:1.7;word-break:break-all}
-.alertItem b{color:#facc15}
-.statusCard{background:#14305a;border:1px solid #2a4a7a;border-radius:16px;margin:15px;padding:20px;text-align:center}
-.statusCard .big{font-size:20px;font-weight:bold;color:#22c55e;margin:8px 0}
-.statusCard p{color:#cbd5e1;font-size:14px;line-height:1.6;margin:4px 0}
-.siteRow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #2a4a7a;font-size:14px}
-.siteRow:last-child{border-bottom:0}
+.profileBar{display:flex;align-items:center;gap:12px;background:#14305a;border:1px solid #2a4a7a;border-radius:16px;margin:15px;padding:14px;position:relative}
+.avatarWrap{position:relative;flex:0 0 58px;width:58px;height:58px;cursor:pointer}
+.avatar{width:58px;height:58px;border-radius:50%;background:#facc15;color:#0a1e3a;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:bold;overflow:hidden;border:2px solid #facc15}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.cameraBadge{position:absolute;right:-2px;bottom:-2px;background:#0a1e3a;border:2px solid #facc15;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:12px}
+.profileInfo{flex:1;min-width:0}
+.profileInfo .email{font-size:14px;font-weight:bold;word-break:break-all}
+.profileMenu{position:absolute;top:78px;left:14px;background:#0f2440;border:1px solid #2a4a7a;border-radius:14px;padding:10px;width:230px;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.profileMenu button{width:100%;background:none;border:0;color:#fff;text-align:left;padding:12px;font-size:15px;border-radius:10px}
+.profileMenu button:active{background:#14305a}
+.menuWrap{margin:0 15px}
 </style>
 </head>
 <body>
 <div id="page1">
-  <div class="top"><div style="font-size:70px">🛡️</div><h1>STONE SECURITY</h1><p>Website Security Monitoring &amp; Reports</p><br><span class="pill">🔒 PROFESSIONAL SCANNER</span></div>
+  <div class="top"><div style="font-size:64px">🛡️</div><h1>STONE SECURITY</h1><p>Website Security Monitoring &amp; Reports</p><br><span class="pill">🔒 PROFESSIONAL SCANNER</span></div>
   <div id="flash" class="flash hide"></div>
-  <div id="userBar" class="hide">
-    <div id="userEmail"></div><div id="accBadge" class="badge off">Checking account...</div>
+  <div id="profileBar" class="profileBar hide">
+    <div class="avatarWrap" onclick="toggleProfileMenu()">
+      <div class="avatar" id="avatarBox">👤</div>
+      <div class="cameraBadge">📷</div>
+    </div>
+    <input id="photoInput" type="file" accept="image/*" class="hide" onchange="savePhoto(this)">
+    <div class="profileInfo">
+      <div class="email" id="userEmail"></div>
+      <div id="accBadge" class="badge off">Checking account...</div>
+    </div>
+    <div id="profileMenu" class="profileMenu hide">
+      <button onclick="document.getElementById('photoInput').click()">📷 Change photo</button>
+      <button onclick="logout()">🚪 Logout</button>
+    </div>
+  </div>
+  <div id="menuWrap" class="menuWrap hide">
     <button class="btnBig" onclick="openScanner()">🌐 SCAN A WEBSITE</button>
     <button class="btnBig" onclick="openReports()">📋 MY REPORTS</button>
-    <button class="btnBig" onclick="openAlerts()">🔔 ALERTS</button>
     <button id="adminBtn" class="btnBig hide" onclick="openAdmin()">👑 ADMIN PANEL</button>
-    <button class="btnBack" onclick="logout()">🚪 LOGOUT</button>
   </div>
-  <div class="card"><div style="font-size:70px">🌐</div><h2>Website Security Check</h2>
+  <div id="mainCard" class="card"><div style="font-size:64px">🌐</div><h2>Website Security Check</h2>
     <p>100 security checks with a full PDF report.<br>Every check shows ✅ SECURE or ⚠️ RISK, with a clear fix.</p>
-    <button id="loginBtn" class="btn" onclick="openLogin()">🔑 LOGIN</button>
-    <button id="signupBtn" class="btn" onclick="openSignup()">✍️ CREATE ACCOUNT</button>
+    <button class="btn" onclick="openLogin()">🔑 LOGIN</button>
+    <button class="btn" onclick="openSignup()">✍️ CREATE ACCOUNT</button>
   </div>
   <p class="small">🛡️ STONE SECURITY &bull; Scan only websites you own or have permission to test.</p>
 </div>
@@ -140,19 +155,6 @@ input::placeholder{color:#cbd5e1}
   <p id="reportsMsg" class="msg"></p><div id="reportsList"></div>
   <div style="padding:0 15px"><button class="btnBack" onclick="goHome()">&larr; BACK</button></div>
 </div>
-<div id="pageAlerts" class="hide">
-  <div class="top"><h1 style="font-size:22px">🛡️ STONE SECURITY</h1><p>🔔 Alerts</p></div>
-  <div class="statusCard">
-    <div style="font-size:46px">🔔</div>
-    <div class="big">✅ ALERTS ARE ON</div>
-    <p>STONE SECURITY is watching your websites.<br>If a website goes down, its SSL is expiring, or a scan finds danger, you will get a notification on your phone.</p>
-    <button class="btnBig" onclick="sendTestAlert()">🧪 SEND TEST ALERT</button>
-    <p id="alertsMsg" class="msg"></p>
-  </div>
-  <div class="hist" id="monitoredBox"></div>
-  <div id="alertsList"></div>
-  <div style="padding:0 15px"><button class="btnBack" onclick="goHome()">&larr; BACK</button></div>
-</div>
 <div id="pageAdmin" class="hide">
   <div class="top"><h1 style="font-size:22px">🛡️ STONE SECURITY</h1><p>👑 Admin Panel</p></div>
   <p id="adminMsg" class="msg"></p><div id="adminList"></div>
@@ -202,7 +204,7 @@ function fmtDate(iso){if(!iso)return "";var d=new Date(iso),m=["Jan","Feb","Mar"
 function pwProblems(p){var l=[];if(p.length<8)l.push("8+ characters");if(!/[A-Z]/.test(p))l.push("one CAPITAL letter (A-Z)");if(!/[a-z]/.test(p))l.push("one small letter (a-z)");if(!/[0-9]/.test(p))l.push("one number (0-9)");if(!/[^A-Za-z0-9]/.test(p))l.push("one symbol like @ # $ !");return l;}
 function isStrong(p){return pwProblems(p).length===0;}
 function showPwRules(){var p=$("signupPassword").value;var rules=[["8+ characters",p.length>=8],["CAPITAL letter A-Z",/[A-Z]/.test(p)],["small letter a-z",/[a-z]/.test(p)],["number 0-9",/[0-9]/.test(p)],["symbol @ # $ !",/[^A-Za-z0-9]/.test(p)]];var box=$("pwRules");clearNode(box);rules.forEach(function(r){box.appendChild(el("span",r[1]?"ok":"",(r[1]?"✅ ":"❌ ")+r[0]));box.appendChild(document.createElement("br"));});}
-var PAGES=["page1","pageLogin","pageSignup","pageCheckEmail","pageForgot","pageReports","pageAlerts","pageAdmin","page2"];
+var PAGES=["page1","pageLogin","pageSignup","pageCheckEmail","pageForgot","pageReports","pageAdmin","page2"];
 function showPage(id){PAGES.forEach(function(p){$(p).classList.add("hide");});$(id).classList.remove("hide");window.scrollTo(0,0);}
 function goHome(){showPage("page1");renderUserUI();}
 function openLogin(){setMsg("loginMsg","");showPage("pageLogin");}
@@ -210,59 +212,57 @@ function openSignup(){setMsg("signupMsg","");showPwRules();showPage("pageSignup"
 function openForgot(){$("forgotEmail").value=$("loginEmail").value;showPage("pageForgot");}
 function flash(t){var f=$("flash");f.textContent=t;f.className="flash";setTimeout(function(){f.className="flash hide";},8000);}
 function isAdmin(){return !!(CURRENT_USER&&CURRENT_USER.email.toLowerCase()===ADMIN_EMAIL);}
+function toggleProfileMenu(){$("profileMenu").classList.toggle("hide");}
+document.addEventListener("click",function(e){var bar=$("profileBar");if(bar&&!bar.contains(e.target))$("profileMenu").classList.add("hide");});
+function showPhoto(){
+  var box=$("avatarBox");clearNode(box);
+  var saved=null;try{saved=localStorage.getItem("stone_photo_"+CURRENT_USER.id);}catch(e){}
+  if(saved){var img=document.createElement("img");img.src=saved;box.appendChild(img);}
+  else box.textContent=(CURRENT_USER.email||"?").charAt(0).toUpperCase();
+}
+function savePhoto(input){
+  var file=input.files&&input.files[0];if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      var c=document.createElement("canvas");c.width=200;c.height=200;
+      var ctx=c.getContext("2d");var s=Math.min(img.width,img.height);
+      ctx.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,200,200);
+      try{localStorage.setItem("stone_photo_"+CURRENT_USER.id,c.toDataURL("image/jpeg",0.85));}catch(e){}
+      showPhoto();$("profileMenu").classList.add("hide");flash("✅ Photo saved.");
+    };
+    img.src=reader.result;
+  };
+  reader.readAsDataURL(file);
+}
 async function loadAccount(){if(!CURRENT_USER)return{state:"off"};if(isAdmin())return{state:"on",expires:null};var r=await sb.from("subscriptions").select("status, expires_at").eq("user_id",CURRENT_USER.id).maybeSingle();if(r.error||!r.data||r.data.status!=="on")return{state:"off"};if(r.data.expires_at&&new Date(r.data.expires_at)<=new Date())return{state:"expired"};return{state:"on",expires:r.data.expires_at};}
-async function renderUserUI(){if(CURRENT_USER){$("userEmail").textContent="👤 "+CURRENT_USER.email;$("userBar").classList.remove("hide");$("adminBtn").classList.toggle("hide",!isAdmin());$("loginBtn").classList.add("hide");$("signupBtn").classList.add("hide");var acc=await loadAccount(),b=$("accBadge");if(acc.state==="on"){b.className="badge on";b.textContent=acc.expires?"✅ Account ON until "+fmtDate(acc.expires):"✅ Account ON";}else if(acc.state==="expired"){b.className="badge off";b.textContent="⚠️ Account EXPIRED - contact STONE SECURITY";}else{b.className="badge off";b.textContent="🔒 Account OFF - contact STONE SECURITY to activate";}}else{$("userBar").classList.add("hide");$("loginBtn").classList.remove("hide");$("signupBtn").classList.remove("hide");}}
+async function renderUserUI(){
+  if(CURRENT_USER){
+    $("userEmail").textContent=CURRENT_USER.email;
+    $("profileBar").classList.remove("hide");$("menuWrap").classList.remove("hide");$("mainCard").classList.add("hide");
+    $("adminBtn").classList.toggle("hide",!isAdmin());showPhoto();
+    var acc=await loadAccount(),b=$("accBadge");
+    if(acc.state==="on"){b.className="badge on";b.textContent=acc.expires?"✅ Account ON until "+fmtDate(acc.expires):"✅ Account ON";}
+    else if(acc.state==="expired"){b.className="badge off";b.textContent="⚠️ Account EXPIRED";}
+    else{b.className="badge off";b.textContent="🔒 Account OFF";}
+  }else{
+    $("profileBar").classList.add("hide");$("menuWrap").classList.add("hide");$("mainCard").classList.remove("hide");
+  }
+}
 async function checkUser(){var r=await sb.auth.getSession();CURRENT_USER=(r.data&&r.data.session)?r.data.session.user:null;await renderUserUI();}
 sb.auth.onAuthStateChange(function(){setTimeout(checkUser,0);});
 window.addEventListener("load",async function(){await checkUser();if(/access_token=/.test(location.hash)&&CURRENT_USER)flash("✅ Email confirmed. You are logged in.");if(location.hash){try{history.replaceState(null,"",location.pathname);}catch(e){}}});
 async function doSignup(){var email=$("signupEmail").value.trim(),p1=$("signupPassword").value,p2=$("signupPassword2").value;if(!isEmail(email))return setMsg("signupMsg","Enter a valid email address.");if(!isStrong(p1))return setMsg("signupMsg","⚠️ Weak password. Add: "+pwProblems(p1).join(", ")+". Example: Stone@123");if(p1!==p2)return setMsg("signupMsg","The two passwords do not match.");if(!$("signupTerms").checked)return setMsg("signupMsg","Please tick the agreement box.");setMsg("signupMsg","Creating account...");var r=await sb.auth.signUp({email:email,password:p1,options:{emailRedirectTo:location.origin+location.pathname}});if(r.error)return setMsg("signupMsg",r.error.message);if(r.data.user&&r.data.user.identities&&r.data.user.identities.length===0)return setMsg("signupMsg","This email is already registered. Please login.");if(r.data.session){await checkUser();goHome();flash("✅ Account created. You are logged in.");}else{$("pendingEmail").textContent=email;$("loginEmail").value=email;showPage("pageCheckEmail");}}
 async function doLogin(){var email=$("loginEmail").value.trim(),pass=$("loginPassword").value;if(!isEmail(email)||!pass)return setMsg("loginMsg","Enter your email and password.");if(!isStrong(pass))return setMsg("loginMsg","⚠️ Weak password. Login is blocked. Only a strong password works.");setMsg("loginMsg","Logging in...");var r=await sb.auth.signInWithPassword({email:email,password:pass});if(r.error)return setMsg("loginMsg",/not confirmed/i.test(r.error.message)?"Your email is not confirmed yet.":(/invalid login/i.test(r.error.message)?"Wrong email or password.":r.error.message));$("loginPassword").value="";await checkUser();goHome();}
 async function sendReset(){var email=$("forgotEmail").value.trim();if(!isEmail(email))return setMsg("forgotMsg","Enter a valid email address.");var r=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});setMsg("forgotMsg",r.error?r.error.message:"📧 If this email has an account, a reset link was sent.");}
-async function logout(){try{await sb.auth.signOut();}catch(e){}CURRENT_USER=null;LAST_CHECKS=[];$("reportWrap").classList.add("hide");goHome();}
+async function logout(){$("profileMenu").classList.add("hide");try{await sb.auth.signOut();}catch(e){}CURRENT_USER=null;LAST_CHECKS=[];$("reportWrap").classList.add("hide");goHome();}
 async function openAdmin(){if(!isAdmin())return;showPage("pageAdmin");loadAdmin();}
 async function loadAdmin(){var list=$("adminList");clearNode(list);list.appendChild(el("p","small","Loading..."));var r=await sb.from("subscriptions").select("user_id, email, status, expires_at, created_at").order("created_at",{ascending:true});clearNode(list);if(r.error)return list.appendChild(el("p","small",r.error.message));if(!r.data.length)return list.appendChild(el("p","small","No users yet."));r.data.forEach(function(u){var on=u.status==="on"&&(!u.expires_at||new Date(u.expires_at)>new Date());var card=el("div","savedItem");card.appendChild(el("b","","👤 "+u.email));card.appendChild(document.createElement("br"));card.appendChild(document.createTextNode((on?"✅ Status: ON":"🔒 Status: OFF")+(on&&u.expires_at?" until "+fmtDate(u.expires_at):"")));var choose=el("button","btnBig","🗓️ CHOOSE ACCESS");var months=el("div","hide");for(var m=1;m<=12;m++){(function(mm){var b=el("button","btnBack",mm===12?"⭐ 1 YEAR":mm+(mm===1?" month":" months"));b.onclick=function(){setAccess(u.user_id,mm);};months.appendChild(b);})(m);}choose.onclick=function(){months.classList.toggle("hide");};var off=el("button","btnBack","⛔ TURN OFF");off.onclick=function(){setAccess(u.user_id,0);};card.appendChild(choose);card.appendChild(months);card.appendChild(off);list.appendChild(card);});}
 async function setAccess(userId,months){if(!isAdmin())return;setMsg("adminMsg","Saving...");var patch=months===0?{status:"off"}:{status:"on",expires_at:new Date(Date.now()+months*30*86400000).toISOString()};var r=await sb.from("subscriptions").update(patch).eq("user_id",userId);if(r.error)return setMsg("adminMsg",r.error.message);setMsg("adminMsg",months===0?"✅ Done. Account is now OFF.":"✅ Done. Account ON.");loadAdmin();}
 async function shareReport(x){var text="🛡️ STONE SECURITY Report\n🌐 Website: "+x.website+"\n🏆 Grade: "+x.grade+" | Score: "+x.score+"/100\n✅ Secure: "+x.secure_count+" | ⚠️ Risk: "+x.risk_count+"\n📅 Date: "+new Date(x.created_at).toLocaleString();if(navigator.share){try{await navigator.share({title:"STONE SECURITY Report",text:text});setMsg("reportsMsg","✅ Shared.");return;}catch(e){if(e&&e.name==="AbortError")return;}}try{await navigator.clipboard.writeText(text);}catch(e){}window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank");}
 async function openReports(){showPage("pageReports");var list=$("reportsList");clearNode(list);list.appendChild(el("p","small","Loading reports..."));var r=await sb.from("reports").select("id, website, grade, score, secure_count, risk_count, created_at").order("created_at",{ascending:false}).limit(50);clearNode(list);if(r.error)return list.appendChild(el("p","small",r.error.message));if(!r.data.length)return list.appendChild(el("p","small","No saved reports yet."));r.data.forEach(function(x){var c=el("div","savedItem");c.appendChild(el("b","","🌐 "+x.website));c.appendChild(document.createElement("br"));c.appendChild(document.createTextNode("🏆 Grade: "+x.grade+" | 📊 Score: "+x.score+"/100"));c.appendChild(document.createElement("br"));c.appendChild(document.createTextNode("✅ Secure: "+x.secure_count+" | ⚠️ Risk: "+x.risk_count));c.appendChild(document.createElement("br"));c.appendChild(document.createTextNode("📅 "+new Date(x.created_at).toLocaleString()));var share=el("button","btnBig","📤 SHARE");share.onclick=function(){shareReport(x);};var del=el("button","btnRed","🗑️ DELETE");del.onclick=async function(){if(del.textContent.indexOf("TAP AGAIN")<0){del.textContent="⚠️ TAP AGAIN TO DELETE";return;}var d=await sb.from("reports").delete().eq("id",x.id).eq("user_id",CURRENT_USER.id).select("id");if(d.error||!d.data||!d.data.length){del.textContent="🗑️ DELETE";setMsg("reportsMsg","Could not delete.");}else{c.remove();setMsg("reportsMsg","✅ Report deleted.");}};c.appendChild(share);c.appendChild(del);list.appendChild(c);});}
 async function saveAlert(website,event,detail){await sb.from("alerts").insert({user_id:CURRENT_USER.id,website:website,event:event,detail:detail});}
-async function sendTestAlert(){
-  setMsg("alertsMsg","Sending test alert to your phone...");
-  var r=await sb.from("alerts").insert({user_id:CURRENT_USER.id,website:"STONE SECURITY",event:"Test alert",detail:"Your alert system is working."});
-  if(r.error)return setMsg("alertsMsg","⚠️ "+r.error.message);
-  setMsg("alertsMsg","✅ Test alert sent. Check your phone notification.");
-  loadAlerts();
-}
-async function openAlerts(){showPage("pageAlerts");loadMonitored();loadAlerts();}
-async function loadMonitored(){
-  var box=$("monitoredBox");clearNode(box);
-  box.appendChild(el("b","","👁️ WEBSITES UNDER WATCH"));box.appendChild(document.createElement("br"));
-  var r=await sb.from("reports").select("website, score, grade, created_at").order("created_at",{ascending:false}).limit(50);
-  if(r.error||!r.data||!r.data.length){box.appendChild(document.createTextNode("No website yet. Scan a website and it will come under watch automatically."));return;}
-  var seen={},count=0;
-  r.data.forEach(function(x){
-    if(seen[x.website])return;seen[x.website]=1;count++;
-    var row=el("div","siteRow");
-    row.appendChild(el("span","","🌐 "+x.website.replace(/^https?:\/\//,"").replace(/\/$/,"")));
-    row.appendChild(el("span","",(x.score>=80?"🟢 ":"🟠 ")+x.score+"/100 ("+x.grade+")"));
-    box.appendChild(row);
-  });
-  box.appendChild(el("p","small","👁️ "+count+" website(s) under watch"));
-}
-async function loadAlerts(){
-  var list=$("alertsList");clearNode(list);list.appendChild(el("p","small","Loading alerts..."));
-  var r=await sb.from("alerts").select("id, website, event, detail, created_at").order("created_at",{ascending:false}).limit(50);
-  clearNode(list);if(r.error)return list.appendChild(el("p","small",r.error.message));
-  if(!r.data.length)return list.appendChild(el("p","small","✅ No alerts yet. Everything is safe."));
-  r.data.forEach(function(x){
-    var c=el("div","alertItem");c.appendChild(el("b","","🚨 "+x.event));c.appendChild(document.createElement("br"));
-    c.appendChild(document.createTextNode("🌐 "+x.website));c.appendChild(document.createElement("br"));
-    if(x.detail){c.appendChild(document.createTextNode("📌 "+x.detail));c.appendChild(document.createElement("br"));}
-    c.appendChild(document.createTextNode("🕐 "+new Date(x.created_at).toLocaleString()));
-    var del=el("button","btnRed","🗑️ DELETE");
-    del.onclick=async function(){if(del.textContent.indexOf("TAP AGAIN")<0){del.textContent="⚠️ TAP AGAIN TO DELETE";return;}var d=await sb.from("alerts").delete().eq("id",x.id).eq("user_id",CURRENT_USER.id).select("id");if(d.error||!d.data||!d.data.length){del.textContent="🗑️ DELETE";}else{c.remove();setMsg("alertsMsg","✅ Alert deleted.");}};
-    c.appendChild(del);list.appendChild(c);
-  });
-}
 async function openScanner(){await checkUser();if(!CURRENT_USER)return openLogin();var acc=await loadAccount();if(acc.state!=="on")return alert("🔒 Your account is OFF.");showPage("page2");}
 var NAMES=["1. HTTPS Check","2. Phishing Check","3. Dash Typosquat Check","4. Typosquat Domain Check","5. Long URL Attack Check","6. Subdomain Attack Check","7. IP-Based URL Check","8. Short Link Check","9. Double Slash Check","10. Port Check","11. SSL Valid Check","12. Domain Age Check","13. Suspicious Words Check","14. Multiple Dots Check","15. Numbers in Domain Check","16. Homograph Check","17. Redirect Check","18. Login Page Check","19. Password Form Check","20. Popup Check","21. Ads Check","22. External Links Check","23. Image Links Check","24. Contact Page Check","25. Privacy Policy Check","26. Terms Page Check","27. Social Links Check","28. Copyright Check","29. Sitemap Check","30. Robots.txt Check","31. Security Headers Basic Check","32. XSS Protection Check","33. DNSSEC Missing","34. SPF Record Missing","35. DKIM Missing","36. DMARC Policy Missing","37. Mixed Content","38. Weak TLS Version","39. SSL Certificate Expiring","40. Directory Listing Enabled","41. Exposed .env File","42. Exposed Git Repository","43. Backup Files Exposed","44. Server Information Disclosure","45. Error Message Information Leak","46. Cookie Secure Flag Missing","47. Cookie HttpOnly Missing","48. Cookie SameSite Missing","49. Subresource Integrity Missing","50. Weak Cache Control","51. API Documentation Exposure","52. Rate Limiting Missing","53. HSTS Header Check","54. X-Frame-Options Check","55. X-Content-Type-Options Check","56. Referrer Policy Check","57. Permissions Policy Check","58. Content Security Policy Check","59. Admin Page Exposed","60. Config File Exposed","61. Database File Exposed","62. Log File Exposed","63. PHP Info Exposed","64. Server Status Page Exposed","65. Upload Folder Exposed","66. Test Page Exposed","67. WordPress Detected","68. WordPress Version Exposed","69. WordPress Login Page Exposed","70. WordPress User Enumeration","71. WordPress XML-RPC Enabled","72. WordPress Readme Exposed","73. WordPress Uploads Listing","74. WordPress Plugin Folder Exposed","75. MX Record Missing","76. CAA Record Missing","77. Subdomain Takeover Risk","78. Email Spoofing Risk","79. HTTP to HTTPS Redirect Missing","80. HSTS Preload Missing","81. Clickjacking Frame Protection Missing","82. CORS Wildcard Exposure","83. Server Version Exposed","84. X-Powered-By Exposed","85. DS Store File Exposed","86. Robots Sensitive Path Exposed","87. Open Redirect Risk","88. Insecure Form Action","89. Password Form GET Method","90. Password Autocomplete Enabled","91. External Script Without SRI","92. Outdated jQuery Version","93. Meta Generator Exposed","94. Email Address Exposed","95. Internal IP Exposed in Page","96. API Key Pattern Exposed","97. Private Key Exposed in Page","98. Debug Mode Enabled","99. Source Map Exposed","100. .well-known Security.txt Missing"];
 function normName(s){return String(s||"").replace(/^\s*\d+\s*[.)-]?\s*/,"").trim().toLowerCase();}
