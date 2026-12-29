@@ -238,7 +238,7 @@ var SERVER_URL="https://stone-security-server.vercel.app/check";
 var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 var USER=null,LAST=null,ACCESS_OK=false,ADMIN_ROWS=[],REPORT_ROWS=[],SOC=null;
-var PLATFORMS=["WordPress","cPanel","Vercel","Netlify","【entity-GitHub Pages¦canonical_name=GitHub】","【entity-Shopify¦canonical_name=Shopify】","【entity-Wix¦canonical_name=Wix】","Blogger","HestiaCP","aaPanel","Webmin","ISPConfig","CloudPanel","RunCloud","React","Next.js","Vue.js","Nuxt.js","Angular","Svelte","SvelteKit","Astro","Laravel","Django","Flask","Ruby on Rails","Express.js","NestJS","ASP.NET Core","Other"];
+var PLATFORMS=["WordPress","cPanel","Vercel","Netlify","GitHub Pages","【entity-Shopify¦canonical_name=Shopify】","【entity-Wix¦canonical_name=Wix】","Blogger","HestiaCP","aaPanel","Webmin","ISPConfig","CloudPanel","RunCloud","React","Next.js","Vue.js","Nuxt.js","Angular","Svelte","SvelteKit","Astro","Laravel","Django","Flask","Ruby on Rails","Express.js","NestJS","ASP.NET Core","Other"];
 function $(id){return document.getElementById(id);}
 function isAdmin(){return USER&&USER.email.toLowerCase()===ADMIN_EMAIL;}
 var PAGES=["page1","pageSignup","pageLogin","pageProfile","pageReports","pageSoc","pageAdmin","page2","pagePdf"];
@@ -429,21 +429,32 @@ latest.forEach(function(x){
 (x.checks||[]).forEach(function(c){
 if(!Array.isArray(c)||c[1]!=="RISK")return;
 var name=String(c[0]).replace(/^\s*\d+\s*[.)-]?\s*/,"");
-if(!actionMap[name])actionMap[name]={name:name,count:0,priority:riskPriority(name)};
+if(!actionMap[name])actionMap[name]={name:name,count:0,priority:riskPriority(name),firstSeen:x.created_at};
 actionMap[name].count++;});});
-var actions=Object.keys(actionMap).map(function(k){return actionMap[k];})
-.sort(function(a,b){return a.priority-b.priority||b.count-a.count;});
+r.data.forEach(function(x){
+(x.checks||[]).forEach(function(c){
+if(!Array.isArray(c)||c[1]!=="RISK")return;
+var name=String(c[0]).replace(/^\s*\d+\s*[.)-]?\s*/,"");
+if(actionMap[name]&&new Date(x.created_at)<new Date(actionMap[name].firstSeen))
+actionMap[name].firstSeen=x.created_at;});});
+var actions=Object.keys(actionMap).map(function(k){
+var x=actionMap[k];
+x.ageDays=Math.max(0,Math.floor((now-new Date(x.firstSeen))/86400000));
+return x;})
+.sort(function(a,b){return a.priority-b.priority||b.ageDays-a.ageDays||b.count-a.count;});
+var overdue=actions.filter(function(x){return x.ageDays>=30;}).length;
 var threat,threatColor,threatNote;
 if(!latest.length){threat="NO DATA";threatColor="#475569";threatNote="Run your first scan to start monitoring.";}
 else if(criticalOpen>0||avg<50){threat="CRITICAL";threatColor="#dc2626";threatNote="Act now. A critical incident is open or the score is very low.";}
-else if(openMonth>=3||avg<70){threat="HIGH";threatColor="#ea580c";threatNote="Fix the top risks today. Do not wait.";}
+else if(openMonth>=3||avg<70||overdue>0){threat="HIGH";threatColor="#ea580c";threatNote="Fix the top risks today. Do not wait.";}
 else if(risks>0||openMonth>0){threat="MEDIUM";threatColor="#ca8a04";threatNote="Some risks are open. Follow the action plan below.";}
 else{threat="LOW";threatColor="#16a34a";threatNote="Everything looks good. Keep monitoring ON.";}
 var tasks=[];
 if(criticalOpen>0)tasks.push("🔴 Resolve "+criticalOpen+" critical incident(s) first.");
 else if(openMonth>0)tasks.push("🚨 Review and resolve "+openMonth+" open incident(s).");
+if(overdue>0)tasks.push("⏳ "+overdue+" risk(s) are OVERDUE (open 30+ days). Fix them first.");
 actions.slice(0,3).forEach(function(x){
-tasks.push("🔧 Fix: "+x.name+" (found on "+x.count+" website(s)).");});
+tasks.push("🔧 Fix: "+x.name+" (found on "+x.count+" website(s), open "+x.ageDays+" day(s)).");});
 latest.forEach(function(x){
 var days=Math.floor((now-new Date(x.created_at))/86400000);
 if(days>=7)tasks.push("🔍 Scan due: "+x.website+" (last scan "+days+" days ago).");});
@@ -452,7 +463,7 @@ if(latest.length&&!tasks.length)tasks.push("✅ All clear today. No task pending
 if(!latest.length)tasks.push("🌐 Scan your first website to start SOC monitoring.");
 SOC={reports:r.data,monthReports:monthReports,alerts:alerts,monthAlerts:monthAlerts,
 latest:latest,avg:avg,risks:risks,wrong:wrong,changes:changes,
-scansMonth:scansMonth,actions:actions,openMonth:openMonth,threat:threat,tasks:tasks};
+scansMonth:scansMonth,actions:actions,openMonth:openMonth,threat:threat,tasks:tasks,overdue:overdue};
 $("socMsg").textContent="";
 $("socThreat").innerHTML='<div class="threat" style="background:'+threatColor+'">'+
 "<span>🛡️ THREAT LEVEL</span><b>"+threat+"</b><span>"+threatNote+"</span></div>";
@@ -464,7 +475,7 @@ $("socStats").innerHTML='<div class="socGrid">'+
 '<div class="socBox"><b>'+scansMonth+'</b><span>🔍 Scans This Month</span></div>'+
 '<div class="socBox"><b>'+risks+'</b><span>⚠️ Open Risks (latest scan)</span></div>'+
 '<div class="socBox"><b>'+openMonth+'</b><span>🚨 Open Incidents This Month</span></div>'+
-'<div class="socBox"><b>'+wrong+'</b><span>🔐 Wrong Password Tries</span></div>'+
+'<div class="socBox"><b>'+overdue+'</b><span>⏳ Overdue Risks (30+ days)</span></div>'+
 "</div>"+
 (changes.length?'<div class="hist"><b>📈 SCORE THIS MONTH</b><br>'+
 changes.map(function(c){
@@ -475,6 +486,8 @@ $("socAction").innerHTML='<div class="hist"><b>🎯 SOC ANALYST ACTION PLAN</b><
 (actions.length?actions.slice(0,7).map(function(x,i){
 return (x.priority===1?"🔴 ":x.priority===2?"🟠 ":"🟡 ")+
 "<b>"+(i+1)+". "+x.name+"</b><br>🌐 Found on "+x.count+" website(s)"+
+"<br>⏳ Open since: "+fmtDate(x.firstSeen)+" ("+x.ageDays+" day(s))"+
+(x.ageDays>=30?"<br>🔴 OVERDUE - fix now":"")+
 "<br>🔧 FIX: "+fixFor(x.name);
 }).join("<br><br>"):"✅ No open risk. Everything looks good.")+"</div>";
 $("socSites").innerHTML='<div class="hist"><b>🌐 WEBSITES</b><br>'+
@@ -556,6 +569,7 @@ line("Scans this month: "+SOC.scansMonth);
 (SOC.changes||[]).forEach(function(c){
 line(c.website.slice(0,55)+" : "+c.first+" to "+c.last);});
 line("Open risks (latest scan): "+SOC.risks);
+line("Overdue risks (open 30+ days): "+(SOC.overdue||0));
 line("Incidents this month: "+SOC.monthAlerts.length);
 line("Open incidents: "+SOC.openMonth);
 line("Wrong password tries: "+SOC.wrong);y+=4;
@@ -575,7 +589,8 @@ if(x.detail)line(String(x.detail).slice(0,90));y+=2;});
 y+=2;line("SOC ANALYST ACTION PLAN",13,true);
 if(!SOC.actions||!SOC.actions.length)line("No open risk. Keep monthly scanning ON.");
 (SOC.actions||[]).slice(0,10).forEach(function(x,i){
-var lines=doc.splitTextToSize((i+1)+". "+x.name+" ("+x.count+" website/s) - FIX: "+fixFor(x.name),186);
+var lines=doc.splitTextToSize((i+1)+". "+x.name+" ("+x.count+" website/s, open "+x.ageDays+" day/s"+
+(x.ageDays>=30?", OVERDUE":"")+") - FIX: "+fixFor(x.name),186);
 need(lines.length*5+3);doc.setFontSize(9.5);doc.setFont(undefined,"normal");
 doc.text(lines,12,y);y+=lines.length*5+3;});
 return doc.output("blob");}
@@ -675,7 +690,7 @@ function fmtDate(s){if(!s)return"";var d=new Date(s),m=["Jan","Feb","Mar","Apr",
 return d.getDate()+" "+m[d.getMonth()]+" "+d.getFullYear();}
 function domainOf(host){
 host=host.replace(/^www\./,"");
-var suffixes=["vercel.app","netlify.app","【entity-github¦canonical_name=GitHub】.io","gitlab.io","pages.dev","web.app","firebaseapp.com","herokuapp.com","onrender.com","railway.app","fly.dev","surge.sh","myshopify.com","wixsite.com","blogspot.com","azurewebsites.net","cloudfront.net","bitbucket.io","co.uk","org.uk","com.pk","net.pk","org.pk","co.in","com.au","com.br"];
+var suffixes=["vercel.app","netlify.app","github.io","gitlab.io","pages.dev","web.app","firebaseapp.com","herokuapp.com","onrender.com","railway.app","fly.dev","surge.sh","myshopify.com","wixsite.com","blogspot.com","azurewebsites.net","cloudfront.net","bitbucket.io","co.uk","org.uk","com.pk","net.pk","org.pk","co.in","com.au","com.br"];
 for(var i=0;i<suffixes.length;i++){var s=suffixes[i];
 if(host===s)return host;
 if(host.endsWith("."+s)){var parts=host.slice(0,-(s.length+1)).split(".");
