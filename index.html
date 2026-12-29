@@ -25,8 +25,8 @@ input,select,textarea{width:100%;padding:14px;border-radius:12px;border:0;backgr
 textarea{font-size:11px;height:140px;white-space:pre}
 .field{position:relative}
 .field input{padding-left:48px;padding-right:48px}
-.icon{position:absolute;left:15px;top:50%;transform:translateY(-50%);font-size:19px;pointer-events:none}
-.eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:21px;padding:8px}
+.icon{position:absolute;left:15px;top:50%;transform:translateY(-50%);font-size:19px;pointer-events:none;z-index:2}
+.eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:21px;padding:8px;z-index:2}
 .msg{color:#facc15;text-align:center;line-height:1.6;min-height:22px;font-weight:bold}
 .small{font-size:13px;color:#94a3b8;text-align:center;line-height:1.7;padding:8px}
 #pwRules{font-size:18px;font-weight:bold;color:#f87171;text-align:left;line-height:1.9;margin-top:10px}
@@ -78,13 +78,14 @@ textarea{font-size:11px;height:140px;white-space:pre}
 .accBtns button{flex:1;border:0;border-radius:10px;padding:11px 4px;font-weight:bold;font-size:13px}
 .onBtn{background:#22c55e;color:#fff}
 .offBtn{background:#ef4444;color:#fff}
+.delBtn{width:100%;border:0;border-radius:10px;padding:11px;margin-top:10px;font-weight:bold;font-size:14px;background:#ef4444;color:#fff}
 .pdfPage{width:100%;background:#fff;border-radius:8px;margin:12px 0;display:block}
 </style></head><body>
 
 <div id="page1">
 <div id="headBar" class="headBar hide"><div class="brand">🛡️ STONE SECURITY</div><div class="avatar" id="avatarBox" onclick="openProfile()">👤</div></div>
 <div id="guestTop" class="top"><div style="font-size:64px">🛡️</div><h1>STONE SECURITY</h1><p>Website Security Monitoring &amp; Reports</p><br><span class="pill">🔒 PROFESSIONAL SCANNER</span></div>
-<div class="card"><div style="font-size:64px">🌐</div><h2>Website Security Check</h2>
+<div class="card"><div style="font-size:64px">🌐</div><h2>🌐 Website Security Check</h2>
 <p>100 security checks with a full PDF report.<br>Every check shows ✅ SECURE or ⚠️ RISK, with a clear fix.</p>
 <div id="guestBtns"></div><p id="accessMsg" class="msg"></p></div>
 <div id="menuWrap" class="menuWrap hide">
@@ -93,7 +94,7 @@ textarea{font-size:11px;height:140px;white-space:pre}
 <button id="adminBtn" class="btnBig hide" onclick="openAdmin()">👑 ADMIN PANEL</button>
 </div>
 <div id="pluginCard" class="card hide">
-<div style="font-size:52px">🧩</div><h2>Connect Website</h2>
+<div style="font-size:52px">🧩</div><h2>🔗 Connect Website</h2>
 <p><b style="color:#facc15">1.</b> Select platform <b style="color:#facc15">2.</b> Tap COPY <b style="color:#facc15">3.</b> Paste where steps say</p>
 <p class="label">🧩 SELECT PLATFORM</p>
 <select id="connectPlatform" onchange="showConnect()"></select>
@@ -101,7 +102,7 @@ textarea{font-size:11px;height:140px;white-space:pre}
 <p id="connectFile" style="font-weight:bold;color:#facc15"></p>
 <button class="btnBig" onclick="copyCode()">📋 COPY CODE - ONE TAP</button>
 <div id="connectSteps" class="steps"></div>
-<p style="font-size:13px">Code:</p><textarea id="connectCode" readonly></textarea>
+<p style="font-size:13px">💻 Code:</p><textarea id="connectCode" readonly></textarea>
 </div><p id="pluginMsg" class="msg"></p></div>
 <p class="small">🛡️ STONE SECURITY • Scan only websites you own or have permission to test.</p>
 </div>
@@ -115,10 +116,10 @@ textarea{font-size:11px;height:140px;white-space:pre}
 <div class="field"><span class="icon">🔒</span><input id="signupPassword" type="password" placeholder="Example: Stone@123" oninput="showPwRules()">
 <button class="eye" onclick="eye('signupPassword',this)">👁️</button></div>
 <div id="pwRules"></div>
-<p class="label">🔒 CONFIRM PASSWORD</p>
-<div class="field"><span class="icon">🔒</span><input id="signupPassword2" type="password" placeholder="Type the password again">
+<p class="label">🔐 CONFIRM PASSWORD</p>
+<div class="field"><span class="icon">🔐</span><input id="signupPassword2" type="password" placeholder="Type the password again">
 <button class="eye" onclick="eye('signupPassword2',this)">👁️</button></div>
-<label class="consent"><input id="signupTerms" type="checkbox"><span>I agree to scan only websites that I own or have permission to test.</span></label>
+<label class="consent"><input id="signupTerms" type="checkbox"><span>✅ I agree to scan only websites that I own or have permission to test.</span></label>
 <p id="signupMsg" class="msg"></p>
 <button class="btnBig" onclick="doSignup()">✍️ CREATE ACCOUNT</button>
 <button class="btnBack" onclick="goHome()">← BACK</button>
@@ -138,7 +139,7 @@ textarea{font-size:11px;height:140px;white-space:pre}
 </div></div>
 
 <div id="pageProfile" class="hide"><div class="whitePage">
-<div class="whiteTop"><button onclick="goHome()">←</button><h2>My Profile</h2></div>
+<div class="whiteTop"><button onclick="goHome()">←</button><h2>👤 My Profile</h2></div>
 <div class="bigAvatar" id="bigAvatar">👤</div>
 <div class="profileEmail" id="profileEmail"></div>
 <input id="photoInput" type="file" accept="image/*" class="hide" onchange="startCrop(this)">
@@ -147,9 +148,9 @@ textarea{font-size:11px;height:140px;white-space:pre}
 </div></div>
 
 <div id="cropOverlay" class="cropOverlay hide">
-<div class="cropTop"><button onclick="closeCrop()">✕</button><span>Set your photo</span><button class="tick" onclick="saveCrop()">✓</button></div>
+<div class="cropTop"><button onclick="closeCrop()">✕</button><span>🖼️ Set your photo</span><button class="tick" onclick="saveCrop()">✓</button></div>
 <div class="cropFrame" id="cropFrame"><img id="cropImg" alt=""></div>
-<p class="cropHint">Drag photo up, down, left or right.<br>Slider se zoom karo. Phir ✓ dabao.</p>
+<p class="cropHint">👆 Drag photo up, down, left or right.<br>🔍 Slider se zoom karo. Phir ✓ dabao.</p>
 <input id="cropZoom" type="range" min="100" max="300" value="100" oninput="drawCrop()">
 </div>
 
@@ -171,7 +172,7 @@ textarea{font-size:11px;height:140px;white-space:pre}
 <p class="label">🌐 WEBSITE</p>
 <div class="field"><span class="icon">🌐</span><input id="urlInput" placeholder="Enter website, example.com" autocapitalize="off"></div>
 <p class="label">🧩 PLATFORM</p><select id="platformSelect"></select>
-<label class="consent"><input id="scanConsent" type="checkbox"><span>I own this website or I have permission to scan it.</span></label>
+<label class="consent"><input id="scanConsent" type="checkbox"><span>✅ I own this website or I have permission to scan it.</span></label>
 <button id="scanBtn" class="btnBig" onclick="checkSite()">🔍 SCAN NOW - 100 CHECKS</button>
 <p id="scanMsg" class="msg"></p>
 <button class="btnBack" onclick="goHome()">← BACK</button>
@@ -179,13 +180,13 @@ textarea{font-size:11px;height:140px;white-space:pre}
 <div id="extra"></div>
 <div id="reportWrap" class="hide">
 <div id="report">
-<div class="repHead"><div><b>🛡️ STONE SECURITY</b><p>Website Security Report</p></div><div class="seal">SS<small>STONE</small></div></div>
+<div class="repHead"><div><b>🛡️ STONE SECURITY</b><p>📄 Website Security Report</p></div><div class="seal">SS<small>STONE</small></div></div>
 <div class="repTop"><div class="repMeta" id="repMeta"></div>
 <div class="scoreRing" id="scoreRing"><div class="scoreInner" id="scoreInner"></div></div></div>
 <div id="list1"></div>
-<div class="repHead"><div><b>🌍 DOMAIN INFORMATION (WHOIS)</b><p>Domain details</p></div></div>
+<div class="repHead"><div><b>🌍 DOMAIN INFORMATION (WHOIS)</b><p>🌐 Domain details</p></div></div>
 <div class="who" id="whoBox"></div>
-<div class="repHead"><div><b>🔧 HOW TO FIX - ALL RISKS</b><p>Fix every risk below</p></div></div>
+<div class="repHead"><div><b>🔧 HOW TO FIX - ALL RISKS</b><p>🛠️ Fix every risk below</p></div></div>
 <div class="fixBox" id="fixBox"></div>
 </div>
 <div style="padding:0 15px"><p id="saveMsg" class="small"></p>
@@ -195,7 +196,7 @@ textarea{font-size:11px;height:140px;white-space:pre}
 </div></div></div>
 
 <div id="pagePdf" class="hide">
-<div class="top"><h1 style="font-size:22px">📄 PDF REPORT</h1><p>Scroll down to see all pages</p></div>
+<div class="top"><h1 style="font-size:22px">📄 PDF REPORT</h1><p>👇 Scroll down to see all pages</p></div>
 <div style="padding:0 15px"><p id="pdfMsg" class="msg"></p><div id="pdfPages"></div>
 <button class="btnBig" onclick="sharePDF()">📤 SHARE PDF</button>
 <button class="btnBack" onclick="savePDF()">⬇️ DOWNLOAD PDF</button>
@@ -209,7 +210,7 @@ var ADMIN_EMAIL="hamadraza5852+stone@gmail.com";
 var SERVER_URL="https://stone-security-server.vercel.app/check";
 var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-var USER=null,LAST=null,ACCESS_OK=true,ADMIN_ROWS=[];
+var USER=null,LAST=null,ACCESS_OK=false,ADMIN_ROWS=[],REPORT_ROWS=[];
 var PLATFORMS=["WordPress","cPanel","Vercel","Netlify","GitHub Pages","Shopify","Wix","Blogger","HestiaCP","aaPanel","Webmin","ISPConfig","CloudPanel","RunCloud","React","Next.js","Vue.js","Nuxt.js","Angular","Svelte","SvelteKit","Astro","Laravel","Django","Flask","Ruby on Rails","Express.js","NestJS","ASP.NET Core","Other"];
 function $(id){return document.getElementById(id);}
 function isAdmin(){return USER&&USER.email.toLowerCase()===ADMIN_EMAIL;}
@@ -222,22 +223,21 @@ function showPwRules(){var p=$("signupPassword").value;
 var r=[["8+ characters",p.length>=8],["CAPITAL letter A-Z",/[A-Z]/.test(p)],["small letter a-z",/[a-z]/.test(p)],["number 0-9",/[0-9]/.test(p)],["symbol @ # $ !",/[^A-Za-z0-9]/.test(p)]];
 $("pwRules").innerHTML=r.map(function(x){return '<span class="'+(x[1]?"ok":"")+'">'+(x[1]?"✅ ":"❌ ")+x[0]+"</span>";}).join("<br>");}
 function fillPlatforms(){["platformSelect","connectPlatform"].forEach(function(id){
-$(id).innerHTML='<option value="">Select Platform</option>'+PLATFORMS.map(function(p){return '<option value="'+p+'">'+p+"</option>";}).join("");});}
+$(id).innerHTML='<option value="">🧩 Select Platform</option>'+PLATFORMS.map(function(p){return '<option value="'+p+'">🧩 '+p+"</option>";}).join("");});}
 async function checkAccess(){
-ACCESS_OK=true;$("accessMsg").textContent="";
+ACCESS_OK=false;$("accessMsg").textContent="";
 if(!USER)return;
 try{
 var r=await sb.from("user_access").select("*").eq("user_id",USER.id).maybeSingle();
-if(r.error){if(!isAdmin()){ACCESS_OK=false;$("accessMsg").textContent="⚠️ "+r.error.message;}return;}
+if(r.error){$("accessMsg").textContent="⚠️ "+r.error.message;return;}
 if(!r.data){
 await sb.from("user_access").insert({user_id:USER.id,email:USER.email});
-if(!isAdmin()){ACCESS_OK=false;$("accessMsg").textContent="⏳ Waiting for access. Contact STONE SECURITY.";}
-return;}
-if(isAdmin())return;
-if(r.data.is_active===false){ACCESS_OK=false;$("accessMsg").textContent="⛔ Your access is OFF. Contact STONE SECURITY.";}
-else if(!r.data.access_until){ACCESS_OK=false;$("accessMsg").textContent="⏳ Waiting for access. Contact STONE SECURITY.";}
-else if(new Date(r.data.access_until)<new Date()){
-ACCESS_OK=false;$("accessMsg").textContent="⏳ Your access time is finished. Contact STONE SECURITY.";}
+$("accessMsg").textContent="⏳ Waiting for access. Contact STONE SECURITY.";return;}
+if(r.data.is_active===false)$("accessMsg").textContent="⛔ Your access is OFF. Contact STONE SECURITY.";
+else if(!r.data.access_until)$("accessMsg").textContent="⏳ Waiting for access. Contact STONE SECURITY.";
+else if(new Date(r.data.access_until)<new Date())
+$("accessMsg").textContent="⏳ Your access time is finished. Contact STONE SECURITY.";
+else ACCESS_OK=true;
 }catch(e){}
 }
 function refreshHome(){
@@ -277,7 +277,7 @@ USER=r.data.user;localStorage.setItem("stone_has_account","1");refreshHome();goH
 async function logout(){await sb.auth.signOut();USER=null;refreshHome();goHome();}
 function showPhoto(){if(!USER)return;var s=localStorage.getItem("stone_photo_"+USER.id);
 ["avatarBox","bigAvatar"].forEach(function(id){$(id).innerHTML=s?'<img src="'+s+'">':USER.email.charAt(0).toUpperCase();});}
-function openProfile(){$("profileEmail").textContent=USER.email;showPhoto();showPage("pageProfile");}
+function openProfile(){$("profileEmail").textContent="📧 "+USER.email;showPhoto();showPage("pageProfile");}
 var crop={x:0,y:0,base:1,drag:false,lx:0,ly:0};
 function startCrop(inp){var f=inp.files[0];if(!f)return;
 var r=new FileReader();r.onload=function(){var img=$("cropImg");img.onload=function(){
@@ -301,9 +301,10 @@ closeCrop();showPhoto();}
 function kind(p){if(p==="WordPress")return"wp";
 if(["cPanel","HestiaCP","aaPanel","Webmin","ISPConfig","CloudPanel","RunCloud"].indexOf(p)>-1)return"panel";
 if(p==="Django"||p==="Flask")return"py";return"js";}
-function showConnect(){var p=$("connectPlatform").value;
+async function showConnect(){var p=$("connectPlatform").value;
 if(!p||!USER){$("connectBox").classList.add("hide");return;}
-if(!ACCESS_OK){alert("⛔ Your access is OFF or finished.");return;}
+await checkAccess();
+if(!ACCESS_OK){alert("⛔ Your access is OFF or finished.");$("connectPlatform").value="";return;}
 var k=kind(p),uid=USER.id,code,file,steps;
 if(k==="wp"){file="stone-security.php";
 steps="1️⃣ Tap COPY CODE\n2️⃣ WordPress > Plugins > Add New > Upload Plugin\n3️⃣ Or paste it in a plugin file\n✅ Done";
@@ -326,10 +327,16 @@ $("pluginMsg").textContent="✅ COPIED! Now paste where steps say.";alert("✅ C
 async function openReports(){showPage("pageReports");$("reportsMsg").textContent="⏳ Loading...";
 var r=await sb.from("reports").select("*").order("created_at",{ascending:false}).limit(50);
 if(r.error){$("reportsMsg").textContent="⚠️ "+r.error.message;return;}
-$("reportsMsg").textContent="";
-$("reportsList").innerHTML=r.data.length?r.data.map(function(x){
-return '<div class="savedItem"><b>🌐 '+x.website+"</b><br>🏆 Grade: "+x.grade+" | 📊 Score: "+x.score+"/100<br>✅ Secure: "+x.secure_count+" | ⚠️ Risk: "+x.risk_count+"<br>📅 "+new Date(x.created_at).toLocaleString()+"</div>";}).join("")
-:'<p class="small">No saved reports yet.</p>';}
+REPORT_ROWS=r.data;$("reportsMsg").textContent="";
+$("reportsList").innerHTML=r.data.length?r.data.map(function(x,i){
+return '<div class="savedItem"><b>🌐 '+x.website+"</b><br>🏆 Grade: "+x.grade+" | 📊 Score: "+x.score+"/100<br>✅ Secure: "+x.secure_count+" | ⚠️ Risk: "+x.risk_count+"<br>📅 "+new Date(x.created_at).toLocaleString()+
+'<button class="delBtn" onclick="deleteReport('+i+')">🗑️ DELETE REPORT</button></div>';}).join("")
+:'<p class="small">📭 No saved reports yet.</p>';}
+async function deleteReport(i){var x=REPORT_ROWS[i];
+if(!confirm("🗑️ Delete this report?\n🌐 "+x.website))return;
+var r=await sb.from("reports").delete().eq("id",x.id);
+if(r.error){alert("⚠️ "+r.error.message);return;}
+alert("✅ Report deleted.");openReports();}
 async function openAdmin(){if(!isAdmin())return;
 showPage("pageAdmin");$("adminMsg").textContent="⏳ Loading...";
 await checkAccess();
@@ -337,8 +344,8 @@ var r=await sb.from("user_access").select("*").order("created_at",{ascending:fal
 if(r.error){$("adminMsg").textContent="⚠️ "+r.error.message;return;}
 ADMIN_ROWS=r.data;
 $("adminMsg").textContent="👥 Total users: "+r.data.length;
-var opts='<option value="">Select Access</option>';
-for(var m=1;m<=12;m++)opts+='<option value="'+m+'">'+(m===12?"1 Year":m+(m===1?" Month":" Months"))+"</option>";
+var opts='<option value="">⏳ Select Access</option>';
+for(var m=1;m<=12;m++)opts+='<option value="'+m+'">📅 '+(m===12?"1 Year":m+(m===1?" Month":" Months"))+"</option>";
 $("adminList").innerHTML=r.data.length?r.data.map(function(x,i){
 var until=x.access_until?new Date(x.access_until).toLocaleDateString():"Not selected yet";
 var expired=x.access_until&&new Date(x.access_until)<new Date();
@@ -351,7 +358,7 @@ return '<div class="savedItem"><b>📧 '+(x.email||x.user_id)+"</b><br>"+
 ?'<button class="onBtn" onclick="toggleAccess('+i+',true)">🟢 TURN ON</button>'
 :'<button class="offBtn" onclick="toggleAccess('+i+',false)">🔴 TURN OFF</button>')+
 "</div></div>";}).join("")
-:'<p class="small">No users yet. Jab koi login karega, yahan aa jayega.</p>';}
+:'<p class="small">👥 No users yet. Jab koi login karega, yahan aa jayega.</p>';}
 async function setAccess(i,months){if(!months)return;var x=ADMIN_ROWS[i];
 var d=new Date();d.setMonth(d.getMonth()+parseInt(months,10));
 var r=await sb.from("user_access").update({access_until:d.toISOString(),is_active:true}).eq("user_id",x.user_id);
