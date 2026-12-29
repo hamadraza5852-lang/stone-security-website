@@ -81,6 +81,8 @@ textarea{font-size:11px;height:140px;white-space:pre}
 .delBtn{width:100%;border:0;border-radius:10px;padding:11px;margin-top:10px;font-weight:bold;font-size:14px;background:#ef4444;color:#fff}
 .resolveBtn{width:100%;border:0;border-radius:10px;padding:11px;margin:8px 0 4px;font-weight:bold;font-size:14px;background:#22c55e;color:#fff}
 .reopenBtn{width:100%;border:0;border-radius:10px;padding:11px;margin:8px 0 4px;font-weight:bold;font-size:14px;background:#facc15;color:#0a1e3a}
+.noteBtn{width:100%;border:0;border-radius:10px;padding:11px;margin:8px 0 14px;font-weight:bold;font-size:14px;background:#0ea5e9;color:#fff}
+.noteInput{margin-top:8px;font-size:14px;padding:12px}
 .pdfPage{width:100%;background:#fff;border-radius:8px;margin:12px 0;display:block}
 .socGrid{display:flex;flex-wrap:wrap;gap:10px;margin:12px 15px}
 .socBox{flex:1 1 42%;background:#14305a;border:1px solid #2a4a7a;border-radius:14px;padding:14px;text-align:center}
@@ -433,6 +435,14 @@ var s=resolvedSet(),k=incidentKey(x);
 if(s[k])delete s[k];else s[k]=1;
 localStorage.setItem("stone_resolved_incidents",JSON.stringify(s));
 openSoc();}
+function notesSet(){try{return JSON.parse(localStorage.getItem("stone_incident_notes")||"{}");}catch(e){return{};}}
+function noteOf(x){return notesSet()[incidentKey(x)]||"";}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function saveNote(i){var x=SOC.alerts[i];if(!x)return;
+var v=$("note-"+i).value.trim(),s=notesSet(),k=incidentKey(x);
+if(v)s[k]=v;else delete s[k];
+localStorage.setItem("stone_incident_notes",JSON.stringify(s));
+alert(v?"✅ Note saved.":"🗑️ Note removed.");openSoc();}
 async function openSoc(){showPage("pageSoc");showAutoBtn();$("socMsg").textContent="⏳ Loading SOC data...";
 $("socThreat").innerHTML="";$("socTasks").innerHTML="";
 $("socStats").innerHTML="";$("socTrend").innerHTML="";$("socAction").innerHTML="";$("socSites").innerHTML="";$("socIncidents").innerHTML="";
@@ -559,11 +569,14 @@ return (x.score>=80?"🟢 ":x.score>=50?"🟠 ":"🔴 ")+x.website+"<br>📊 Sco
 }).join("<br><br>"):"📭 Run your first scan and data will appear here.")+"</div>";
 $("socIncidents").innerHTML='<div class="hist"><b>🚨 RECENT INCIDENTS</b><br>'+
 (alerts.length?alerts.slice(0,10).map(function(x,i){
-var done=isResolved(x);
+var done=isResolved(x),note=noteOf(x);
 return severity(x.event,x.detail)+" — "+(x.event||"Alert")+
 (done?"<br>✅ Status: RESOLVED":"<br>🔴 Status: OPEN")+
 "<br>🌐 "+(x.website||"")+
 (x.detail?"<br>"+x.detail:"")+"<br>📅 "+new Date(x.created_at).toLocaleString()+
+(note?"<br>📝 Note: "+esc(note):"")+
+'<input class="noteInput" id="note-'+i+'" placeholder="📝 Write a note, example: Sent to developer" value="'+esc(note)+'">'+
+'<button class="noteBtn" onclick="saveNote('+i+')">💾 SAVE NOTE</button>'+
 '<button class="'+(done?"reopenBtn":"resolveBtn")+'" onclick="toggleIncident('+i+')">'+
 (done?"↩️ REOPEN INCIDENT":"✅ MARK RESOLVED")+"</button>";
 }).join("<br>"):"✅ No incident yet. Connect a website and alerts will appear here.")+"</div>";}
@@ -637,7 +650,8 @@ SOC.monthAlerts.slice(0,20).forEach(function(x){
 line(severity(x.event,x.detail).replace(/[^\x00-\x7F]/g,"")+" - "+(x.event||"Alert")+
 " - "+(isResolved(x)?"RESOLVED":"OPEN"),10,true);
 line((x.website||"")+"   "+new Date(x.created_at).toLocaleString());
-if(x.detail)line(String(x.detail).slice(0,90));y+=2;});
+if(x.detail)line(String(x.detail).slice(0,90));
+if(noteOf(x))line("Note: "+noteOf(x).slice(0,85));y+=2;});
 y+=2;line("SOC ANALYST ACTION PLAN",13,true);
 if(!SOC.actions||!SOC.actions.length)line("No open risk. Keep monthly scanning ON.");
 (SOC.actions||[]).slice(0,10).forEach(function(x,i){
