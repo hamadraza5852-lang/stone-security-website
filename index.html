@@ -20,7 +20,7 @@ body{margin:0;background:#0a1e3a;color:#fff;padding-bottom:40px}
 .btn,.btnBig{background:#facc15;color:#0a1e3a;border:0;padding:15px;border-radius:14px;font-size:17px;font-weight:bold}
 .btnBig{width:100%;margin-top:12px}
 .btnBack{background:#0f2440;color:#fff;border:0;width:100%;padding:13px;border-radius:14px;font-size:16px;font-weight:bold;margin-top:10px}
-.backTop{position:absolute;top:14px;left:14px;width:44px;height:44px;border-radius:50%;border:2px solid #facc15;background:#0f2440;color:#facc15;font-size:24px;font-weight:bold;z-index:50;display:flex;align-items:center;justify-content:center;padding:0}
+.backTop{position:absolute;top:12px;left:12px;width:50px;height:50px;border-radius:50%;border:3px solid #facc15;background:#0f2440;color:#facc15;font-size:34px;font-weight:900;z-index:50;display:flex;align-items:center;justify-content:center;padding:0;line-height:1}
 .pageWrap{position:relative}
 .label{color:#facc15;font-weight:bold;text-align:left;margin:14px 0 8px 2px}
 input,select,textarea{width:100%;padding:14px;border-radius:12px;border:0;background:#2a3f5f;color:#fff;font-size:16px;outline:none}
@@ -43,7 +43,7 @@ textarea{font-size:11px;height:140px;white-space:pre}
 .steps{text-align:left;background:#0f2440;border-radius:14px;padding:14px;font-size:15px;line-height:1.9;color:#e5e7eb;margin-top:12px;white-space:pre-line}
 .whitePage{background:#fff;color:#0a1e3a;min-height:100vh;padding:18px 20px 40px}
 .whiteTop{display:flex;align-items:center;gap:14px}
-.whiteTop button{background:#f1f5f9;border:0;width:42px;height:42px;border-radius:50%;font-size:22px;color:#0a1e3a}
+.whiteTop button{background:#f1f5f9;border:0;width:48px;height:48px;border-radius:50%;font-size:32px;font-weight:900;color:#0a1e3a;line-height:1}
 .bigAvatar{width:120px;height:120px;border-radius:50%;background:#facc15;color:#0a1e3a;display:flex;align-items:center;justify-content:center;font-size:48px;font-weight:bold;overflow:hidden;margin:34px auto 14px;border:4px solid #facc15}
 .profileEmail{text-align:center;font-size:17px;font-weight:bold;word-break:break-all}
 .whiteBtn{background:#0a1e3a;color:#fff;border:0;width:100%;padding:16px;border-radius:14px;font-size:16px;font-weight:bold;margin-top:16px}
@@ -142,7 +142,6 @@ textarea{font-size:11px;height:140px;white-space:pre}
 <label class="consent"><input id="signupTerms" type="checkbox"><span>✅ I agree to scan only websites that I own or have permission to test.</span></label>
 <p id="signupMsg" class="msg"></p>
 <button class="btnBig" onclick="doSignup()">✍️ CREATE ACCOUNT</button>
-<button class="btnBack" onclick="goHome()">← BACK</button>
 </div></div>
 
 <div id="pageLogin" class="hide pageWrap">
@@ -157,7 +156,6 @@ textarea{font-size:11px;height:140px;white-space:pre}
 <div id="loginPwRules"></div>
 <p id="loginMsg" class="msg"></p>
 <button class="btnBig" onclick="doLogin()">🔑 LOGIN</button>
-<button class="btnBack" onclick="goHome()">← BACK</button>
 </div></div>
 
 <div id="pageProfile" class="hide"><div class="whitePage">
@@ -180,7 +178,6 @@ textarea{font-size:11px;height:140px;white-space:pre}
 <button class="backTop" onclick="goHome()">←</button>
 <div class="top"><h1 style="font-size:22px">🛡️ STONE SECURITY</h1><p>📋 My Reports</p></div>
 <p id="reportsMsg" class="msg"></p><div id="reportsList"></div>
-<div style="padding:0 15px"><button class="btnBack" onclick="goHome()">← BACK</button></div>
 </div>
 
 <div id="pageSoc" class="hide pageWrap">
@@ -201,14 +198,12 @@ textarea{font-size:11px;height:140px;white-space:pre}
 <button class="btnBig" onclick="openMonthly()">📄 OPEN MONTHLY SOC REPORT</button>
 <button class="btnBack" onclick="shareMonthly()">📤 SHARE MONTHLY REPORT</button>
 <button class="btnBack" onclick="saveMonthly()">⬇️ DOWNLOAD MONTHLY REPORT</button>
-<button class="btnBack" onclick="goHome()">← BACK</button>
 </div></div>
 
 <div id="pageAdmin" class="hide pageWrap">
 <button class="backTop" onclick="goHome()">←</button>
 <div class="top"><h1 style="font-size:22px">🛡️ STONE SECURITY</h1><p>👑 Admin Panel</p></div>
 <p id="adminMsg" class="msg"></p><div id="adminList"></div>
-<div style="padding:0 15px"><button class="btnBack" onclick="goHome()">← BACK</button></div>
 </div>
 
 <div id="page2" class="hide pageWrap">
@@ -221,7 +216,6 @@ textarea{font-size:11px;height:140px;white-space:pre}
 <label class="consent"><input id="scanConsent" type="checkbox"><span>✅ I own this website or I have permission to scan it.</span></label>
 <button id="scanBtn" class="btnBig" onclick="checkSite()">🔍 SCAN NOW - 100 CHECKS</button>
 <p id="scanMsg" class="msg"></p>
-<button class="btnBack" onclick="goHome()">← BACK</button>
 </div>
 <div id="extra"></div>
 <div id="reportWrap" class="hide">
@@ -247,7 +241,7 @@ textarea{font-size:11px;height:140px;white-space:pre}
 <div style="padding:0 15px"><p id="pdfMsg" class="msg"></p><div id="pdfPages"></div>
 <button class="btnBig" id="pdfShareBtn" onclick="sharePDF()">📤 SHARE PDF</button>
 <button class="btnBack" id="pdfSaveBtn" onclick="savePDF()">⬇️ DOWNLOAD PDF</button>
-<button class="btnBack" id="pdfBackBtn" onclick="showPage('page2')">← BACK</button>
+<button class="hide" id="pdfBackBtn" onclick="showPage('page2')"></button>
 </div></div>
 
 <script>
@@ -340,7 +334,7 @@ if(isAdmin())$("adminBtn").classList.remove("hide");else $("adminBtn").classList
 showPhoto();checkAccess();}
 else{$("headBar").classList.add("hide");$("guestTop").classList.remove("hide");
 $("menuWrap").classList.add("hide");$("pluginCard").classList.add("hide");
-$("guestBtns").innerHTML=has?'<button class="btn" onclick="showPage(\'pageLogin\')">🔑 LOGIN</button>'
+$("guestBtns").innerHTML=has?'<button class="btn" onclick="showPage(\'pageLogin\');showLoginPwRules()">🔑 LOGIN</button>'
 :'<button class="btn" onclick="showPage(\'pageSignup\')">✍️ CREATE ACCOUNT</button>';}
 }
 async function doSignup(){
@@ -468,11 +462,25 @@ alert(v?"✅ Note saved.":"🗑️ Note removed.");openSoc();}
 async function openSoc(){showPage("pageSoc");showAutoBtn();$("socMsg").textContent="⏳ Loading SOC data...";
 $("socThreat").innerHTML="";$("socTasks").innerHTML="";
 $("socStats").innerHTML="";$("socCompliance").innerHTML="";$("socTrend").innerHTML="";$("socAction").innerHTML="";$("socSites").innerHTML="";$("socIncidents").innerHTML="";
+await checkAccess();
 var r=await sb.from("reports").select("*").eq("user_id",USER.id).order("created_at",{ascending:false}).limit(100);
 if(r.error){$("socMsg").textContent="⚠️ "+r.error.message;return;}
 var alerts=[];
 try{var a=await sb.from("alerts").select("*").eq("user_id",USER.id).order("created_at",{ascending:false}).limit(50);
 if(!a.error&&a.data)alerts=a.data;}catch(e){}
+var hasChecks=r.data.some(function(x){return x.checks&&x.checks.length;});
+if((!r.data.length||!hasChecks)&&alerts.length&&ACCESS_OK){
+var repairDay=new Date().toDateString();
+if(localStorage.getItem(myKey("stone_soc_repair_day"))!==repairDay){
+localStorage.setItem(myKey("stone_soc_repair_day"),repairDay);
+var seenSite={},repairSites=[];
+alerts.forEach(function(x){if(x.website&&!seenSite[x.website]){seenSite[x.website]=1;repairSites.push(x.website);}});
+for(var ri=0;ri<repairSites.length;ri++){
+$("socMsg").textContent="🔁 Updating SOC data "+(ri+1)+"/"+repairSites.length+": "+repairSites[ri];
+try{await scanAndSave(repairSites[ri]);}catch(e){}}
+var r2=await sb.from("reports").select("*").eq("user_id",USER.id).order("created_at",{ascending:false}).limit(100);
+if(!r2.error&&r2.data.length)r=r2;
+}}
 var now=new Date(),monthStart=new Date(now.getFullYear(),now.getMonth(),1);
 var monthReports=r.data.filter(function(x){return new Date(x.created_at)>=monthStart;});
 var monthAlerts=alerts.filter(function(x){return new Date(x.created_at)>=monthStart;});
@@ -600,7 +608,7 @@ return (x.priority===1?"🔴 ":x.priority===2?"🟠 ":"🟡 ")+
 "<br>⏳ Open since: "+fmtDate(x.firstSeen)+" ("+x.ageDays+" day(s))"+
 (x.ageDays>=30?"<br>🔴 OVERDUE - fix now":"")+
 "<br>🔧 FIX: "+fixFor(x.name);
-}).join("<br><br>"):"✅ No open risk. Everything looks good.")+"</div>";
+}).join("<br><br>"):risks>0?"⚠️ "+risks+" risk(s) are open. Tap SCAN ALL WEBSITES NOW below to load the fix list.":"✅ No open risk. Everything looks good.")+"</div>";
 $("socSites").innerHTML='<div class="hist"><b>🌐 WEBSITES</b><br>'+
 (latest.length?latest.map(function(x){
 return (x.score>=80?"🟢 ":x.score>=50?"🟠 ":"🔴 ")+x.website+"<br>📊 Score: "+x.score+"/100 | 🏆 "+x.grade+
