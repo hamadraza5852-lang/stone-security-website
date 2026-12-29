@@ -263,4 +263,176 @@ steps="1️⃣ Tap COPY CODE\n2️⃣ WordPress > Plugins > Add New > Upload Plu
 code="<?php\n/**\n * Plugin Name: STONE SECURITY Login Protection\n * Version: 1.0\n */\nif(!defined('ABSPATH'))exit;\nfunction stone_send($e,$d){wp_remote_post('"+SUPABASE_URL+"/rest/v1/alerts',array('headers'=>array('apikey'=>'"+SUPABASE_KEY+"','Authorization'=>'Bearer "+SUPABASE_KEY+"','Content-Type'=>'application/json'),'body'=>wp_json_encode(array('user_id'=>'"+uid+"','website'=>get_site_url(),'event'=>$e,'detail'=>$d)),'timeout'=>5));}\nadd_action('wp_login_failed',function($u){stone_send('Wrong password tried','Username: '.$u);});\nadd_action('wp_login',function($u,$user){if(in_array('administrator',(array)$user->roles))stone_send('Admin login','Admin: '.$u);},10,2);\n";}
 else if(k==="panel"){file="stone-security.php";
 steps="1️⃣ Tap COPY CODE\n2️⃣ "+p+" > File Manager > public_html\n3️⃣ New file stone-security.php, paste, save\n4️⃣ Browser mein yourwebsite.com/stone-security.php kholo\n✅ Done";
-code="<?php\n$data=json_encode(array('user_id'=>'"+uid+"','website'=>$_SERVER['HTTP_HOST'],'event'=>'Website connected','detail'=>'Connected'));\n$ch=curl_ini
+code="<?php\n$data=json_encode(array('user_id'=>'"+uid+"','website'=>$_SERVER['HTTP_HOST'],'event'=>'Website connected','detail'=>'Connected'));\n$ch=curl_init('"+SUPABASE_URL+"/rest/v1/alerts');\ncurl_setopt_array($ch,array(CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>$data,CURLOPT_RETURNTRANSFER=>true,CURLOPT_HTTPHEADER=>array('apikey: "+SUPABASE_KEY+"','Authorization: Bearer "+SUPABASE_KEY+"','Content-Type: application/json')));\ncurl_exec($ch);echo 'STONE SECURITY connected.';\n";}
+else if(k==="py"){file="stone_security.py";
+steps="1️⃣ Tap COPY CODE\n2️⃣ New file stone_security.py, paste karo\n3️⃣ Wrong password par stone_send() call karo\n✅ Done";
+code="import urllib.request,json\ndef stone_send(website,event,detail):\n data=json.dumps({'user_id':'"+uid+"','website':website,'event':event,'detail':detail}).encode()\n req=urllib.request.Request('"+SUPABASE_URL+"/rest/v1/alerts',data=data,headers={'apikey':'"+SUPABASE_KEY+"','Authorization':'Bearer "+SUPABASE_KEY+"','Content-Type':'application/json'})\n urllib.request.urlopen(req,timeout=5)\n";}
+else{file="stone-security.js";
+steps="1️⃣ Tap COPY CODE\n2️⃣ New file public/stone-security.js, paste karo\n3️⃣ Main page mein is file ko add karo\n4️⃣ Deploy karo\n✅ Done";
+code="(function(){function a(e,d){fetch('"+SUPABASE_URL+"/rest/v1/alerts',{method:'POST',headers:{'apikey':'"+SUPABASE_KEY+"','Authorization':'Bearer "+SUPABASE_KEY+"','Content-Type':'application/json'},body:JSON.stringify({user_id:'"+uid+"',website:location.origin,event:e,detail:d})}).catch(function(){});}window.stoneSecurity=a;document.addEventListener('submit',function(ev){if(ev.target.querySelector('input[type=password]'))setTimeout(function(){if(/wrong|invalid|incorrect|failed/i.test(document.body.innerText))a('Wrong password tried',location.href);},1500);},true);})();\n";}
+$("connectFile").textContent="📄 File name: "+file;
+$("connectCode").value=code;$("connectSteps").textContent=steps;
+$("connectBox").classList.remove("hide");}
+async function copyCode(){var b=$("connectCode");b.select();
+try{await navigator.clipboard.writeText(b.value);}catch(e){document.execCommand("copy");}
+$("pluginMsg").textContent="✅ COPIED! Now paste where steps say.";alert("✅ Code copied!");}
+async function openReports(){showPage("pageReports");$("reportsMsg").textContent="⏳ Loading...";
+var r=await sb.from("reports").select("*").order("created_at",{ascending:false}).limit(50);
+if(r.error){$("reportsMsg").textContent="⚠️ "+r.error.message;return;}
+$("reportsMsg").textContent="";
+$("reportsList").innerHTML=r.data.length?r.data.map(function(x){
+return '<div class="savedItem"><b>🌐 '+x.website+"</b><br>🏆 Grade: "+x.grade+" | 📊 Score: "+x.score+"/100<br>✅ Secure: "+x.secure_count+" | ⚠️ Risk: "+x.risk_count+"<br>📅 "+new Date(x.created_at).toLocaleString()+"</div>";}).join("")
+:'<p class="small">No saved reports yet.</p>';}
+function fixFor(name){var n=name.toLowerCase();
+if(n.indexOf("hsts")>-1)return"Add header: Strict-Transport-Security: max-age=31536000";
+if(n.indexOf("x-frame")>-1||n.indexOf("clickjacking")>-1)return"Add header: X-Frame-Options: SAMEORIGIN";
+if(n.indexOf("x-content")>-1)return"Add header: X-Content-Type-Options: nosniff";
+if(n.indexOf("referrer")>-1)return"Add header: Referrer-Policy: strict-origin-when-cross-origin";
+if(n.indexOf("permissions")>-1)return"Add header: Permissions-Policy: camera=(), microphone=(), geolocation=()";
+if(n.indexOf("content security")>-1||n.indexOf("xss")>-1)return"Add header: Content-Security-Policy: default-src 'self'";
+if(n.indexOf("spf")>-1)return"DNS mein TXT record add karo, name @, value: v=spf1 include:_spf.google.com ~all";
+if(n.indexOf("dkim")>-1)return"Email company mein DKIM ON karo, DNS mein TXT record add karo.";
+if(n.indexOf("dmarc")>-1||n.indexOf("spoofing")>-1)return"DNS mein TXT record add karo, name _dmarc, value: v=DMARC1; p=quarantine";
+if(n.indexOf("dnssec")>-1)return"Jahan domain liya tha wahan DNSSEC ON karo, ya Cloudflare mein.";
+if(n.indexOf("ssl")>-1||n.indexOf("tls")>-1)return"Let's Encrypt certificate install ya renew karo.";
+if(n.indexOf("mixed")>-1)return"Code mein http:// ko https:// kar do.";
+if(n.indexOf("cookie")>-1)return"Cookie par Secure, HttpOnly, SameSite=Lax lagao.";
+if(/\.env|git|backup|config|database|log file|ds store|source map/.test(n))return"Ye file abhi delete karo. Is ke andar ke saray password/key change karo.";
+if(n.indexOf("listing")>-1)return"Directory listing OFF karo.";
+if(n.indexOf("wordpress")>-1)return"WordPress aur plugins update karo, unused plugins delete karo.";
+if(n.indexOf("cors")>-1)return"CORS mein * ki jagah sirf apni domain likho.";
+if(n.indexOf("api key")>-1||n.indexOf("private key")>-1)return"Key abhi delete karo, nai key banao, server par rakho.";
+if(n.indexOf("robots")>-1)return"robots.txt banao, secret folder ke naam mat likho.";
+if(n.indexOf("sitemap")>-1)return"sitemap.xml banao.";
+if(n.indexOf("privacy")>-1)return"Privacy Policy page banao.";
+if(n.indexOf("terms")>-1)return"Terms page banao.";
+if(n.indexOf("contact")>-1)return"Contact page banao.";
+if(n.indexOf("jquery")>-1)return"jQuery update karo.";
+if(n.indexOf("https")>-1)return"SSL install karo, http ko https par bhejo.";
+return"Ye line developer ko bhejo, fix karwao, phir dobara check karo.";}
+function fmtDate(s){if(!s)return"";var d=new Date(s),m=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+return d.getDate()+" "+m[d.getMonth()]+" "+d.getFullYear();}
+async function dns(name,type){try{
+var r=await fetch("https://dns.google/resolve?name="+encodeURIComponent(name)+"&type="+type);
+var j=await r.json();return(j.Answer||[]).map(function(a){return String(a.data||"").replace(/"/g,"");});
+}catch(e){return[];}}
+async function extras(domain){var html="",start=Date.now();
+try{await fetch(LAST.url,{mode:"no-cors",cache:"no-store"});var ms=Date.now()-start;
+html+='<div class="hist"><b>⏱️ UPTIME</b><br>'+(ms>3000?"🟠 UP but SLOW: ":"🟢 Website is UP: ")+ms+" ms</div>";
+}catch(e){html+='<div class="hist"><b>⏱️ UPTIME</b><br>🔴 Website may be DOWN</div>';}
+var res=await Promise.all([dns(domain,"TXT"),dns("_dmarc."+domain,"TXT"),dns(domain,"MX")]);
+html+='<div class="hist"><b>📧 EMAIL SECURITY</b><br>'+
+(res[0].some(function(t){return t.toLowerCase().indexOf("v=spf1")===0;})?"✅ SPF ON":"⚠️ SPF MISSING")+"<br>"+
+(res[1].some(function(t){return t.toLowerCase().indexOf("v=dmarc1")===0;})?"✅ DMARC ON":"⚠️ DMARC MISSING")+"<br>"+
+(res[2].length?"✅ MX found":"⚠️ No MX")+"</div>";
+$("extra").innerHTML=html;
+try{var r=await fetch("https://crt.sh/?q="+encodeURIComponent("%."+domain)+"&output=json");
+var j=await r.json(),seen={};
+j.forEach(function(c){String(c.name_value||"").split("\n").forEach(function(s){
+s=s.trim().toLowerCase().replace(/^\*\./,"");if(s&&s!==domain&&s.endsWith("."+domain))seen[s]=1;});});
+var list=Object.keys(seen).sort();
+$("extra").innerHTML+='<div class="hist"><b>🔎 SUBDOMAINS: '+list.length+"</b><br>"+
+list.slice(0,30).map(function(s){return"🌐 "+s;}).join("<br>")+"</div>";}catch(e){}
+var h=await sb.from("reports").select("score,grade,created_at").eq("website",LAST.url).order("created_at",{ascending:false}).limit(6);
+if(h.data&&h.data.length>1)$("extra").innerHTML+='<div class="hist"><b>📊 SCORE HISTORY</b><br>'+
+h.data.map(function(x){return fmtDate(x.created_at)+" — "+x.score+"/100 ("+x.grade+")";}).join("<br>")+"</div>";}
+async function checkSite(){
+var t=$("urlInput").value.trim();
+if(!t){alert("🌐 Enter your website.");return;}
+if(!/^https?:\/\//i.test(t))t="https://"+t;
+var u;try{u=new URL(t);}catch(e){alert("⚠️ Invalid website address.");return;}
+var platform=$("platformSelect").value;
+if(!platform){alert("🧩 Select Platform");return;}
+var host=u.hostname.toLowerCase(),det="";
+if(host.endsWith(".netlify.app"))det="Netlify";
+else if(host.endsWith(".vercel.app"))det="Vercel";
+else if(host.endsWith(".github.io"))det="GitHub Pages";
+else if(host.endsWith(".myshopify.com"))det="Shopify";
+else if(host.endsWith(".wixsite.com"))det="Wix";
+else if(host.endsWith(".blogspot.com"))det="Blogger";
+if(det&&det!==platform){alert("⚠️ Your selected platform doesn't match.\nThis website is on "+det+", you selected "+platform+".");return;}
+if(!$("scanConsent").checked){alert("✋ Confirm you own this website or have permission.");return;}
+$("scanBtn").disabled=true;$("scanBtn").textContent="⏳ SCANNING...";
+$("scanMsg").textContent="🔍 Running 100 checks...";
+try{
+var domain=host.replace(/^www\./,"").split(".").slice(-2).join(".");
+var both=await Promise.all([
+fetch(SERVER_URL+"?url="+encodeURIComponent(u.href)+"&consent=1").then(function(r){return r.json();}),
+fetch("https://rdap.org/domain/"+domain).then(function(r){return r.json();}).catch(function(){return null;})]);
+var j=both[0];
+if(!j.checks||!j.checks.length)throw new Error("Scan could not finish.");
+var checks=j.checks.map(function(c,i){
+return[(i+1)+". "+String(c.name||"Check").replace(/^\s*\d+\s*[.)-]?\s*/,""),
+String(c.status||"").toUpperCase()==="SECURE"?"SECURE":"RISK"];});
+var secure=checks.filter(function(c){return c[1]==="SECURE";}).length;
+var risk=checks.length-secure;
+var grade=secure>=90?"A":secure>=80?"B":secure>=70?"C":secure>=50?"D":"F";
+var ev={};if(both[1])(both[1].events||[]).forEach(function(e){ev[e.eventAction]=e.eventDate;});
+var who="🌐 Domain: "+domain+"\n📅 Created: "+fmtDate(ev.registration)+"\n⏳ Expires: "+fmtDate(ev.expiration);
+LAST={url:u.href,platform:platform,checks:checks,secure:secure,risk:risk,grade:grade,who:who};
+$("repMeta").textContent="🌐 Website: "+u.href+"\n🧩 Platform: "+platform+
+"\n🏆 Grade: "+grade+" | 📊 Score: "+secure+"/"+checks.length+" | ✅ Secure: "+secure+" ⚠️ Risk: "+risk;
+$("list1").innerHTML=checks.map(function(c){
+return '<div class="row"><span>'+(c[1]==="SECURE"?"✅ ":"⚠️ ")+c[0]+
+'</span><span class="tag '+c[1]+'">'+c[1]+"</span></div>"+
+(c[1]==="RISK"?'<div class="fix"><b>🔧 FIX - HOW TO FIX THIS:</b>\n'+fixFor(c[0])+"</div>":"");}).join("");
+$("whoBox").textContent=who;
+$("reportWrap").classList.remove("hide");$("scanMsg").textContent="";
+var s=await sb.from("reports").insert({user_id:USER.id,website:u.href,grade:grade,score:secure,secure_count:secure,risk_count:risk,checks:checks});
+$("saveMsg").textContent=s.error?"⚠️ Report not saved":"✅ Report saved in MY REPORTS.";
+extras(domain);
+}catch(e){$("scanMsg").textContent="⚠️ "+e.message;}
+$("scanBtn").disabled=false;$("scanBtn").textContent="🔍 SCAN NOW - 100 CHECKS";}
+function makePDF(){
+var doc=new window.jspdf.jsPDF(),page=1,y;
+function head(){doc.setFillColor(10,30,58);doc.rect(0,0,210,30,"F");
+doc.setTextColor(255,255,255);doc.setFontSize(20);doc.text("STONE SECURITY",12,14);
+doc.setFontSize(10);doc.setTextColor(250,204,21);doc.text("SECURE | DETECT | PROTECT",12,21);
+doc.setTextColor(255,255,255);doc.text("Website Security Report",145,14);
+doc.setFillColor(10,30,58);doc.rect(0,282,210,15,"F");
+doc.setFontSize(9);doc.text("STONE SECURITY",12,291);doc.text("Page "+page,188,291);}
+head();doc.setTextColor(10,30,58);doc.setFontSize(15);
+doc.text("Is Your Website Really Secure?",12,44);doc.setFontSize(11);
+doc.text("Website: "+LAST.url.slice(0,62),12,52);
+doc.text("Platform: "+LAST.platform,12,59);
+doc.text("Score: "+LAST.secure+"/"+LAST.checks.length+" Grade: "+LAST.grade+" Secure: "+LAST.secure+" Risk: "+LAST.risk,12,66);
+y=80;doc.setFontSize(14);doc.text("100 Security Checks",12,y);y+=10;
+LAST.checks.forEach(function(c){
+if(y>272){doc.addPage();page++;head();y=48;}
+doc.setFontSize(9.5);doc.setTextColor(15,23,42);doc.text(c[0].slice(0,58),12,y);
+doc.setFillColor(c[1]==="SECURE"?34:239,c[1]==="SECURE"?197:68,c[1]==="SECURE"?94:68);
+doc.roundedRect(172,y-4.5,26,6.5,1,1,"F");
+doc.setFontSize(8);doc.setTextColor(255,255,255);doc.text(c[1],185,y,{align:"center"});y+=7.5;
+if(c[1]==="RISK"){var lines=doc.splitTextToSize("FIX: "+fixFor(c[0]),182);
+if(y+lines.length*4.5>272){doc.addPage();page++;head();y=48;}
+doc.setFontSize(8.5);doc.setTextColor(146,64,14);doc.text(lines,14,y);y+=lines.length*4.5+2;}});
+if(y>240){doc.addPage();page++;head();y=50;}
+y+=8;doc.setTextColor(10,30,58);doc.setFontSize(14);
+doc.text("Domain Information (WHOIS)",12,y);y+=8;doc.setFontSize(9.5);
+doc.text(doc.splitTextToSize(LAST.who.replace(/[^\x00-\x7F]/g,""),186),12,y);
+return doc.output("blob");}
+async function openPDF(){if(!LAST){alert("🔍 Run a check first.");return;}
+showPage("pagePdf");$("pdfMsg").textContent="⏳ PDF khul raha hai...";$("pdfPages").innerHTML="";
+try{var data=await makePDF().arrayBuffer();
+var pdf=await pdfjsLib.getDocument({data:new Uint8Array(data)}).promise;
+for(var i=1;i<=pdf.numPages;i++){var pg=await pdf.getPage(i);
+var vp=pg.getViewport({scale:1.6});var c=document.createElement("canvas");
+c.className="pdfPage";c.width=vp.width;c.height=vp.height;
+await pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;
+$("pdfPages").appendChild(c);}
+$("pdfMsg").textContent="✅ PDF ready. Neeche scroll karo.";
+}catch(e){$("pdfMsg").textContent="⚠️ "+e.message;}}
+async function sharePDF(){if(!LAST){alert("🔍 Run a check first.");return;}
+var file=new File([makePDF()],"STONE-SECURITY-Report.pdf",{type:"application/pdf"});
+if(navigator.canShare&&navigator.canShare({files:[file]})){
+try{await navigator.share({files:[file],title:"STONE SECURITY Report"});return;}
+catch(e){if(e.name==="AbortError")return;}}
+savePDF();}
+function savePDF(){if(!LAST){alert("🔍 Run a check first.");return;}
+var a=document.createElement("a");a.href=URL.createObjectURL(makePDF());
+a.download="STONE-SECURITY-Report.pdf";document.body.appendChild(a);a.click();a.remove();}
+fillPlatforms();showPwRules();refreshHome();
+sb.auth.getSession().then(function(r){
+USER=r.data.session?r.data.session.user:null;refreshHome();goHome();});
+</script>
+</body></html>
