@@ -180,6 +180,7 @@ textarea{font-size:11px;height:140px;white-space:pre}
 <div id="socSites"></div>
 <div id="socIncidents"></div>
 <div style="padding:0 15px">
+<button class="btnBig" id="autoScanBtn" onclick="toggleAutoScan()">🔁 AUTO DAILY SCAN: ON</button>
 <button class="btnBig" id="scanAllBtn" onclick="scanAllSoc()">🔁 SCAN ALL WEBSITES NOW</button>
 <button class="btnBig" onclick="openMonthly()">📄 OPEN MONTHLY SOC REPORT</button>
 <button class="btnBack" onclick="shareMonthly()">📤 SHARE MONTHLY REPORT</button>
@@ -237,8 +238,8 @@ var ADMIN_EMAIL="hamadraza5852+stone@gmail.com";
 var SERVER_URL="https://stone-security-server.vercel.app/check";
 var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-var USER=null,LAST=null,ACCESS_OK=false,ADMIN_ROWS=[],REPORT_ROWS=[],SOC=null;
-var PLATFORMS=["WordPress","cPanel","Vercel","Netlify","GitHub Pages","【entity-Shopify¦canonical_name=Shopify】","【entity-Wix¦canonical_name=Wix】","Blogger","HestiaCP","aaPanel","Webmin","ISPConfig","CloudPanel","RunCloud","React","Next.js","Vue.js","Nuxt.js","Angular","Svelte","SvelteKit","Astro","Laravel","Django","Flask","Ruby on Rails","Express.js","NestJS","ASP.NET Core","Other"];
+var USER=null,LAST=null,ACCESS_OK=false,ADMIN_ROWS=[],REPORT_ROWS=[],SOC=null,AUTO_RUNNING=false;
+var PLATFORMS=["WordPress","cPanel","Vercel","Netlify","GitHub Pages","Shopify","Wix","Blogger","HestiaCP","aaPanel","Webmin","ISPConfig","CloudPanel","RunCloud","React","Next.js","Vue.js","Nuxt.js","Angular","Svelte","SvelteKit","Astro","Laravel","Django","Flask","Ruby on Rails","Express.js","NestJS","ASP.NET Core","Other"];
 function $(id){return document.getElementById(id);}
 function isAdmin(){return USER&&USER.email.toLowerCase()===ADMIN_EMAIL;}
 var PAGES=["page1","pageSignup","pageLogin","pageProfile","pageReports","pageSoc","pageAdmin","page2","pagePdf"];
@@ -266,7 +267,49 @@ else if(new Date(r.data.access_until)<new Date())
 $("accessMsg").textContent="⏳ Your access time is finished. Contact STONE SECURITY.";
 else ACCESS_OK=true;
 }catch(e){}
+if(ACCESS_OK)maybeAutoScan();
 }
+function autoScanOn(){return localStorage.getItem("stone_auto_scan")!=="off";}
+function showAutoBtn(){var b=$("autoScanBtn");if(b)b.textContent="🔁 AUTO DAILY SCAN: "+(autoScanOn()?"ON ✅":"OFF 🔴");}
+function toggleAutoScan(){
+localStorage.setItem("stone_auto_scan",autoScanOn()?"off":"on");
+showAutoBtn();
+alert(autoScanOn()?"✅ Auto Daily Scan is ON.\nWebsites older than 24 hours will scan automatically when the app opens."
+:"🔴 Auto Daily Scan is OFF.");}
+async function scanAndSave(site){
+var res=await fetch(SERVER_URL+"?url="+encodeURIComponent(site)+"&consent=1");
+var j=await res.json();
+if(!j.checks||!j.checks.length)throw new Error("Scan could not finish");
+var checks=j.checks.map(function(c,n){
+return[(n+1)+". "+String(c.name||"Check").replace(/^\s*\d+\s*[.)-]?\s*/,""),
+String(c.status||"").toUpperCase()==="SECURE"?"SECURE":"RISK"];});
+var secure=checks.filter(function(c){return c[1]==="SECURE";}).length;
+var risk=checks.length-secure;
+var grade=secure>=90?"A":secure>=80?"B":secure>=70?"C":secure>=50?"D":"F";
+var s=await sb.from("reports").insert({user_id:USER.id,website:site,grade:grade,
+score:secure,secure_count:secure,risk_count:risk,checks:checks});
+if(s.error)throw new Error(s.error.message);}
+async function maybeAutoScan(){
+if(!USER||!ACCESS_OK||AUTO_RUNNING||!autoScanOn())return;
+var today=new Date().toDateString();
+if(localStorage.getItem("stone_auto_scan_day")===today)return;
+AUTO_RUNNING=true;
+try{
+var r=await sb.from("reports").select("website,created_at").order("created_at",{ascending:false}).limit(100);
+if(r.error||!r.data){AUTO_RUNNING=false;return;}
+var seen={},due=[];
+r.data.forEach(function(x){
+if(seen[x.website])return;seen[x.website]=1;
+if(Date.now()-new Date(x.created_at)>24*60*60*1000)due.push(x.website);});
+localStorage.setItem("stone_auto_scan_day",today);
+if(!due.length){AUTO_RUNNING=false;return;}
+var done=0;
+for(var i=0;i<due.length;i++){
+$("accessMsg").textContent="🔁 Auto Daily Scan "+(i+1)+"/"+due.length+": "+due[i];
+try{await scanAndSave(due[i]);done++;}catch(e){}}
+$("accessMsg").textContent="✅ Auto Daily Scan finished: "+done+" website(s) scanned. See SOC DASHBOARD.";
+}catch(e){}
+AUTO_RUNNING=false;}
 function refreshHome(){
 var has=localStorage.getItem("stone_has_account")==="1";
 if(USER){$("headBar").classList.remove("hide");$("guestTop").classList.add("hide");
@@ -386,7 +429,7 @@ var s=resolvedSet(),k=incidentKey(x);
 if(s[k])delete s[k];else s[k]=1;
 localStorage.setItem("stone_resolved_incidents",JSON.stringify(s));
 openSoc();}
-async function openSoc(){showPage("pageSoc");$("socMsg").textContent="⏳ Loading SOC data...";
+async function openSoc(){showPage("pageSoc");showAutoBtn();$("socMsg").textContent="⏳ Loading SOC data...";
 $("socThreat").innerHTML="";$("socTasks").innerHTML="";
 $("socStats").innerHTML="";$("socAction").innerHTML="";$("socSites").innerHTML="";$("socIncidents").innerHTML="";
 var r=await sb.from("reports").select("*").order("created_at",{ascending:false}).limit(100);
@@ -515,21 +558,8 @@ for(var i=0;i<SOC.latest.length;i++){
 var site=SOC.latest[i].website;
 btn.textContent="⏳ SCANNING "+(i+1)+"/"+SOC.latest.length+"...";
 $("socMsg").textContent="🔍 Scanning: "+site;
-try{
-var res=await fetch(SERVER_URL+"?url="+encodeURIComponent(site)+"&consent=1");
-var j=await res.json();
-if(!j.checks||!j.checks.length)throw new Error("Scan could not finish");
-var checks=j.checks.map(function(c,n){
-return[(n+1)+". "+String(c.name||"Check").replace(/^\s*\d+\s*[.)-]?\s*/,""),
-String(c.status||"").toUpperCase()==="SECURE"?"SECURE":"RISK"];});
-var secure=checks.filter(function(c){return c[1]==="SECURE";}).length;
-var risk=checks.length-secure;
-var grade=secure>=90?"A":secure>=80?"B":secure>=70?"C":secure>=50?"D":"F";
-var s=await sb.from("reports").insert({user_id:USER.id,website:site,grade:grade,
-score:secure,secure_count:secure,risk_count:risk,checks:checks});
-if(s.error)throw new Error(s.error.message);
-done++;
-}catch(e){failed.push(site+" — "+e.message);}
+try{await scanAndSave(site);done++;}
+catch(e){failed.push(site+" — "+e.message);}
 }
 btn.disabled=false;btn.textContent="🔁 SCAN ALL WEBSITES NOW";
 await openSoc();
@@ -563,6 +593,7 @@ line("Prepared by: STONE SECURITY - Your Virtual SOC Analyst");
 line("Account: "+(USER?USER.email:""));y+=4;
 line("EXECUTIVE SUMMARY",13,true);
 line("Threat level: "+(SOC.threat||"NO DATA"),11,true);
+line("Auto Daily Scanning: "+(autoScanOn()?"ON":"OFF"));
 line("Websites monitored: "+SOC.latest.length);
 line("Average security score: "+SOC.avg+"/100");
 line("Scans this month: "+SOC.scansMonth);
