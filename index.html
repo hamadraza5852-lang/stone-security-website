@@ -89,6 +89,9 @@ textarea{font-size:11px;height:140px;white-space:pre}
 .threat{margin:12px 15px;border-radius:16px;padding:18px;text-align:center;color:#fff}
 .threat b{font-size:30px;letter-spacing:2px;display:block}
 .threat span{font-size:14px;line-height:1.6}
+.trend{display:flex;align-items:flex-end;gap:6px;height:130px;margin-top:14px}
+.trendCol{flex:1;text-align:center;font-size:11px;color:#cbd5e1}
+.trendBar{border-radius:6px 6px 0 0;margin:4px auto 0;width:82%}
 </style></head><body>
 
 <div id="page1">
@@ -176,6 +179,7 @@ textarea{font-size:11px;height:140px;white-space:pre}
 <div id="socThreat"></div>
 <div id="socTasks"></div>
 <div id="socStats"></div>
+<div id="socTrend"></div>
 <div id="socAction"></div>
 <div id="socSites"></div>
 <div id="socIncidents"></div>
@@ -431,7 +435,7 @@ localStorage.setItem("stone_resolved_incidents",JSON.stringify(s));
 openSoc();}
 async function openSoc(){showPage("pageSoc");showAutoBtn();$("socMsg").textContent="⏳ Loading SOC data...";
 $("socThreat").innerHTML="";$("socTasks").innerHTML="";
-$("socStats").innerHTML="";$("socAction").innerHTML="";$("socSites").innerHTML="";$("socIncidents").innerHTML="";
+$("socStats").innerHTML="";$("socTrend").innerHTML="";$("socAction").innerHTML="";$("socSites").innerHTML="";$("socIncidents").innerHTML="";
 var r=await sb.from("reports").select("*").order("created_at",{ascending:false}).limit(100);
 if(r.error){$("socMsg").textContent="⚠️ "+r.error.message;return;}
 var alerts=[];
@@ -467,6 +471,13 @@ if(!bySite[x.website])bySite[x.website]={first:x.score,last:x.score};
 else bySite[x.website].last=x.score;});
 var changes=Object.keys(bySite).map(function(w){
 return{website:w,first:bySite[w].first,last:bySite[w].last};});
+var trend=[],dayNames=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+for(var d=6;d>=0;d--){
+var day=new Date(now.getFullYear(),now.getMonth(),now.getDate()-d);
+var next=new Date(day.getTime()+86400000);
+var rows=r.data.filter(function(x){var t=new Date(x.created_at);return t>=day&&t<next;});
+var score=rows.length?Math.round(rows.reduce(function(s,x){return s+(x.score||0);},0)/rows.length):null;
+trend.push({label:dayNames[day.getDay()],date:day,score:score});}
 var actionMap={};
 latest.forEach(function(x){
 (x.checks||[]).forEach(function(c){
@@ -505,7 +516,7 @@ if(wrong>0)tasks.push("🔐 Check "+wrong+" wrong password tries. Change the adm
 if(latest.length&&!tasks.length)tasks.push("✅ All clear today. No task pending.");
 if(!latest.length)tasks.push("🌐 Scan your first website to start SOC monitoring.");
 SOC={reports:r.data,monthReports:monthReports,alerts:alerts,monthAlerts:monthAlerts,
-latest:latest,avg:avg,risks:risks,wrong:wrong,changes:changes,
+latest:latest,avg:avg,risks:risks,wrong:wrong,changes:changes,trend:trend,
 scansMonth:scansMonth,actions:actions,openMonth:openMonth,threat:threat,tasks:tasks,overdue:overdue};
 $("socMsg").textContent="";
 $("socThreat").innerHTML='<div class="threat" style="background:'+threatColor+'">'+
@@ -525,6 +536,14 @@ changes.map(function(c){
 return "🌐 "+c.website+"<br>"+c.first+" → "+c.last+
 (c.last>c.first?" ✅ Improved":c.last<c.first?" ⚠️ Went down":" ➡️ No change");
 }).join("<br><br>")+"</div>":"");
+$("socTrend").innerHTML='<div class="hist"><b>📈 7-DAY SCORE TREND</b>'+
+'<div class="trend">'+trend.map(function(t){
+var h=t.score===null?4:Math.max(8,Math.round(t.score*0.95));
+var col=t.score===null?"#334155":t.score>=80?"#22c55e":t.score>=50?"#facc15":"#ef4444";
+return '<div class="trendCol">'+(t.score===null?"-":t.score)+
+'<div class="trendBar" style="height:'+h+'px;background:'+col+'"></div>'+
+t.label+"<br>"+t.date.getDate()+"</div>";}).join("")+"</div>"+
+"<br>🟢 80+ Good &nbsp; 🟡 50-79 Medium &nbsp; 🔴 Below 50 Danger</div>";
 $("socAction").innerHTML='<div class="hist"><b>🎯 SOC ANALYST ACTION PLAN</b><br>'+
 (actions.length?actions.slice(0,7).map(function(x,i){
 return (x.priority===1?"🔴 ":x.priority===2?"🟠 ":"🟡 ")+
@@ -596,6 +615,8 @@ line("Threat level: "+(SOC.threat||"NO DATA"),11,true);
 line("Auto Daily Scanning: "+(autoScanOn()?"ON":"OFF"));
 line("Websites monitored: "+SOC.latest.length);
 line("Average security score: "+SOC.avg+"/100");
+line("7-day score trend: "+(SOC.trend||[]).map(function(t){
+return t.label+" "+(t.score===null?"-":t.score);}).join(" | "));
 line("Scans this month: "+SOC.scansMonth);
 (SOC.changes||[]).forEach(function(c){
 line(c.website.slice(0,55)+" : "+c.first+" to "+c.last);});
