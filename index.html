@@ -248,7 +248,7 @@ var SERVER_URL="https://stone-security-server.vercel.app/check";
 var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 var USER=null,LAST=null,ACCESS_OK=false,ADMIN_ROWS=[],REPORT_ROWS=[],SOC=null,AUTO_RUNNING=false;
-var PLATFORMS=["WordPress","cPanel","Vercel","Netlify","GitHub Pages","Shopify","Wix","Blogger","HestiaCP","aaPanel","Webmin","ISPConfig","CloudPanel","RunCloud","React","Next.js","Vue.js","Nuxt.js","Angular","Svelte","SvelteKit","Astro","Laravel","Django","Flask","Ruby on Rails","Express.js","NestJS","ASP.NET Core","Other"];
+var PLATFORMS=["WordPress","cPanel","Vercel","Netlify","GitHub Pages","【entity-Shopify¦canonical_name=Shopify】","【entity-Wix¦canonical_name=Wix】","Blogger","HestiaCP","aaPanel","Webmin","ISPConfig","CloudPanel","RunCloud","React","Next.js","Vue.js","Nuxt.js","Angular","Svelte","SvelteKit","Astro","Laravel","Django","Flask","Ruby on Rails","Express.js","NestJS","ASP.NET Core","Other"];
 function $(id){return document.getElementById(id);}
 function isAdmin(){return USER&&USER.email.toLowerCase()===ADMIN_EMAIL;}
 function myKey(name){return name+"_"+(USER?USER.id:"guest");}
@@ -432,14 +432,20 @@ if(/ssl|tls|https|mixed|cookie|cors|wordpress|jquery/.test(n))return 2;
 if(/spf|dkim|dmarc|spoofing|dnssec/.test(n))return 3;
 return 4;}
 function incidentKey(x){return String(x.id||(x.created_at+"|"+x.event+"|"+x.website));}
-function resolvedSet(){try{return JSON.parse(localStorage.getItem(myKey("stone_resolved_incidents"))||"{}");}catch(e){return{};}}
+function resolvedSet(){try{var v=localStorage.getItem(myKey("stone_resolved_incidents"));
+if(v===null){v=localStorage.getItem("stone_resolved_incidents")||"{}";
+localStorage.setItem(myKey("stone_resolved_incidents"),v);}
+return JSON.parse(v);}catch(e){return{};}}
 function isResolved(x){return !!resolvedSet()[incidentKey(x)];}
 function toggleIncident(i){var x=SOC.alerts[i];if(!x)return;
 var s=resolvedSet(),k=incidentKey(x);
 if(s[k])delete s[k];else s[k]=1;
 localStorage.setItem(myKey("stone_resolved_incidents"),JSON.stringify(s));
 openSoc();}
-function notesSet(){try{return JSON.parse(localStorage.getItem(myKey("stone_incident_notes"))||"{}");}catch(e){return{};}}
+function notesSet(){try{var v=localStorage.getItem(myKey("stone_incident_notes"));
+if(v===null){v=localStorage.getItem("stone_incident_notes")||"{}";
+localStorage.setItem(myKey("stone_incident_notes"),v);}
+return JSON.parse(v);}catch(e){return{};}}
 function noteOf(x){return notesSet()[incidentKey(x)]||"";}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function saveNote(i){var x=SOC.alerts[i];if(!x)return;
