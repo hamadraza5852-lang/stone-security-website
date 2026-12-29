@@ -80,6 +80,10 @@ textarea{font-size:11px;height:140px;white-space:pre}
 .offBtn{background:#ef4444;color:#fff}
 .delBtn{width:100%;border:0;border-radius:10px;padding:11px;margin-top:10px;font-weight:bold;font-size:14px;background:#ef4444;color:#fff}
 .pdfPage{width:100%;background:#fff;border-radius:8px;margin:12px 0;display:block}
+.socGrid{display:flex;flex-wrap:wrap;gap:10px;margin:12px 15px}
+.socBox{flex:1 1 42%;background:#14305a;border:1px solid #2a4a7a;border-radius:14px;padding:14px;text-align:center}
+.socBox b{color:#facc15;font-size:26px;display:block}
+.socBox span{color:#cbd5e1;font-size:13px}
 </style></head><body>
 
 <div id="page1">
@@ -91,6 +95,7 @@ textarea{font-size:11px;height:140px;white-space:pre}
 <div id="menuWrap" class="menuWrap hide">
 <button class="btnBig" onclick="showPage('page2')">🔍 SCAN NOW</button>
 <button class="btnBig" onclick="openReports()">📋 MY REPORTS</button>
+<button class="btnBig" onclick="openSoc()">🖥️ SOC DASHBOARD</button>
 <button id="adminBtn" class="btnBig hide" onclick="openAdmin()">👑 ADMIN PANEL</button>
 </div>
 <div id="pluginCard" class="card hide">
@@ -160,6 +165,19 @@ textarea{font-size:11px;height:140px;white-space:pre}
 <div style="padding:0 15px"><button class="btnBack" onclick="goHome()">← BACK</button></div>
 </div>
 
+<div id="pageSoc" class="hide">
+<div class="top"><h1 style="font-size:22px">🛡️ STONE SECURITY</h1><p>🖥️ SOC Dashboard</p></div>
+<p id="socMsg" class="msg"></p>
+<div id="socStats"></div>
+<div id="socSites"></div>
+<div id="socIncidents"></div>
+<div style="padding:0 15px">
+<button class="btnBig" onclick="openMonthly()">📄 OPEN MONTHLY SOC REPORT</button>
+<button class="btnBack" onclick="shareMonthly()">📤 SHARE MONTHLY REPORT</button>
+<button class="btnBack" onclick="saveMonthly()">⬇️ DOWNLOAD MONTHLY REPORT</button>
+<button class="btnBack" onclick="goHome()">← BACK</button>
+</div></div>
+
 <div id="pageAdmin" class="hide">
 <div class="top"><h1 style="font-size:22px">🛡️ STONE SECURITY</h1><p>👑 Admin Panel</p></div>
 <p id="adminMsg" class="msg"></p><div id="adminList"></div>
@@ -198,9 +216,9 @@ textarea{font-size:11px;height:140px;white-space:pre}
 <div id="pagePdf" class="hide">
 <div class="top"><h1 style="font-size:22px">📄 PDF REPORT</h1><p>👇 Scroll down to see all pages</p></div>
 <div style="padding:0 15px"><p id="pdfMsg" class="msg"></p><div id="pdfPages"></div>
-<button class="btnBig" onclick="sharePDF()">📤 SHARE PDF</button>
-<button class="btnBack" onclick="savePDF()">⬇️ DOWNLOAD PDF</button>
-<button class="btnBack" onclick="showPage('page2')">← BACK TO REPORT</button>
+<button class="btnBig" id="pdfShareBtn" onclick="sharePDF()">📤 SHARE PDF</button>
+<button class="btnBack" id="pdfSaveBtn" onclick="savePDF()">⬇️ DOWNLOAD PDF</button>
+<button class="btnBack" id="pdfBackBtn" onclick="showPage('page2')">← BACK</button>
 </div></div>
 
 <script>
@@ -210,11 +228,11 @@ var ADMIN_EMAIL="hamadraza5852+stone@gmail.com";
 var SERVER_URL="https://stone-security-server.vercel.app/check";
 var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-var USER=null,LAST=null,ACCESS_OK=false,ADMIN_ROWS=[],REPORT_ROWS=[];
+var USER=null,LAST=null,ACCESS_OK=false,ADMIN_ROWS=[],REPORT_ROWS=[],SOC=null;
 var PLATFORMS=["WordPress","cPanel","Vercel","Netlify","GitHub Pages","Shopify","Wix","Blogger","HestiaCP","aaPanel","Webmin","ISPConfig","CloudPanel","RunCloud","React","Next.js","Vue.js","Nuxt.js","Angular","Svelte","SvelteKit","Astro","Laravel","Django","Flask","Ruby on Rails","Express.js","NestJS","ASP.NET Core","Other"];
 function $(id){return document.getElementById(id);}
 function isAdmin(){return USER&&USER.email.toLowerCase()===ADMIN_EMAIL;}
-var PAGES=["page1","pageSignup","pageLogin","pageProfile","pageReports","pageAdmin","page2","pagePdf"];
+var PAGES=["page1","pageSignup","pageLogin","pageProfile","pageReports","pageSoc","pageAdmin","page2","pagePdf"];
 function showPage(id){PAGES.forEach(function(p){$(p).classList.add("hide");});$(id).classList.remove("hide");document.body.style.background=id==="pageProfile"?"#fff":"#0a1e3a";window.scrollTo(0,0);}
 function goHome(){showPage("page1");}
 function eye(id,b){var i=$(id);i.type=i.type==="password"?"text":"password";b.textContent=i.type==="password"?"👁️":"🙈";}
@@ -337,6 +355,137 @@ if(!confirm("🗑️ Delete this report?\n🌐 "+x.website))return;
 var r=await sb.from("reports").delete().eq("id",x.id);
 if(r.error){alert("⚠️ "+r.error.message);return;}
 alert("✅ Report deleted.");openReports();}
+function severity(ev){var e=String(ev||"").toLowerCase();
+if(e.indexOf("wrong")>-1)return"🔴 Critical";
+if(e.indexOf("admin")>-1)return"🟠 High";
+if(e.indexOf("down")>-1)return"🔴 Critical";
+return"🟡 Medium";}
+async function openSoc(){showPage("pageSoc");$("socMsg").textContent="⏳ Loading SOC data...";
+$("socStats").innerHTML="";$("socSites").innerHTML="";$("socIncidents").innerHTML="";
+var r=await sb.from("reports").select("*").order("created_at",{ascending:false}).limit(100);
+if(r.error){$("socMsg").textContent="⚠️ "+r.error.message;return;}
+var alerts=[];
+try{var a=await sb.from("alerts").select("*").order("created_at",{ascending:false}).limit(50);
+if(!a.error&&a.data)alerts=a.data;}catch(e){}
+var now=new Date(),monthStart=new Date(now.getFullYear(),now.getMonth(),1);
+var monthReports=r.data.filter(function(x){return new Date(x.created_at)>=monthStart;});
+var monthAlerts=alerts.filter(function(x){return new Date(x.created_at)>=monthStart;});
+var sites={},latest=[];
+r.data.forEach(function(x){if(!sites[x.website]){sites[x.website]=x;latest.push(x);}});
+var avg=latest.length?Math.round(latest.reduce(function(s,x){return s+(x.score||0);},0)/latest.length):0;
+var risks=latest.reduce(function(s,x){return s+(x.risk_count||0);},0);
+var wrong=monthAlerts.filter(function(x){return /wrong/i.test(x.event||"");}).length;
+var first=monthReports.length?monthReports[monthReports.length-1].score:null;
+var lastScore=monthReports.length?monthReports[0].score:null;
+SOC={reports:r.data,monthReports:monthReports,alerts:alerts,monthAlerts:monthAlerts,
+latest:latest,avg:avg,risks:risks,wrong:wrong,first:first,lastScore:lastScore};
+$("socMsg").textContent="";
+$("socStats").innerHTML='<div class="socGrid">'+
+'<div class="socBox"><b>'+latest.length+'</b><span>🌐 Websites Monitored</span></div>'+
+'<div class="socBox"><b>'+avg+'/100</b><span>📊 Average Security Score</span></div>'+
+'<div class="socBox"><b>'+monthReports.length+'</b><span>🔍 Scans This Month</span></div>'+
+'<div class="socBox"><b>'+risks+'</b><span>⚠️ Open Risks (latest scan)</span></div>'+
+'<div class="socBox"><b>'+monthAlerts.length+'</b><span>🚨 Incidents This Month</span></div>'+
+'<div class="socBox"><b>'+wrong+'</b><span>🔐 Wrong Password Tries</span></div>'+
+"</div>"+
+(first!==null?'<div class="hist"><b>📈 SCORE THIS MONTH</b><br>'+first+" → "+lastScore+
+(lastScore>first?" ✅ Behtar hua":lastScore<first?" ⚠️ Neeche gaya":" ➡️ Waisa hi hai")+"</div>":"");
+$("socSites").innerHTML='<div class="hist"><b>🌐 WEBSITES</b><br>'+
+(latest.length?latest.map(function(x){
+return (x.score>=80?"🟢 ":x.score>=50?"🟠 ":"🔴 ")+x.website+"<br>📊 Score: "+x.score+"/100 | 🏆 "+x.grade+
+" | ⚠️ Risk: "+x.risk_count+"<br>📅 Last scan: "+new Date(x.created_at).toLocaleString();
+}).join("<br><br>"):"📭 Pehle ek scan karo, phir yahan data aayega.")+"</div>";
+$("socIncidents").innerHTML='<div class="hist"><b>🚨 RECENT INCIDENTS</b><br>'+
+(alerts.length?alerts.slice(0,10).map(function(x){
+return severity(x.event)+" — "+(x.event||"Alert")+"<br>🌐 "+(x.website||"")+
+(x.detail?"<br>"+x.detail:"")+"<br>📅 "+new Date(x.created_at).toLocaleString();
+}).join("<br><br>"):"✅ No incident yet. Connect Website se alert aayenge to yahan dikhenge.")+"</div>";}
+function makeMonthlyPDF(){
+if(!SOC)return null;
+var doc=new window.jspdf.jsPDF(),page=1,y=48;
+function head(){doc.setFillColor(10,30,58);doc.rect(0,0,210,30,"F");
+doc.setTextColor(255,255,255);doc.setFontSize(20);doc.text("STONE SECURITY",12,14);
+doc.setFontSize(10);doc.setTextColor(250,204,21);doc.text("SECURE | DETECT | PROTECT",12,21);
+doc.setTextColor(255,255,255);doc.setFontSize(9);doc.text("Monthly SOC Report",140,14);
+doc.setDrawColor(250,204,21);doc.setLineWidth(1.2);doc.circle(192,15,11,"S");
+doc.setLineWidth(.4);doc.circle(192,15,9,"S");
+doc.setTextColor(250,204,21);doc.setFontSize(11);doc.text("SS",192,15.5,{align:"center"});
+doc.setFontSize(4.5);doc.text("STONE",192,20,{align:"center"});
+doc.setFillColor(10,30,58);doc.rect(0,282,210,15,"F");
+doc.setTextColor(255,255,255);doc.setFontSize(9);doc.text("STONE SECURITY",12,291);doc.text("Page "+page,188,291);}
+function need(h){if(y+h>272){doc.addPage();page++;head();y=48;}}
+function line(t,size,bold){need(8);doc.setFontSize(size||10);
+doc.setFont(undefined,bold?"bold":"normal");
+doc.setTextColor(15,23,42);doc.text(String(t).slice(0,92),12,y);y+=7;}
+head();
+var months=["January","February","March","April","May","June","July","August","September","October","November","December"];
+var now=new Date();
+doc.setTextColor(10,30,58);doc.setFontSize(16);doc.setFont(undefined,"bold");
+doc.text("Monthly SOC Report",12,44);y=54;
+line("Month: "+months[now.getMonth()]+" "+now.getFullYear(),11,true);
+line("Prepared by: STONE SECURITY - Your Virtual SOC Analyst");
+line("Account: "+(USER?USER.email:""));y+=4;
+line("EXECUTIVE SUMMARY",13,true);
+line("Websites monitored: "+SOC.latest.length);
+line("Average security score: "+SOC.avg+"/100");
+line("Scans this month: "+SOC.monthReports.length);
+if(SOC.first!==null)line("Score this month: "+SOC.first+" to "+SOC.lastScore);
+line("Open risks (latest scan): "+SOC.risks);
+line("Incidents this month: "+SOC.monthAlerts.length);
+line("Wrong password tries: "+SOC.wrong);y+=4;
+line("WEBSITES",13,true);
+if(!SOC.latest.length)line("No scan yet this month.");
+SOC.latest.forEach(function(x){
+line(x.website.slice(0,70),10,true);
+line("Score: "+x.score+"/100   Grade: "+x.grade+"   Secure: "+x.secure_count+"   Risk: "+x.risk_count);
+line("Last scan: "+new Date(x.created_at).toLocaleString());y+=2;});
+y+=2;line("INCIDENTS THIS MONTH",13,true);
+if(!SOC.monthAlerts.length)line("No incident recorded this month.");
+SOC.monthAlerts.slice(0,20).forEach(function(x){
+line(severity(x.event).replace(/[^\x00-\x7F]/g,"")+" - "+(x.event||"Alert"),10,true);
+line((x.website||"")+"   "+new Date(x.created_at).toLocaleString());
+if(x.detail)line(String(x.detail).slice(0,90));y+=2;});
+y+=2;line("RECOMMENDED ACTIONS",13,true);
+var top=[];
+SOC.latest.forEach(function(x){
+(x.checks||[]).forEach(function(c){
+if(Array.isArray(c)&&c[1]==="RISK"&&top.indexOf(c[0])<0)top.push(c[0]);});});
+if(!top.length)line("No open risk. Keep monthly scanning ON.");
+top.slice(0,10).forEach(function(t,i){
+var lines=doc.splitTextToSize((i+1)+". "+t.replace(/^\s*\d+\s*[.)-]?\s*/,"")+" - FIX: "+fixFor(t),186);
+need(lines.length*5+3);doc.setFontSize(9.5);doc.setFont(undefined,"normal");
+doc.text(lines,12,y);y+=lines.length*5+3;});
+return doc.output("blob");}
+async function openMonthly(){
+if(!SOC){await openSoc();}
+var blob=makeMonthlyPDF();if(!blob){alert("🖥️ Pehle SOC Dashboard kholo.");return;}
+showPage("pagePdf");
+$("pdfShareBtn").setAttribute("onclick","shareMonthly()");
+$("pdfSaveBtn").setAttribute("onclick","saveMonthly()");
+$("pdfBackBtn").setAttribute("onclick","showPage('pageSoc')");
+$("pdfMsg").textContent="⏳ Monthly report khul raha hai...";$("pdfPages").innerHTML="";
+try{var data=await blob.arrayBuffer();
+var pdf=await pdfjsLib.getDocument({data:new Uint8Array(data)}).promise;
+for(var i=1;i<=pdf.numPages;i++){var pg=await pdf.getPage(i);
+var vp=pg.getViewport({scale:1.6});var c=document.createElement("canvas");
+c.className="pdfPage";c.width=vp.width;c.height=vp.height;
+await pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;
+$("pdfPages").appendChild(c);}
+$("pdfMsg").textContent="✅ Monthly SOC Report ready. Neeche scroll karo.";
+}catch(e){$("pdfMsg").textContent="⚠️ "+e.message;}}
+async function shareMonthly(){
+if(!SOC){await openSoc();}
+var blob=makeMonthlyPDF();if(!blob)return;
+var file=new File([blob],"STONE-SECURITY-Monthly-SOC-Report.pdf",{type:"application/pdf"});
+if(navigator.canShare&&navigator.canShare({files:[file]})){
+try{await navigator.share({files:[file],title:"STONE SECURITY Monthly SOC Report"});return;}
+catch(e){if(e.name==="AbortError")return;}}
+saveMonthly();}
+function saveMonthly(){
+var blob=makeMonthlyPDF();if(!blob){alert("🖥️ Pehle SOC Dashboard kholo.");return;}
+var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+a.download="STONE-SECURITY-Monthly-SOC-Report.pdf";
+document.body.appendChild(a);a.click();a.remove();}
 async function openAdmin(){if(!isAdmin())return;
 showPage("pageAdmin");$("adminMsg").textContent="⏳ Loading...";
 await checkAccess();
@@ -586,7 +735,11 @@ doc.setFontSize(8.5);doc.setTextColor(146,64,14);doc.text(lines,14,y);
 y+=lines.length*4.5+4;});
 return doc.output("blob");}
 async function openPDF(){if(!LAST){alert("🔍 Run a check first.");return;}
-showPage("pagePdf");$("pdfMsg").textContent="⏳ PDF khul raha hai...";$("pdfPages").innerHTML="";
+showPage("pagePdf");
+$("pdfShareBtn").setAttribute("onclick","sharePDF()");
+$("pdfSaveBtn").setAttribute("onclick","savePDF()");
+$("pdfBackBtn").setAttribute("onclick","showPage('page2')");
+$("pdfMsg").textContent="⏳ PDF khul raha hai...";$("pdfPages").innerHTML="";
 try{var data=await makePDF().arrayBuffer();
 var pdf=await pdfjsLib.getDocument({data:new Uint8Array(data)}).promise;
 for(var i=1;i<=pdf.numPages;i++){var pg=await pdf.getPage(i);
