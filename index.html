@@ -94,6 +94,8 @@ textarea{font-size:11px;height:140px;white-space:pre}
 .trend{display:flex;align-items:flex-end;gap:6px;height:130px;margin-top:14px}
 .trendCol{flex:1;text-align:center;font-size:11px;color:#cbd5e1}
 .trendBar{border-radius:6px 6px 0 0;margin:4px auto 0;width:82%}
+.barOuter{background:#0f2440;border-radius:10px;height:18px;margin:8px 0 14px;overflow:hidden}
+.barInner{height:100%;border-radius:10px}
 </style></head><body>
 
 <div id="page1">
@@ -181,6 +183,7 @@ textarea{font-size:11px;height:140px;white-space:pre}
 <div id="socThreat"></div>
 <div id="socTasks"></div>
 <div id="socStats"></div>
+<div id="socCompliance"></div>
 <div id="socTrend"></div>
 <div id="socAction"></div>
 <div id="socSites"></div>
@@ -248,6 +251,7 @@ var USER=null,LAST=null,ACCESS_OK=false,ADMIN_ROWS=[],REPORT_ROWS=[],SOC=null,AU
 var PLATFORMS=["WordPress","cPanel","Vercel","Netlify","GitHub Pages","Shopify","Wix","Blogger","HestiaCP","aaPanel","Webmin","ISPConfig","CloudPanel","RunCloud","React","Next.js","Vue.js","Nuxt.js","Angular","Svelte","SvelteKit","Astro","Laravel","Django","Flask","Ruby on Rails","Express.js","NestJS","ASP.NET Core","Other"];
 function $(id){return document.getElementById(id);}
 function isAdmin(){return USER&&USER.email.toLowerCase()===ADMIN_EMAIL;}
+function myKey(name){return name+"_"+(USER?USER.id:"guest");}
 var PAGES=["page1","pageSignup","pageLogin","pageProfile","pageReports","pageSoc","pageAdmin","page2","pagePdf"];
 function showPage(id){PAGES.forEach(function(p){$(p).classList.add("hide");});$(id).classList.remove("hide");document.body.style.background=id==="pageProfile"?"#fff":"#0a1e3a";window.scrollTo(0,0);}
 function goHome(){showPage("page1");}
@@ -275,10 +279,10 @@ else ACCESS_OK=true;
 }catch(e){}
 if(ACCESS_OK)maybeAutoScan();
 }
-function autoScanOn(){return localStorage.getItem("stone_auto_scan")!=="off";}
+function autoScanOn(){return localStorage.getItem(myKey("stone_auto_scan"))!=="off";}
 function showAutoBtn(){var b=$("autoScanBtn");if(b)b.textContent="🔁 AUTO DAILY SCAN: "+(autoScanOn()?"ON ✅":"OFF 🔴");}
 function toggleAutoScan(){
-localStorage.setItem("stone_auto_scan",autoScanOn()?"off":"on");
+localStorage.setItem(myKey("stone_auto_scan"),autoScanOn()?"off":"on");
 showAutoBtn();
 alert(autoScanOn()?"✅ Auto Daily Scan is ON.\nWebsites older than 24 hours will scan automatically when the app opens."
 :"🔴 Auto Daily Scan is OFF.");}
@@ -298,16 +302,16 @@ if(s.error)throw new Error(s.error.message);}
 async function maybeAutoScan(){
 if(!USER||!ACCESS_OK||AUTO_RUNNING||!autoScanOn())return;
 var today=new Date().toDateString();
-if(localStorage.getItem("stone_auto_scan_day")===today)return;
+if(localStorage.getItem(myKey("stone_auto_scan_day"))===today)return;
 AUTO_RUNNING=true;
 try{
-var r=await sb.from("reports").select("website,created_at").order("created_at",{ascending:false}).limit(100);
+var r=await sb.from("reports").select("website,created_at").eq("user_id",USER.id).order("created_at",{ascending:false}).limit(100);
 if(r.error||!r.data){AUTO_RUNNING=false;return;}
 var seen={},due=[];
 r.data.forEach(function(x){
 if(seen[x.website])return;seen[x.website]=1;
 if(Date.now()-new Date(x.created_at)>24*60*60*1000)due.push(x.website);});
-localStorage.setItem("stone_auto_scan_day",today);
+localStorage.setItem(myKey("stone_auto_scan_day"),today);
 if(!due.length){AUTO_RUNNING=false;return;}
 var done=0;
 for(var i=0;i<due.length;i++){
@@ -350,7 +354,7 @@ var r=await sb.auth.signInWithPassword({email:email,password:p});
 if(r.error){$("loginMsg").textContent="⚠️ "+r.error.message;return;}
 USER=r.data.user;localStorage.setItem("stone_has_account","1");refreshHome();goHome();
 }
-async function logout(){await sb.auth.signOut();USER=null;refreshHome();goHome();}
+async function logout(){await sb.auth.signOut();USER=null;SOC=null;refreshHome();goHome();}
 function showPhoto(){if(!USER)return;var s=localStorage.getItem("stone_photo_"+USER.id);
 ["avatarBox","bigAvatar"].forEach(function(id){$(id).innerHTML=s?'<img src="'+s+'">':USER.email.charAt(0).toUpperCase();});}
 function openProfile(){$("profileEmail").textContent="📧 "+USER.email;showPhoto();showPage("pageProfile");}
@@ -401,7 +405,7 @@ async function copyCode(){var b=$("connectCode");b.select();
 try{await navigator.clipboard.writeText(b.value);}catch(e){document.execCommand("copy");}
 $("pluginMsg").textContent="✅ COPIED! Now paste where steps say.";alert("✅ Code copied!");}
 async function openReports(){showPage("pageReports");$("reportsMsg").textContent="⏳ Loading...";
-var r=await sb.from("reports").select("*").order("created_at",{ascending:false}).limit(50);
+var r=await sb.from("reports").select("*").eq("user_id",USER.id).order("created_at",{ascending:false}).limit(50);
 if(r.error){$("reportsMsg").textContent="⚠️ "+r.error.message;return;}
 REPORT_ROWS=r.data;$("reportsMsg").textContent="";
 $("reportsList").innerHTML=r.data.length?r.data.map(function(x,i){
@@ -410,7 +414,7 @@ return '<div class="savedItem"><b>🌐 '+x.website+"</b><br>🏆 Grade: "+x.grad
 :'<p class="small">📭 No saved reports yet.</p>';}
 async function deleteReport(i){var x=REPORT_ROWS[i];
 if(!confirm("🗑️ Delete this report?\n🌐 "+x.website))return;
-var r=await sb.from("reports").delete().eq("id",x.id);
+var r=await sb.from("reports").delete().eq("id",x.id).eq("user_id",USER.id);
 if(r.error){alert("⚠️ "+r.error.message);return;}
 alert("✅ Report deleted.");openReports();}
 function severity(ev,detail){var e=String(ev||"").toLowerCase();
@@ -428,33 +432,34 @@ if(/ssl|tls|https|mixed|cookie|cors|wordpress|jquery/.test(n))return 2;
 if(/spf|dkim|dmarc|spoofing|dnssec/.test(n))return 3;
 return 4;}
 function incidentKey(x){return String(x.id||(x.created_at+"|"+x.event+"|"+x.website));}
-function resolvedSet(){try{return JSON.parse(localStorage.getItem("stone_resolved_incidents")||"{}");}catch(e){return{};}}
+function resolvedSet(){try{return JSON.parse(localStorage.getItem(myKey("stone_resolved_incidents"))||"{}");}catch(e){return{};}}
 function isResolved(x){return !!resolvedSet()[incidentKey(x)];}
 function toggleIncident(i){var x=SOC.alerts[i];if(!x)return;
 var s=resolvedSet(),k=incidentKey(x);
 if(s[k])delete s[k];else s[k]=1;
-localStorage.setItem("stone_resolved_incidents",JSON.stringify(s));
+localStorage.setItem(myKey("stone_resolved_incidents"),JSON.stringify(s));
 openSoc();}
-function notesSet(){try{return JSON.parse(localStorage.getItem("stone_incident_notes")||"{}");}catch(e){return{};}}
+function notesSet(){try{return JSON.parse(localStorage.getItem(myKey("stone_incident_notes"))||"{}");}catch(e){return{};}}
 function noteOf(x){return notesSet()[incidentKey(x)]||"";}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function saveNote(i){var x=SOC.alerts[i];if(!x)return;
 var v=$("note-"+i).value.trim(),s=notesSet(),k=incidentKey(x);
 if(v)s[k]=v;else delete s[k];
-localStorage.setItem("stone_incident_notes",JSON.stringify(s));
+localStorage.setItem(myKey("stone_incident_notes"),JSON.stringify(s));
 alert(v?"✅ Note saved.":"🗑️ Note removed.");openSoc();}
 async function openSoc(){showPage("pageSoc");showAutoBtn();$("socMsg").textContent="⏳ Loading SOC data...";
 $("socThreat").innerHTML="";$("socTasks").innerHTML="";
-$("socStats").innerHTML="";$("socTrend").innerHTML="";$("socAction").innerHTML="";$("socSites").innerHTML="";$("socIncidents").innerHTML="";
-var r=await sb.from("reports").select("*").order("created_at",{ascending:false}).limit(100);
+$("socStats").innerHTML="";$("socCompliance").innerHTML="";$("socTrend").innerHTML="";$("socAction").innerHTML="";$("socSites").innerHTML="";$("socIncidents").innerHTML="";
+var r=await sb.from("reports").select("*").eq("user_id",USER.id).order("created_at",{ascending:false}).limit(100);
 if(r.error){$("socMsg").textContent="⚠️ "+r.error.message;return;}
 var alerts=[];
-try{var a=await sb.from("alerts").select("*").order("created_at",{ascending:false}).limit(50);
+try{var a=await sb.from("alerts").select("*").eq("user_id",USER.id).order("created_at",{ascending:false}).limit(50);
 if(!a.error&&a.data)alerts=a.data;}catch(e){}
 var now=new Date(),monthStart=new Date(now.getFullYear(),now.getMonth(),1);
 var monthReports=r.data.filter(function(x){return new Date(x.created_at)>=monthStart;});
 var monthAlerts=alerts.filter(function(x){return new Date(x.created_at)>=monthStart;});
 var openMonth=monthAlerts.filter(function(x){return !isResolved(x);}).length;
+var resolvedMonth=monthAlerts.length-openMonth;
 var criticalOpen=monthAlerts.filter(function(x){
 return !isResolved(x)&&severity(x.event,x.detail).indexOf("Critical")>-1;}).length;
 var sites={},latest=[];
@@ -507,6 +512,11 @@ x.ageDays=Math.max(0,Math.floor((now-new Date(x.firstSeen))/86400000));
 return x;})
 .sort(function(a,b){return a.priority-b.priority||b.ageDays-a.ageDays||b.count-a.count;});
 var overdue=actions.filter(function(x){return x.ageDays>=30;}).length;
+var sla=monthAlerts.length?Math.round(resolvedMonth/monthAlerts.length*100):100;
+var compliance=latest.length?Math.min(100,Math.round(
+avg*0.6+sla*0.2+(autoScanOn()?10:0)+(overdue?0:10))):0;
+var complianceLabel=compliance>=90?"🏆 EXCELLENT":compliance>=75?"✅ GOOD":
+compliance>=50?"🟠 NEEDS WORK":"🔴 POOR";
 var threat,threatColor,threatNote;
 if(!latest.length){threat="NO DATA";threatColor="#475569";threatNote="Run your first scan to start monitoring.";}
 else if(criticalOpen>0||avg<50){threat="CRITICAL";threatColor="#dc2626";threatNote="Act now. A critical incident is open or the score is very low.";}
@@ -527,7 +537,8 @@ if(latest.length&&!tasks.length)tasks.push("✅ All clear today. No task pending
 if(!latest.length)tasks.push("🌐 Scan your first website to start SOC monitoring.");
 SOC={reports:r.data,monthReports:monthReports,alerts:alerts,monthAlerts:monthAlerts,
 latest:latest,avg:avg,risks:risks,wrong:wrong,changes:changes,trend:trend,
-scansMonth:scansMonth,actions:actions,openMonth:openMonth,threat:threat,tasks:tasks,overdue:overdue};
+scansMonth:scansMonth,actions:actions,openMonth:openMonth,threat:threat,tasks:tasks,overdue:overdue,
+sla:sla,compliance:compliance,complianceLabel:complianceLabel,resolvedMonth:resolvedMonth};
 $("socMsg").textContent="";
 $("socThreat").innerHTML='<div class="threat" style="background:'+threatColor+'">'+
 "<span>🛡️ THREAT LEVEL</span><b>"+threat+"</b><span>"+threatNote+"</span></div>";
@@ -546,6 +557,16 @@ changes.map(function(c){
 return "🌐 "+c.website+"<br>"+c.first+" → "+c.last+
 (c.last>c.first?" ✅ Improved":c.last<c.first?" ⚠️ Went down":" ➡️ No change");
 }).join("<br><br>")+"</div>":"");
+function bar(pct){var col=pct>=90?"#22c55e":pct>=75?"#84cc16":pct>=50?"#facc15":"#ef4444";
+return '<div class="barOuter"><div class="barInner" style="width:'+pct+'%;background:'+col+'"></div></div>';}
+$("socCompliance").innerHTML='<div class="hist"><b>🏆 COMPLIANCE + SLA</b><br>'+
+"🏆 Compliance Score: <b>"+compliance+"%</b> "+complianceLabel+bar(compliance)+
+"⏱️ SLA Score: <b>"+sla+"%</b> (Target: 95%) "+
+(sla>=95?"✅ SLA MET":"⚠️ SLA NOT MET")+bar(sla)+
+"🚨 Incidents this month: "+monthAlerts.length+
+" | ✅ Resolved: "+resolvedMonth+" | 🔴 Open: "+openMonth+"<br>"+
+"🔁 Auto Daily Scanning: "+(autoScanOn()?"ON ✅":"OFF 🔴")+"<br>"+
+"⏳ Overdue risks: "+overdue+(overdue?" 🔴":" ✅")+"</div>";
 $("socTrend").innerHTML='<div class="hist"><b>📈 7-DAY SCORE TREND</b>'+
 '<div class="trend">'+trend.map(function(t){
 var h=t.score===null?4:Math.max(8,Math.round(t.score*0.95));
@@ -625,6 +646,8 @@ line("Prepared by: STONE SECURITY - Your Virtual SOC Analyst");
 line("Account: "+(USER?USER.email:""));y+=4;
 line("EXECUTIVE SUMMARY",13,true);
 line("Threat level: "+(SOC.threat||"NO DATA"),11,true);
+line("Compliance score: "+(SOC.compliance||0)+"%",11,true);
+line("SLA score: "+(SOC.sla||0)+"% (Target: 95%) - "+((SOC.sla||0)>=95?"SLA MET":"SLA NOT MET"),11,true);
 line("Auto Daily Scanning: "+(autoScanOn()?"ON":"OFF"));
 line("Websites monitored: "+SOC.latest.length);
 line("Average security score: "+SOC.avg+"/100");
@@ -636,6 +659,7 @@ line(c.website.slice(0,55)+" : "+c.first+" to "+c.last);});
 line("Open risks (latest scan): "+SOC.risks);
 line("Overdue risks (open 30+ days): "+(SOC.overdue||0));
 line("Incidents this month: "+SOC.monthAlerts.length);
+line("Resolved incidents: "+(SOC.resolvedMonth||0));
 line("Open incidents: "+SOC.openMonth);
 line("Wrong password tries: "+SOC.wrong);y+=4;
 line("WEBSITES",13,true);
@@ -833,7 +857,7 @@ var list=Object.keys(found).sort();
 $("exSub").innerHTML="<b>🔎 SUBDOMAINS: "+list.length+"</b><br>"+
 (list.length?list.slice(0,30).map(function(s){return"🌐 "+s;}).join("<br>")
 :"⚠️ No subdomain found.");
-var h=await sb.from("reports").select("score,grade,created_at").eq("website",LAST.url).order("created_at",{ascending:false}).limit(6);
+var h=await sb.from("reports").select("score,grade,created_at").eq("user_id",USER.id).eq("website",LAST.url).order("created_at",{ascending:false}).limit(6);
 if(h.data&&h.data.length>1)$("exHist").innerHTML='<div class="hist"><b>📊 SCORE HISTORY</b><br>'+
 h.data.map(function(x){return fmtDate(x.created_at)+" — "+x.score+"/100 ("+x.grade+")";}).join("<br>")+"</div>";}
 async function checkSite(){
