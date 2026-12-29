@@ -20,6 +20,8 @@ body{margin:0;background:#0a1e3a;color:#fff;padding-bottom:40px}
 .btn,.btnBig{background:#facc15;color:#0a1e3a;border:0;padding:15px;border-radius:14px;font-size:17px;font-weight:bold}
 .btnBig{width:100%;margin-top:12px}
 .btnBack{background:#0f2440;color:#fff;border:0;width:100%;padding:13px;border-radius:14px;font-size:16px;font-weight:bold;margin-top:10px}
+.backTop{position:absolute;top:14px;left:14px;width:44px;height:44px;border-radius:50%;border:2px solid #facc15;background:#0f2440;color:#facc15;font-size:24px;font-weight:bold;z-index:50;display:flex;align-items:center;justify-content:center;padding:0}
+.pageWrap{position:relative}
 .label{color:#facc15;font-weight:bold;text-align:left;margin:14px 0 8px 2px}
 input,select,textarea{width:100%;padding:14px;border-radius:12px;border:0;background:#2a3f5f;color:#fff;font-size:16px;outline:none}
 textarea{font-size:11px;height:140px;white-space:pre}
@@ -29,8 +31,8 @@ textarea{font-size:11px;height:140px;white-space:pre}
 .eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:21px;padding:8px;z-index:2}
 .msg{color:#facc15;text-align:center;line-height:1.6;min-height:22px;font-weight:bold}
 .small{font-size:13px;color:#94a3b8;text-align:center;line-height:1.7;padding:8px}
-#pwRules{font-size:18px;font-weight:bold;color:#f87171;text-align:left;line-height:1.9;margin-top:10px}
-#pwRules .ok{color:#22c55e}
+#pwRules,#loginPwRules{font-size:18px;font-weight:bold;color:#f87171;text-align:left;line-height:1.9;margin-top:10px}
+#pwRules .ok,#loginPwRules .ok{color:#22c55e}
 .consent{display:flex;gap:10px;text-align:left;font-size:13px;color:#cbd5e1;margin:14px 0;line-height:1.5}
 .consent input{width:22px;height:22px;flex:0 0 22px}
 .headBar{display:flex;justify-content:space-between;align-items:center;padding:16px 18px 4px}
@@ -124,7 +126,8 @@ textarea{font-size:11px;height:140px;white-space:pre}
 <p class="small">🛡️ STONE SECURITY • Scan only websites you own or have permission to test.</p>
 </div>
 
-<div id="pageSignup" class="hide">
+<div id="pageSignup" class="hide pageWrap">
+<button class="backTop" onclick="goHome()">←</button>
 <div class="top"><h1 style="font-size:22px">🛡️ STONE SECURITY</h1><p>✍️ Create Account</p></div>
 <div style="padding:0 15px">
 <p class="label">📧 EMAIL</p>
@@ -142,14 +145,16 @@ textarea{font-size:11px;height:140px;white-space:pre}
 <button class="btnBack" onclick="goHome()">← BACK</button>
 </div></div>
 
-<div id="pageLogin" class="hide">
+<div id="pageLogin" class="hide pageWrap">
+<button class="backTop" onclick="goHome()">←</button>
 <div class="top"><h1 style="font-size:22px">🛡️ STONE SECURITY</h1><p>🔑 Login</p></div>
 <div style="padding:0 15px">
 <p class="label">📧 EMAIL</p>
 <div class="field"><span class="icon">📧</span><input id="loginEmail" type="email" placeholder="Enter your email"></div>
 <p class="label">🔒 PASSWORD</p>
-<div class="field"><span class="icon">🔒</span><input id="loginPassword" type="password" placeholder="Enter your password">
+<div class="field"><span class="icon">🔒</span><input id="loginPassword" type="password" placeholder="Enter your password" oninput="showLoginPwRules()">
 <button class="eye" onclick="eye('loginPassword',this)">👁️</button></div>
+<div id="loginPwRules"></div>
 <p id="loginMsg" class="msg"></p>
 <button class="btnBig" onclick="doLogin()">🔑 LOGIN</button>
 <button class="btnBack" onclick="goHome()">← BACK</button>
@@ -171,13 +176,15 @@ textarea{font-size:11px;height:140px;white-space:pre}
 <input id="cropZoom" type="range" min="100" max="300" value="100" oninput="drawCrop()">
 </div>
 
-<div id="pageReports" class="hide">
+<div id="pageReports" class="hide pageWrap">
+<button class="backTop" onclick="goHome()">←</button>
 <div class="top"><h1 style="font-size:22px">🛡️ STONE SECURITY</h1><p>📋 My Reports</p></div>
 <p id="reportsMsg" class="msg"></p><div id="reportsList"></div>
 <div style="padding:0 15px"><button class="btnBack" onclick="goHome()">← BACK</button></div>
 </div>
 
-<div id="pageSoc" class="hide">
+<div id="pageSoc" class="hide pageWrap">
+<button class="backTop" onclick="goHome()">←</button>
 <div class="top"><h1 style="font-size:22px">🛡️ STONE SECURITY</h1><p>🖥️ SOC Dashboard</p></div>
 <p id="socMsg" class="msg"></p>
 <div id="socThreat"></div>
@@ -197,13 +204,15 @@ textarea{font-size:11px;height:140px;white-space:pre}
 <button class="btnBack" onclick="goHome()">← BACK</button>
 </div></div>
 
-<div id="pageAdmin" class="hide">
+<div id="pageAdmin" class="hide pageWrap">
+<button class="backTop" onclick="goHome()">←</button>
 <div class="top"><h1 style="font-size:22px">🛡️ STONE SECURITY</h1><p>👑 Admin Panel</p></div>
 <p id="adminMsg" class="msg"></p><div id="adminList"></div>
 <div style="padding:0 15px"><button class="btnBack" onclick="goHome()">← BACK</button></div>
 </div>
 
-<div id="page2" class="hide">
+<div id="page2" class="hide pageWrap">
+<button class="backTop" onclick="goHome()">←</button>
 <div class="top"><h1 style="font-size:22px">🛡️ STONE SECURITY</h1><p>🌐 Website Security Check</p></div>
 <div style="padding:0 15px">
 <p class="label">🌐 WEBSITE</p>
@@ -232,7 +241,8 @@ textarea{font-size:11px;height:140px;white-space:pre}
 <button class="btnBack" onclick="savePDF()">⬇️ DOWNLOAD PDF</button>
 </div></div></div>
 
-<div id="pagePdf" class="hide">
+<div id="pagePdf" class="hide pageWrap">
+<button class="backTop" onclick="document.getElementById('pdfBackBtn').click()">←</button>
 <div class="top"><h1 style="font-size:22px">📄 PDF REPORT</h1><p>👇 Scroll down to see all pages</p></div>
 <div style="padding:0 15px"><p id="pdfMsg" class="msg"></p><div id="pdfPages"></div>
 <button class="btnBig" id="pdfShareBtn" onclick="sharePDF()">📤 SHARE PDF</button>
@@ -248,7 +258,7 @@ var SERVER_URL="https://stone-security-server.vercel.app/check";
 var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 var USER=null,LAST=null,ACCESS_OK=false,ADMIN_ROWS=[],REPORT_ROWS=[],SOC=null,AUTO_RUNNING=false;
-var PLATFORMS=["WordPress","cPanel","Vercel","Netlify","GitHub Pages","【entity-Shopify¦canonical_name=Shopify】","【entity-Wix¦canonical_name=Wix】","Blogger","HestiaCP","aaPanel","Webmin","ISPConfig","CloudPanel","RunCloud","React","Next.js","Vue.js","Nuxt.js","Angular","Svelte","SvelteKit","Astro","Laravel","Django","Flask","Ruby on Rails","Express.js","NestJS","ASP.NET Core","Other"];
+var PLATFORMS=["WordPress","cPanel","Vercel","Netlify","GitHub Pages","Shopify","Wix","Blogger","HestiaCP","aaPanel","Webmin","ISPConfig","CloudPanel","RunCloud","React","Next.js","Vue.js","Nuxt.js","Angular","Svelte","SvelteKit","Astro","Laravel","Django","Flask","Ruby on Rails","Express.js","NestJS","ASP.NET Core","Other"];
 function $(id){return document.getElementById(id);}
 function isAdmin(){return USER&&USER.email.toLowerCase()===ADMIN_EMAIL;}
 function myKey(name){return name+"_"+(USER?USER.id:"guest");}
@@ -257,9 +267,11 @@ function showPage(id){PAGES.forEach(function(p){$(p).classList.add("hide");});$(
 function goHome(){showPage("page1");}
 function eye(id,b){var i=$(id);i.type=i.type==="password"?"text":"password";b.textContent=i.type==="password"?"👁️":"🙈";}
 function pwProblems(p){var l=[];if(p.length<8)l.push("8+ characters");if(!/[A-Z]/.test(p))l.push("CAPITAL letter");if(!/[a-z]/.test(p))l.push("small letter");if(!/[0-9]/.test(p))l.push("number");if(!/[^A-Za-z0-9]/.test(p))l.push("symbol @ # $ !");return l;}
-function showPwRules(){var p=$("signupPassword").value;
+function pwRulesHtml(p){
 var r=[["8+ characters",p.length>=8],["CAPITAL letter A-Z",/[A-Z]/.test(p)],["small letter a-z",/[a-z]/.test(p)],["number 0-9",/[0-9]/.test(p)],["symbol @ # $ !",/[^A-Za-z0-9]/.test(p)]];
-$("pwRules").innerHTML=r.map(function(x){return '<span class="'+(x[1]?"ok":"")+'">'+(x[1]?"✅ ":"❌ ")+x[0]+"</span>";}).join("<br>");}
+return r.map(function(x){return '<span class="'+(x[1]?"ok":"")+'">'+(x[1]?"✅ ":"❌ ")+x[0]+"</span>";}).join("<br>");}
+function showPwRules(){$("pwRules").innerHTML=pwRulesHtml($("signupPassword").value);}
+function showLoginPwRules(){$("loginPwRules").innerHTML=pwRulesHtml($("loginPassword").value);}
 function fillPlatforms(){["platformSelect","connectPlatform"].forEach(function(id){
 $(id).innerHTML='<option value="">🧩 Select Platform</option>'+PLATFORMS.map(function(p){return '<option value="'+p+'">🧩 '+p+"</option>";}).join("");});}
 async function checkAccess(){
@@ -342,10 +354,10 @@ var r=await sb.auth.signUp({email:email,password:p});
 if(r.error){$("signupMsg").textContent="⚠️ "+r.error.message;return;}
 localStorage.setItem("stone_has_account","1");
 if(r.data.user&&r.data.user.identities&&r.data.user.identities.length===0){
-refreshHome();showPage("pageLogin");
+refreshHome();showPage("pageLogin");showLoginPwRules();
 $("loginMsg").textContent="⚠️ This email is already registered. LOGIN here.";return;}
 if(r.data.session){USER=r.data.session.user;refreshHome();goHome();}
-else{refreshHome();showPage("pageLogin");$("loginMsg").textContent="📧 Account created. Check email, then LOGIN.";}
+else{refreshHome();showPage("pageLogin");showLoginPwRules();$("loginMsg").textContent="📧 Account created. Check email, then LOGIN.";}
 }
 async function doLogin(){
 var email=$("loginEmail").value.trim(),p=$("loginPassword").value;
@@ -994,7 +1006,7 @@ savePDF();}
 function savePDF(){if(!LAST){alert("🔍 Run a check first.");return;}
 var a=document.createElement("a");a.href=URL.createObjectURL(makePDF());
 a.download="STONE-SECURITY-Report.pdf";document.body.appendChild(a);a.click();a.remove();}
-fillPlatforms();showPwRules();refreshHome();
+fillPlatforms();showPwRules();showLoginPwRules();refreshHome();
 sb.auth.getSession().then(function(r){
 USER=r.data.session?r.data.session.user:null;refreshHome();goHome();});
 </script>
