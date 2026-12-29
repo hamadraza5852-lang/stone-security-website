@@ -169,6 +169,7 @@ textarea{font-size:11px;height:140px;white-space:pre}
 <div class="top"><h1 style="font-size:22px">🛡️ STONE SECURITY</h1><p>🖥️ SOC Dashboard</p></div>
 <p id="socMsg" class="msg"></p>
 <div id="socStats"></div>
+<div id="socAction"></div>
 <div id="socSites"></div>
 <div id="socIncidents"></div>
 <div style="padding:0 15px">
@@ -365,8 +366,13 @@ var m=String(detail||"").match(/Risk\s*(\d+)/i);
 var risk=m?parseInt(m[1],10):0;
 return risk>=20?"🔴 Critical":"🟠 High";}
 return"🟡 Medium";}
+function riskPriority(name){var n=name.toLowerCase();
+if(/\.env|git|backup|config|database|private key|api key|debug/.test(n))return 1;
+if(/ssl|tls|https|mixed|cookie|cors|wordpress|jquery/.test(n))return 2;
+if(/spf|dkim|dmarc|spoofing|dnssec/.test(n))return 3;
+return 4;}
 async function openSoc(){showPage("pageSoc");$("socMsg").textContent="⏳ Loading SOC data...";
-$("socStats").innerHTML="";$("socSites").innerHTML="";$("socIncidents").innerHTML="";
+$("socStats").innerHTML="";$("socAction").innerHTML="";$("socSites").innerHTML="";$("socIncidents").innerHTML="";
 var r=await sb.from("reports").select("*").order("created_at",{ascending:false}).limit(100);
 if(r.error){$("socMsg").textContent="⚠️ "+r.error.message;return;}
 var alerts=[];
@@ -393,10 +399,24 @@ monthAlerts.filter(function(x){return /danger|scan/i.test(x.event||"");}).length
 var avg=latest.length?Math.round(latest.reduce(function(s,x){return s+(x.score||0);},0)/latest.length):0;
 var risks=latest.reduce(function(s,x){return s+(x.risk_count||0);},0);
 var wrong=monthAlerts.filter(function(x){return /wrong/i.test(x.event||"");}).length;
-var first=monthReports.length?monthReports[monthReports.length-1].score:null;
-var lastScore=monthReports.length?monthReports[0].score:null;
+var bySite={};
+monthReports.slice().reverse().forEach(function(x){
+if(!bySite[x.website])bySite[x.website]={first:x.score,last:x.score};
+else bySite[x.website].last=x.score;});
+var changes=Object.keys(bySite).map(function(w){
+return{website:w,first:bySite[w].first,last:bySite[w].last};});
+var actionMap={};
+latest.forEach(function(x){
+(x.checks||[]).forEach(function(c){
+if(!Array.isArray(c)||c[1]!=="RISK")return;
+var name=String(c[0]).replace(/^\s*\d+\s*[.)-]?\s*/,"");
+if(!actionMap[name])actionMap[name]={name:name,count:0,priority:riskPriority(name)};
+actionMap[name].count++;});});
+var actions=Object.keys(actionMap).map(function(k){return actionMap[k];})
+.sort(function(a,b){return a.priority-b.priority||b.count-a.count;});
 SOC={reports:r.data,monthReports:monthReports,alerts:alerts,monthAlerts:monthAlerts,
-latest:latest,avg:avg,risks:risks,wrong:wrong,first:first,lastScore:lastScore,scansMonth:scansMonth};
+latest:latest,avg:avg,risks:risks,wrong:wrong,changes:changes,
+scansMonth:scansMonth,actions:actions};
 $("socMsg").textContent="";
 $("socStats").innerHTML='<div class="socGrid">'+
 '<div class="socBox"><b>'+latest.length+'</b><span>🌐 Websites Monitored</span></div>'+
@@ -406,8 +426,17 @@ $("socStats").innerHTML='<div class="socGrid">'+
 '<div class="socBox"><b>'+monthAlerts.length+'</b><span>🚨 Incidents This Month</span></div>'+
 '<div class="socBox"><b>'+wrong+'</b><span>🔐 Wrong Password Tries</span></div>'+
 "</div>"+
-(first!==null?'<div class="hist"><b>📈 SCORE THIS MONTH</b><br>'+first+" → "+lastScore+
-(lastScore>first?" ✅ Behtar hua":lastScore<first?" ⚠️ Neeche gaya":" ➡️ Waisa hi hai")+"</div>":"");
+(changes.length?'<div class="hist"><b>📈 SCORE THIS MONTH</b><br>'+
+changes.map(function(c){
+return "🌐 "+c.website+"<br>"+c.first+" → "+c.last+
+(c.last>c.first?" ✅ Behtar hua":c.last<c.first?" ⚠️ Neeche gaya":" ➡️ Waisa hi hai");
+}).join("<br><br>")+"</div>":"");
+$("socAction").innerHTML='<div class="hist"><b>🎯 SOC ANALYST ACTION PLAN</b><br>'+
+(actions.length?actions.slice(0,7).map(function(x,i){
+return (x.priority===1?"🔴 ":x.priority===2?"🟠 ":"🟡 ")+
+"<b>"+(i+1)+". "+x.name+"</b><br>🌐 "+x.count+" website(s) mein hai"+
+"<br>🔧 FIX: "+fixFor(x.name);
+}).join("<br><br>"):"✅ Koi open risk nahi. Sab theek hai.")+"</div>";
 $("socSites").innerHTML='<div class="hist"><b>🌐 WEBSITES</b><br>'+
 (latest.length?latest.map(function(x){
 return (x.score>=80?"🟢 ":x.score>=50?"🟠 ":"🔴 ")+x.website+"<br>📊 Score: "+x.score+"/100 | 🏆 "+x.grade+
@@ -478,7 +507,8 @@ line("EXECUTIVE SUMMARY",13,true);
 line("Websites monitored: "+SOC.latest.length);
 line("Average security score: "+SOC.avg+"/100");
 line("Scans this month: "+SOC.scansMonth);
-if(SOC.first!==null)line("Score this month: "+SOC.first+" to "+SOC.lastScore);
+(SOC.changes||[]).forEach(function(c){
+line(c.website.slice(0,55)+" : "+c.first+" to "+c.last);});
 line("Open risks (latest scan): "+SOC.risks);
 line("Incidents this month: "+SOC.monthAlerts.length);
 line("Wrong password tries: "+SOC.wrong);y+=4;
@@ -494,14 +524,10 @@ SOC.monthAlerts.slice(0,20).forEach(function(x){
 line(severity(x.event,x.detail).replace(/[^\x00-\x7F]/g,"")+" - "+(x.event||"Alert"),10,true);
 line((x.website||"")+"   "+new Date(x.created_at).toLocaleString());
 if(x.detail)line(String(x.detail).slice(0,90));y+=2;});
-y+=2;line("RECOMMENDED ACTIONS",13,true);
-var top=[];
-SOC.latest.forEach(function(x){
-(x.checks||[]).forEach(function(c){
-if(Array.isArray(c)&&c[1]==="RISK"&&top.indexOf(c[0])<0)top.push(c[0]);});});
-if(!top.length)line("No open risk. Keep monthly scanning ON.");
-top.slice(0,10).forEach(function(t,i){
-var lines=doc.splitTextToSize((i+1)+". "+t.replace(/^\s*\d+\s*[.)-]?\s*/,"")+" - FIX: "+fixFor(t),186);
+y+=2;line("SOC ANALYST ACTION PLAN",13,true);
+if(!SOC.actions||!SOC.actions.length)line("No open risk. Keep monthly scanning ON.");
+(SOC.actions||[]).slice(0,10).forEach(function(x,i){
+var lines=doc.splitTextToSize((i+1)+". "+x.name+" ("+x.count+" website/s) - FIX: "+fixFor(x.name),186);
 need(lines.length*5+3);doc.setFontSize(9.5);doc.setFont(undefined,"normal");
 doc.text(lines,12,y);y+=lines.length*5+3;});
 return doc.output("blob");}
