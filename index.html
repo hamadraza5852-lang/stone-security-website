@@ -399,6 +399,14 @@ if(n.indexOf("https")>-1)return"Install SSL and send http to https.";
 return"Send this line to your developer, get it fixed, then run the check again.";}
 function fmtDate(s){if(!s)return"";var d=new Date(s),m=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 return d.getDate()+" "+m[d.getMonth()]+" "+d.getFullYear();}
+function domainOf(host){
+host=host.replace(/^www\./,"");
+var suffixes=["vercel.app","netlify.app","github.io","gitlab.io","pages.dev","web.app","firebaseapp.com","herokuapp.com","onrender.com","railway.app","fly.dev","surge.sh","myshopify.com","wixsite.com","blogspot.com","azurewebsites.net","cloudfront.net","bitbucket.io","co.uk","org.uk","com.pk","net.pk","org.pk","co.in","com.au","com.br"];
+for(var i=0;i<suffixes.length;i++){var s=suffixes[i];
+if(host===s)return host;
+if(host.endsWith("."+s)){var parts=host.slice(0,-(s.length+1)).split(".");
+return parts[parts.length-1]+"."+s;}}
+var p=host.split(".");return p.length>2?p.slice(-2).join("."):host;}
 function whoText(domain,w){
 if(!w)return"🌐 Domain: "+domain+"\n⚠️ WHOIS details not available.";
 var ev={};(w.events||[]).forEach(function(e){ev[e.eventAction]=e.eventDate;});
@@ -427,25 +435,51 @@ async function dns(name,type){try{
 var r=await fetch("https://dns.google/resolve?name="+encodeURIComponent(name)+"&type="+type);
 var j=await r.json();return(j.Answer||[]).map(function(a){return String(a.data||"").replace(/"/g,"");});
 }catch(e){return[];}}
-async function extras(domain){var html="",start=Date.now();
+async function extras(domain,host){
+var sub=host===domain?"":host.slice(0,-(domain.length+1));
+var whoLines=(LAST.who||"").split("\n").filter(function(l){
+return /Registrar|Created|Expires|DNSSEC|Status/.test(l);});
+$("extra").innerHTML=
+'<div class="hist" id="exUp"><b>⏱️ UPTIME</b><br>⏳ Checking...</div>'+
+'<div class="hist" id="exEmail"><b>📧 EMAIL SECURITY</b><br>⏳ Checking...</div>'+
+'<div class="hist"><b>🌍 DOMAIN</b><br>🌐 Website: '+host+
+"<br>🏠 Main Domain: "+domain+
+"<br>🔎 Subdomain: "+(sub?sub:"No, ye main domain hai")+
+(whoLines.length?"<br>"+whoLines.join("<br>"):"")+"</div>"+
+'<div class="hist" id="exSub"><b>🔎 SUBDOMAINS</b><br>⏳ Checking...</div>'+
+'<div id="exHist"></div>';
+var start=Date.now();
 try{await fetch(LAST.url,{mode:"no-cors",cache:"no-store"});var ms=Date.now()-start;
-html+='<div class="hist"><b>⏱️ UPTIME</b><br>'+(ms>3000?"🟠 UP but SLOW: ":"🟢 Website is UP: ")+ms+" ms</div>";
-}catch(e){html+='<div class="hist"><b>⏱️ UPTIME</b><br>🔴 Website may be DOWN</div>';}
+$("exUp").innerHTML="<b>⏱️ UPTIME</b><br>"+(ms>3000?"🟠 UP but SLOW: ":"🟢 Website is UP: ")+ms+" ms";
+}catch(e){$("exUp").innerHTML="<b>⏱️ UPTIME</b><br>🔴 Website may be DOWN";}
 var res=await Promise.all([dns(domain,"TXT"),dns("_dmarc."+domain,"TXT"),dns(domain,"MX")]);
-html+='<div class="hist"><b>📧 EMAIL SECURITY</b><br>'+
+$("exEmail").innerHTML="<b>📧 EMAIL SECURITY</b><br>"+
 (res[0].some(function(t){return t.toLowerCase().indexOf("v=spf1")===0;})?"✅ SPF ON":"⚠️ SPF MISSING")+"<br>"+
 (res[1].some(function(t){return t.toLowerCase().indexOf("v=dmarc1")===0;})?"✅ DMARC ON":"⚠️ DMARC MISSING")+"<br>"+
-(res[2].length?"✅ MX found":"⚠️ No MX")+"</div>";
-$("extra").innerHTML=html;
-try{var r=await fetch("https://crt.sh/?q="+encodeURIComponent("%."+domain)+"&output=json");
-var j=await r.json(),seen={};
+(res[2].length?"✅ MX found":"⚠️ No MX");
+var found={};
+try{
+var common=["www","mail","api","admin","blog","shop","app","dev","test","staging","portal","webmail","ftp","cpanel","autodiscover","m","beta","support","login","dashboard"];
+var checks=await Promise.all(common.map(async function(c){
+var name=c+"."+domain;
+var a=await dns(name,"A");if(!a.length)a=await dns(name,"CNAME");
+return a.length?name:"";}));
+checks.forEach(function(n){if(n&&n!==host)found[n]=1;});
+}catch(e){}
+try{
+var ctrl=new AbortController();setTimeout(function(){ctrl.abort();},12000);
+var r=await fetch("https://crt.sh/?q="+encodeURIComponent("%."+domain)+"&output=json",{signal:ctrl.signal});
+var j=await r.json();
 j.forEach(function(c){String(c.name_value||"").split("\n").forEach(function(s){
-s=s.trim().toLowerCase().replace(/^\*\./,"");if(s&&s!==domain&&s.endsWith("."+domain))seen[s]=1;});});
-var list=Object.keys(seen).sort();
-$("extra").innerHTML+='<div class="hist"><b>🔎 SUBDOMAINS: '+list.length+"</b><br>"+
-list.slice(0,30).map(function(s){return"🌐 "+s;}).join("<br>")+"</div>";}catch(e){}
+s=s.trim().toLowerCase().replace(/^\*\./,"");
+if(s&&s!==domain&&s.endsWith("."+domain))found[s]=1;});});
+}catch(e){}
+var list=Object.keys(found).sort();
+$("exSub").innerHTML="<b>🔎 SUBDOMAINS: "+list.length+"</b><br>"+
+(list.length?list.slice(0,30).map(function(s){return"🌐 "+s;}).join("<br>")
+:"⚠️ No subdomain found.");
 var h=await sb.from("reports").select("score,grade,created_at").eq("website",LAST.url).order("created_at",{ascending:false}).limit(6);
-if(h.data&&h.data.length>1)$("extra").innerHTML+='<div class="hist"><b>📊 SCORE HISTORY</b><br>'+
+if(h.data&&h.data.length>1)$("exHist").innerHTML='<div class="hist"><b>📊 SCORE HISTORY</b><br>'+
 h.data.map(function(x){return fmtDate(x.created_at)+" — "+x.score+"/100 ("+x.grade+")";}).join("<br>")+"</div>";}
 async function checkSite(){
 await checkAccess();
@@ -468,7 +502,7 @@ if(!$("scanConsent").checked){alert("✋ Confirm you own this website or have pe
 $("scanBtn").disabled=true;$("scanBtn").textContent="⏳ SCANNING...";
 $("scanMsg").textContent="🔍 Running 100 checks...";
 try{
-var domain=host.replace(/^www\./,"").split(".").slice(-2).join(".");
+var domain=domainOf(host);
 var both=await Promise.all([
 fetch(SERVER_URL+"?url="+encodeURIComponent(u.href)+"&consent=1").then(function(r){return r.json();}),
 fetch("https://rdap.org/domain/"+domain).then(function(r){return r.json();}).catch(function(){return null;})]);
@@ -498,7 +532,7 @@ return "<b>⚠️ "+c[0]+"</b>\n🔧 FIX: "+fixFor(c[0]);}).join("\n\n")
 $("reportWrap").classList.remove("hide");$("scanMsg").textContent="";
 var s=await sb.from("reports").insert({user_id:USER.id,website:u.href,grade:grade,score:secure,secure_count:secure,risk_count:risk,checks:checks});
 $("saveMsg").textContent=s.error?"⚠️ Report not saved":"✅ Report saved in MY REPORTS.";
-extras(domain);
+extras(domain,host.replace(/^www\./,""));
 }catch(e){$("scanMsg").textContent="⚠️ "+e.message;}
 $("scanBtn").disabled=false;$("scanBtn").textContent="🔍 SCAN NOW - 100 CHECKS";}
 function makePDF(){
