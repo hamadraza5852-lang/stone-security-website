@@ -55,7 +55,10 @@ textarea{font-size:11px;height:140px;white-space:pre}
 .cropHint{color:#cbd5e1;text-align:center;line-height:1.6;margin-top:18px}
 .cropOverlay input[type=range]{width:290px;margin-top:14px;padding:0}
 #report{background:#000;margin:15px;border-radius:8px;overflow:hidden}
-.repHead{background:#1e3a8a;padding:14px}.repHead b{color:#facc15;font-size:17px}.repHead p{margin:2px 0 0;font-size:12px}
+.repHead{background:#1e3a8a;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.repHead b{color:#facc15;font-size:17px}.repHead p{margin:2px 0 0;font-size:12px}
+.seal{width:58px;height:58px;flex:0 0 58px;border:3px solid #facc15;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#facc15;font-weight:bold;font-size:15px;line-height:1.1;background:#0a1e3a}
+.seal small{font-size:6px;letter-spacing:1px}
 .repMeta,.who{padding:10px 12px;font-size:12px;line-height:1.8;color:#e5e7eb;white-space:pre-line;word-break:break-all}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 12px;font-size:12px;border-bottom:1px solid #1f2937}
 .tag{padding:3px 10px;font-size:10px;font-weight:bold;min-width:62px;text-align:center}
@@ -64,6 +67,10 @@ textarea{font-size:11px;height:140px;white-space:pre}
 .fixBox b{color:#22c55e}
 .savedItem,.hist{background:#14305a;border:1px solid #2a4a7a;border-radius:14px;margin:12px 15px;padding:14px;font-size:14px;line-height:1.7;word-break:break-all}
 .savedItem b,.hist b{color:#facc15}
+.accBtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.accBtns button{flex:1 1 30%;border:0;border-radius:10px;padding:11px 4px;font-weight:bold;font-size:13px;background:#facc15;color:#0a1e3a}
+.accBtns .onBtn{background:#22c55e;color:#fff}
+.accBtns .offBtn{background:#ef4444;color:#fff}
 .pdfPage{width:100%;background:#fff;border-radius:8px;margin:12px 0;display:block}
 </style></head><body>
 
@@ -72,7 +79,7 @@ textarea{font-size:11px;height:140px;white-space:pre}
 <div id="guestTop" class="top"><div style="font-size:64px">🛡️</div><h1>STONE SECURITY</h1><p>Website Security Monitoring &amp; Reports</p><br><span class="pill">🔒 PROFESSIONAL SCANNER</span></div>
 <div class="card"><div style="font-size:64px">🌐</div><h2>Website Security Check</h2>
 <p>100 security checks with a full PDF report.<br>Every check shows ✅ SECURE or ⚠️ RISK, with a clear fix.</p>
-<div id="guestBtns"></div></div>
+<div id="guestBtns"></div><p id="accessMsg" class="msg"></p></div>
 <div id="menuWrap" class="menuWrap hide">
 <button class="btnBig" onclick="showPage('page2')">🔍 SCAN NOW</button>
 <button class="btnBig" onclick="openReports()">📋 MY REPORTS</button>
@@ -165,11 +172,11 @@ textarea{font-size:11px;height:140px;white-space:pre}
 <div id="extra"></div>
 <div id="reportWrap" class="hide">
 <div id="report">
-<div class="repHead"><b>🛡️ STONE SECURITY</b><p>Website Security Report</p></div>
+<div class="repHead"><div><b>🛡️ STONE SECURITY</b><p>Website Security Report</p></div><div class="seal">SS<small>STONE</small></div></div>
 <div class="repMeta" id="repMeta"></div><div id="list1"></div>
-<div class="repHead"><b>🌍 DOMAIN INFORMATION (WHOIS)</b><p>Domain details</p></div>
+<div class="repHead"><div><b>🌍 DOMAIN INFORMATION (WHOIS)</b><p>Domain details</p></div></div>
 <div class="who" id="whoBox"></div>
-<div class="repHead"><b>🔧 HOW TO FIX - ALL RISKS</b><p>Fix every risk below</p></div>
+<div class="repHead"><div><b>🔧 HOW TO FIX - ALL RISKS</b><p>Fix every risk below</p></div></div>
 <div class="fixBox" id="fixBox"></div>
 </div>
 <div style="padding:0 15px"><p id="saveMsg" class="small"></p>
@@ -193,9 +200,10 @@ var ADMIN_EMAIL="hamadraza5852+stone@gmail.com";
 var SERVER_URL="https://stone-security-server.vercel.app/check";
 var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-var USER=null,LAST=null;
-var PLATFORMS=["WordPress","cPanel","Vercel","Netlify","GitHub Pages","【entity-Shopify¦canonical_name=Shopify】","【entity-Wix¦canonical_name=Wix】","Blogger","HestiaCP","aaPanel","Webmin","ISPConfig","CloudPanel","RunCloud","React","Next.js","Vue.js","Nuxt.js","Angular","Svelte","SvelteKit","Astro","Laravel","Django","Flask","Ruby on Rails","Express.js","NestJS","ASP.NET Core","Other"];
+var USER=null,LAST=null,ACCESS_OK=true,ADMIN_ROWS=[];
+var PLATFORMS=["WordPress","cPanel","Vercel","Netlify","GitHub Pages","Shopify","Wix","Blogger","HestiaCP","aaPanel","Webmin","ISPConfig","CloudPanel","RunCloud","React","Next.js","Vue.js","Nuxt.js","Angular","Svelte","SvelteKit","Astro","Laravel","Django","Flask","Ruby on Rails","Express.js","NestJS","ASP.NET Core","Other"];
 function $(id){return document.getElementById(id);}
+function isAdmin(){return USER&&USER.email.toLowerCase()===ADMIN_EMAIL;}
 var PAGES=["page1","pageSignup","pageLogin","pageProfile","pageReports","pageAdmin","page2","pagePdf"];
 function showPage(id){PAGES.forEach(function(p){$(p).classList.add("hide");});$(id).classList.remove("hide");document.body.style.background=id==="pageProfile"?"#fff":"#0a1e3a";window.scrollTo(0,0);}
 function goHome(){showPage("page1");}
@@ -206,13 +214,23 @@ var r=[["8+ characters",p.length>=8],["CAPITAL letter A-Z",/[A-Z]/.test(p)],["sm
 $("pwRules").innerHTML=r.map(function(x){return '<span class="'+(x[1]?"ok":"")+'">'+(x[1]?"✅ ":"❌ ")+x[0]+"</span>";}).join("<br>");}
 function fillPlatforms(){["platformSelect","connectPlatform"].forEach(function(id){
 $(id).innerHTML='<option value="">Select Platform</option>'+PLATFORMS.map(function(p){return '<option value="'+p+'">'+p+"</option>";}).join("");});}
+async function checkAccess(){
+ACCESS_OK=true;$("accessMsg").textContent="";
+if(!USER||isAdmin())return;
+try{
+var r=await sb.from("user_access").select("*").eq("user_id",USER.id).maybeSingle();
+if(!r.data){await sb.from("user_access").insert({user_id:USER.id,email:USER.email});return;}
+if(r.data.is_active===false){ACCESS_OK=false;$("accessMsg").textContent="⛔ Your access is OFF. Contact STONE SECURITY.";}
+else if(r.data.access_until&&new Date(r.data.access_until)<new Date()){
+ACCESS_OK=false;$("accessMsg").textContent="⏳ Your access time is finished. Contact STONE SECURITY.";}
+}catch(e){}
+}
 function refreshHome(){
 var has=localStorage.getItem("stone_has_account")==="1";
 if(USER){$("headBar").classList.remove("hide");$("guestTop").classList.add("hide");
 $("guestBtns").innerHTML="";$("menuWrap").classList.remove("hide");$("pluginCard").classList.remove("hide");
-if(USER.email.toLowerCase()===ADMIN_EMAIL)$("adminBtn").classList.remove("hide");
-else $("adminBtn").classList.add("hide");
-showPhoto();}
+if(isAdmin())$("adminBtn").classList.remove("hide");else $("adminBtn").classList.add("hide");
+showPhoto();checkAccess();}
 else{$("headBar").classList.add("hide");$("guestTop").classList.remove("hide");
 $("menuWrap").classList.add("hide");$("pluginCard").classList.add("hide");
 $("guestBtns").innerHTML=has?'<button class="btn" onclick="showPage(\'pageLogin\')">🔑 LOGIN</button>'
@@ -270,6 +288,7 @@ if(["cPanel","HestiaCP","aaPanel","Webmin","ISPConfig","CloudPanel","RunCloud"].
 if(p==="Django"||p==="Flask")return"py";return"js";}
 function showConnect(){var p=$("connectPlatform").value;
 if(!p||!USER){$("connectBox").classList.add("hide");return;}
+if(!ACCESS_OK){alert("⛔ Your access is OFF or finished.");return;}
 var k=kind(p),uid=USER.id,code,file,steps;
 if(k==="wp"){file="stone-security.php";
 steps="1️⃣ Tap COPY CODE\n2️⃣ WordPress > Plugins > Add New > Upload Plugin\n3️⃣ Or paste it in a plugin file\n✅ Done";
@@ -289,18 +308,46 @@ $("connectBox").classList.remove("hide");}
 async function copyCode(){var b=$("connectCode");b.select();
 try{await navigator.clipboard.writeText(b.value);}catch(e){document.execCommand("copy");}
 $("pluginMsg").textContent="✅ COPIED! Now paste where steps say.";alert("✅ Code copied!");}
-function reportHTML(x){return '<div class="savedItem"><b>🌐 '+x.website+"</b><br>🏆 Grade: "+x.grade+" | 📊 Score: "+x.score+"/100<br>✅ Secure: "+x.secure_count+" | ⚠️ Risk: "+x.risk_count+"<br>📅 "+new Date(x.created_at).toLocaleString()+"</div>";}
 async function openReports(){showPage("pageReports");$("reportsMsg").textContent="⏳ Loading...";
 var r=await sb.from("reports").select("*").order("created_at",{ascending:false}).limit(50);
 if(r.error){$("reportsMsg").textContent="⚠️ "+r.error.message;return;}
 $("reportsMsg").textContent="";
-$("reportsList").innerHTML=r.data.length?r.data.map(reportHTML).join(""):'<p class="small">No saved reports yet.</p>';}
-async function openAdmin(){if(!USER||USER.email.toLowerCase()!==ADMIN_EMAIL)return;
+$("reportsList").innerHTML=r.data.length?r.data.map(function(x){
+return '<div class="savedItem"><b>🌐 '+x.website+"</b><br>🏆 Grade: "+x.grade+" | 📊 Score: "+x.score+"/100<br>✅ Secure: "+x.secure_count+" | ⚠️ Risk: "+x.risk_count+"<br>📅 "+new Date(x.created_at).toLocaleString()+"</div>";}).join("")
+:'<p class="small">No saved reports yet.</p>';}
+async function openAdmin(){if(!isAdmin())return;
 showPage("pageAdmin");$("adminMsg").textContent="⏳ Loading...";
-var r=await sb.from("reports").select("*").order("created_at",{ascending:false}).limit(100);
+var r=await sb.from("user_access").select("*").order("created_at",{ascending:false});
 if(r.error){$("adminMsg").textContent="⚠️ "+r.error.message;return;}
-$("adminMsg").textContent="📋 Total reports: "+r.data.length;
-$("adminList").innerHTML=r.data.length?r.data.map(reportHTML).join(""):'<p class="small">No reports yet.</p>';}
+ADMIN_ROWS=r.data;
+$("adminMsg").textContent="👥 Total users: "+r.data.length;
+$("adminList").innerHTML=r.data.length?r.data.map(function(x,i){
+var until=x.access_until?new Date(x.access_until).toLocaleDateString():"No limit";
+var expired=x.access_until&&new Date(x.access_until)<new Date();
+return '<div class="savedItem"><b>📧 '+(x.email||x.user_id)+"</b><br>"+
+(x.is_active===false?"🔴 Access: OFF":expired?"🟠 Access: TIME FINISHED":"🟢 Access: ON")+
+"<br>⏳ Access until: "+until+
+'<div class="accBtns">'+
+'<button onclick="giveAccess('+i+',1)">+1 Month</button>'+
+'<button onclick="giveAccess('+i+',3)">+3 Months</button>'+
+'<button onclick="giveAccess('+i+',6)">+6 Months</button>'+
+'<button onclick="giveAccess('+i+',12)">+1 Year</button>'+
+'<button onclick="giveAccess('+i+',24)">+2 Years</button>'+
+(x.is_active===false
+?'<button class="onBtn" onclick="toggleAccess('+i+',true)">🟢 TURN ON</button>'
+:'<button class="offBtn" onclick="toggleAccess('+i+',false)">🔴 TURN OFF</button>')+
+"</div></div>";}).join("")
+:'<p class="small">No users yet. Jab koi login karega, yahan aa jayega.</p>';}
+async function giveAccess(i,months){var x=ADMIN_ROWS[i];
+var base=x.access_until&&new Date(x.access_until)>new Date()?new Date(x.access_until):new Date();
+base.setMonth(base.getMonth()+months);
+var r=await sb.from("user_access").update({access_until:base.toISOString(),is_active:true}).eq("user_id",x.user_id);
+if(r.error){alert("⚠️ "+r.error.message);return;}
+alert("✅ Access diya: "+base.toLocaleDateString());openAdmin();}
+async function toggleAccess(i,on){var x=ADMIN_ROWS[i];
+var r=await sb.from("user_access").update({is_active:on}).eq("user_id",x.user_id);
+if(r.error){alert("⚠️ "+r.error.message);return;}
+openAdmin();}
 function fixFor(name){var n=name.toLowerCase();
 if(n.indexOf("hsts")>-1)return"Add this header: Strict-Transport-Security: max-age=31536000";
 if(n.indexOf("x-frame")>-1||n.indexOf("clickjacking")>-1)return"Add this header: X-Frame-Options: SAMEORIGIN";
@@ -381,6 +428,7 @@ var h=await sb.from("reports").select("score,grade,created_at").eq("website",LAS
 if(h.data&&h.data.length>1)$("extra").innerHTML+='<div class="hist"><b>📊 SCORE HISTORY</b><br>'+
 h.data.map(function(x){return fmtDate(x.created_at)+" — "+x.score+"/100 ("+x.grade+")";}).join("<br>")+"</div>";}
 async function checkSite(){
+if(!ACCESS_OK){alert("⛔ Your access is OFF or finished. Contact STONE SECURITY.");return;}
 var t=$("urlInput").value.trim();
 if(!t){alert("🌐 Enter your website.");return;}
 if(!/^https?:\/\//i.test(t))t="https://"+t;
@@ -434,9 +482,13 @@ var doc=new window.jspdf.jsPDF(),page=1,y;
 function head(){doc.setFillColor(10,30,58);doc.rect(0,0,210,30,"F");
 doc.setTextColor(255,255,255);doc.setFontSize(20);doc.text("STONE SECURITY",12,14);
 doc.setFontSize(10);doc.setTextColor(250,204,21);doc.text("SECURE | DETECT | PROTECT",12,21);
-doc.setTextColor(255,255,255);doc.text("Website Security Report",145,14);
+doc.setTextColor(255,255,255);doc.setFontSize(9);doc.text("Website Security Report",112,14);
+doc.setDrawColor(250,204,21);doc.setLineWidth(1.2);doc.circle(192,15,11,"S");
+doc.setLineWidth(.4);doc.circle(192,15,9,"S");
+doc.setTextColor(250,204,21);doc.setFontSize(11);doc.text("SS",192,15.5,{align:"center"});
+doc.setFontSize(4.5);doc.text("STONE",192,20,{align:"center"});
 doc.setFillColor(10,30,58);doc.rect(0,282,210,15,"F");
-doc.setFontSize(9);doc.text("STONE SECURITY",12,291);doc.text("Page "+page,188,291);}
+doc.setTextColor(255,255,255);doc.setFontSize(9);doc.text("STONE SECURITY",12,291);doc.text("Page "+page,188,291);}
 function need(h){if(y+h>272){doc.addPage();page++;head();y=48;}}
 head();doc.setTextColor(10,30,58);doc.setFontSize(15);
 doc.text("Is Your Website Really Secure?",12,44);doc.setFontSize(11);
