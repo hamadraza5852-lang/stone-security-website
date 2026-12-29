@@ -59,7 +59,13 @@ textarea{font-size:11px;height:140px;white-space:pre}
 .repHead b{color:#facc15;font-size:17px}.repHead p{margin:2px 0 0;font-size:12px}
 .seal{width:58px;height:58px;flex:0 0 58px;border:3px solid #facc15;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#facc15;font-weight:bold;font-size:15px;line-height:1.1;background:#0a1e3a}
 .seal small{font-size:6px;letter-spacing:1px}
-.repMeta,.who{padding:10px 12px;font-size:12px;line-height:1.8;color:#e5e7eb;white-space:pre-line;word-break:break-all}
+.repTop{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px}
+.repMeta{font-size:12px;line-height:1.8;color:#e5e7eb;white-space:pre-line;word-break:break-all;flex:1}
+.scoreRing{width:96px;height:96px;flex:0 0 96px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#1f2937}
+.scoreInner{width:76px;height:76px;border-radius:50%;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.scoreInner b{font-size:24px;color:#fff}
+.scoreInner span{font-size:9px;color:#cbd5e1}
+.who{padding:10px 12px;font-size:12px;line-height:1.8;color:#e5e7eb;white-space:pre-line;word-break:break-all}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 12px;font-size:12px;border-bottom:1px solid #1f2937}
 .tag{padding:3px 10px;font-size:10px;font-weight:bold;min-width:62px;text-align:center}
 .SECURE{background:#22c55e}.RISK{background:#ef4444}
@@ -67,10 +73,11 @@ textarea{font-size:11px;height:140px;white-space:pre}
 .fixBox b{color:#22c55e}
 .savedItem,.hist{background:#14305a;border:1px solid #2a4a7a;border-radius:14px;margin:12px 15px;padding:14px;font-size:14px;line-height:1.7;word-break:break-all}
 .savedItem b,.hist b{color:#facc15}
-.accBtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.accBtns button{flex:1 1 30%;border:0;border-radius:10px;padding:11px 4px;font-weight:bold;font-size:13px;background:#facc15;color:#0a1e3a}
-.accBtns .onBtn{background:#22c55e;color:#fff}
-.accBtns .offBtn{background:#ef4444;color:#fff}
+.accSelect{margin-top:10px;background:#facc15;color:#0a1e3a;font-weight:bold}
+.accBtns{display:flex;gap:8px;margin-top:10px}
+.accBtns button{flex:1;border:0;border-radius:10px;padding:11px 4px;font-weight:bold;font-size:13px}
+.onBtn{background:#22c55e;color:#fff}
+.offBtn{background:#ef4444;color:#fff}
 .pdfPage{width:100%;background:#fff;border-radius:8px;margin:12px 0;display:block}
 </style></head><body>
 
@@ -173,7 +180,9 @@ textarea{font-size:11px;height:140px;white-space:pre}
 <div id="reportWrap" class="hide">
 <div id="report">
 <div class="repHead"><div><b>🛡️ STONE SECURITY</b><p>Website Security Report</p></div><div class="seal">SS<small>STONE</small></div></div>
-<div class="repMeta" id="repMeta"></div><div id="list1"></div>
+<div class="repTop"><div class="repMeta" id="repMeta"></div>
+<div class="scoreRing" id="scoreRing"><div class="scoreInner" id="scoreInner"></div></div></div>
+<div id="list1"></div>
 <div class="repHead"><div><b>🌍 DOMAIN INFORMATION (WHOIS)</b><p>Domain details</p></div></div>
 <div class="who" id="whoBox"></div>
 <div class="repHead"><div><b>🔧 HOW TO FIX - ALL RISKS</b><p>Fix every risk below</p></div></div>
@@ -216,12 +225,18 @@ function fillPlatforms(){["platformSelect","connectPlatform"].forEach(function(i
 $(id).innerHTML='<option value="">Select Platform</option>'+PLATFORMS.map(function(p){return '<option value="'+p+'">'+p+"</option>";}).join("");});}
 async function checkAccess(){
 ACCESS_OK=true;$("accessMsg").textContent="";
-if(!USER||isAdmin())return;
+if(!USER)return;
 try{
 var r=await sb.from("user_access").select("*").eq("user_id",USER.id).maybeSingle();
-if(!r.data){await sb.from("user_access").insert({user_id:USER.id,email:USER.email});return;}
+if(r.error){if(!isAdmin()){ACCESS_OK=false;$("accessMsg").textContent="⚠️ "+r.error.message;}return;}
+if(!r.data){
+await sb.from("user_access").insert({user_id:USER.id,email:USER.email});
+if(!isAdmin()){ACCESS_OK=false;$("accessMsg").textContent="⏳ Waiting for access. Contact STONE SECURITY.";}
+return;}
+if(isAdmin())return;
 if(r.data.is_active===false){ACCESS_OK=false;$("accessMsg").textContent="⛔ Your access is OFF. Contact STONE SECURITY.";}
-else if(r.data.access_until&&new Date(r.data.access_until)<new Date()){
+else if(!r.data.access_until){ACCESS_OK=false;$("accessMsg").textContent="⏳ Waiting for access. Contact STONE SECURITY.";}
+else if(new Date(r.data.access_until)<new Date()){
 ACCESS_OK=false;$("accessMsg").textContent="⏳ Your access time is finished. Contact STONE SECURITY.";}
 }catch(e){}
 }
@@ -317,33 +332,31 @@ return '<div class="savedItem"><b>🌐 '+x.website+"</b><br>🏆 Grade: "+x.grad
 :'<p class="small">No saved reports yet.</p>';}
 async function openAdmin(){if(!isAdmin())return;
 showPage("pageAdmin");$("adminMsg").textContent="⏳ Loading...";
+await checkAccess();
 var r=await sb.from("user_access").select("*").order("created_at",{ascending:false});
 if(r.error){$("adminMsg").textContent="⚠️ "+r.error.message;return;}
 ADMIN_ROWS=r.data;
 $("adminMsg").textContent="👥 Total users: "+r.data.length;
+var opts='<option value="">Select Access</option>';
+for(var m=1;m<=12;m++)opts+='<option value="'+m+'">'+(m===12?"1 Year":m+(m===1?" Month":" Months"))+"</option>";
 $("adminList").innerHTML=r.data.length?r.data.map(function(x,i){
-var until=x.access_until?new Date(x.access_until).toLocaleDateString():"No limit";
+var until=x.access_until?new Date(x.access_until).toLocaleDateString():"Not selected yet";
 var expired=x.access_until&&new Date(x.access_until)<new Date();
 return '<div class="savedItem"><b>📧 '+(x.email||x.user_id)+"</b><br>"+
-(x.is_active===false?"🔴 Access: OFF":expired?"🟠 Access: TIME FINISHED":"🟢 Access: ON")+
+(x.is_active===false?"🔴 Access: OFF":!x.access_until?"🟠 Access: NOT GIVEN YET":expired?"🟠 Access: TIME FINISHED":"🟢 Access: ON")+
 "<br>⏳ Access until: "+until+
+'<select class="accSelect" onchange="setAccess('+i+',this.value)">'+opts+"</select>"+
 '<div class="accBtns">'+
-'<button onclick="giveAccess('+i+',1)">+1 Month</button>'+
-'<button onclick="giveAccess('+i+',3)">+3 Months</button>'+
-'<button onclick="giveAccess('+i+',6)">+6 Months</button>'+
-'<button onclick="giveAccess('+i+',12)">+1 Year</button>'+
-'<button onclick="giveAccess('+i+',24)">+2 Years</button>'+
 (x.is_active===false
 ?'<button class="onBtn" onclick="toggleAccess('+i+',true)">🟢 TURN ON</button>'
 :'<button class="offBtn" onclick="toggleAccess('+i+',false)">🔴 TURN OFF</button>')+
 "</div></div>";}).join("")
 :'<p class="small">No users yet. Jab koi login karega, yahan aa jayega.</p>';}
-async function giveAccess(i,months){var x=ADMIN_ROWS[i];
-var base=x.access_until&&new Date(x.access_until)>new Date()?new Date(x.access_until):new Date();
-base.setMonth(base.getMonth()+months);
-var r=await sb.from("user_access").update({access_until:base.toISOString(),is_active:true}).eq("user_id",x.user_id);
+async function setAccess(i,months){if(!months)return;var x=ADMIN_ROWS[i];
+var d=new Date();d.setMonth(d.getMonth()+parseInt(months,10));
+var r=await sb.from("user_access").update({access_until:d.toISOString(),is_active:true}).eq("user_id",x.user_id);
 if(r.error){alert("⚠️ "+r.error.message);return;}
-alert("✅ Access diya: "+base.toLocaleDateString());openAdmin();}
+alert("✅ Access diya, is date tak: "+d.toLocaleDateString());openAdmin();}
 async function toggleAccess(i,on){var x=ADMIN_ROWS[i];
 var r=await sb.from("user_access").update({is_active:on}).eq("user_id",x.user_id);
 if(r.error){alert("⚠️ "+r.error.message);return;}
@@ -428,6 +441,7 @@ var h=await sb.from("reports").select("score,grade,created_at").eq("website",LAS
 if(h.data&&h.data.length>1)$("extra").innerHTML+='<div class="hist"><b>📊 SCORE HISTORY</b><br>'+
 h.data.map(function(x){return fmtDate(x.created_at)+" — "+x.score+"/100 ("+x.grade+")";}).join("<br>")+"</div>";}
 async function checkSite(){
+await checkAccess();
 if(!ACCESS_OK){alert("⛔ Your access is OFF or finished. Contact STONE SECURITY.");return;}
 var t=$("urlInput").value.trim();
 if(!t){alert("🌐 Enter your website.");return;}
@@ -462,7 +476,10 @@ var grade=secure>=90?"A":secure>=80?"B":secure>=70?"C":secure>=50?"D":"F";
 var who=whoText(domain,both[1]);
 LAST={url:u.href,platform:platform,checks:checks,secure:secure,risk:risk,grade:grade,who:who};
 $("repMeta").textContent="🌐 Website: "+u.href+"\n🧩 Platform: "+platform+
-"\n🏆 Grade: "+grade+" | 📊 Score: "+secure+"/"+checks.length+" | ✅ Secure: "+secure+" ⚠️ Risk: "+risk;
+"\n🏆 Grade: "+grade+" | ✅ Secure: "+secure+" ⚠️ Risk: "+risk;
+var pct=Math.round(secure/checks.length*100);
+$("scoreRing").style.background="conic-gradient(#0ea5e9 "+pct+"%, #1f2937 0)";
+$("scoreInner").innerHTML="<b>"+secure+"</b><span>/ "+checks.length+"</span><span>Security Score</span>";
 $("list1").innerHTML=checks.map(function(c){
 return '<div class="row"><span>'+(c[1]==="SECURE"?"✅ ":"⚠️ ")+c[0]+
 '</span><span class="tag '+c[1]+'">'+c[1]+"</span></div>";}).join("");
@@ -491,11 +508,23 @@ doc.setFillColor(10,30,58);doc.rect(0,282,210,15,"F");
 doc.setTextColor(255,255,255);doc.setFontSize(9);doc.text("STONE SECURITY",12,291);doc.text("Page "+page,188,291);}
 function need(h){if(y+h>272){doc.addPage();page++;head();y=48;}}
 head();doc.setTextColor(10,30,58);doc.setFontSize(15);
-doc.text("Is Your Website Really Secure?",12,44);doc.setFontSize(11);
-doc.text("Website: "+LAST.url.slice(0,62),12,52);
-doc.text("Platform: "+LAST.platform,12,59);
-doc.text("Score: "+LAST.secure+"/"+LAST.checks.length+" Grade: "+LAST.grade+" Secure: "+LAST.secure+" Risk: "+LAST.risk,12,66);
-y=80;doc.setFontSize(14);doc.text("100 Security Checks",12,y);y+=10;
+doc.text("Is Your Website Really Secure?",12,44);doc.setFontSize(10);
+doc.text("Website: "+LAST.url.slice(0,42),12,53);
+doc.text("Platform: "+LAST.platform,12,60);
+doc.text("Grade: "+LAST.grade+"  Secure: "+LAST.secure+"  Risk: "+LAST.risk,12,67);
+var cx=172,cy=60,rr=21,pct=LAST.secure/LAST.checks.length;
+doc.setDrawColor(226,232,240);doc.setLineWidth(4);doc.circle(cx,cy,rr,"S");
+doc.setDrawColor(14,165,233);
+var steps=Math.max(2,Math.round(pct*120));
+for(var i=0;i<steps;i++){
+var a1=-Math.PI/2+(i/120)*Math.PI*2,a2=-Math.PI/2+((i+1)/120)*Math.PI*2;
+doc.line(cx+rr*Math.cos(a1),cy+rr*Math.sin(a1),cx+rr*Math.cos(a2),cy+rr*Math.sin(a2));}
+doc.setTextColor(10,30,58);doc.setFontSize(22);
+doc.text(String(LAST.secure),cx,cy+1,{align:"center"});
+doc.setFontSize(8);doc.setTextColor(100,116,139);
+doc.text("/ "+LAST.checks.length,cx,cy+7,{align:"center"});
+doc.text("Security Score",cx,cy+12,{align:"center"});
+y=94;doc.setTextColor(10,30,58);doc.setFontSize(14);doc.text("100 Security Checks",12,y);y+=10;
 LAST.checks.forEach(function(c){need(8);
 doc.setFontSize(9.5);doc.setTextColor(15,23,42);doc.text(c[0].slice(0,58),12,y);
 doc.setFillColor(c[1]==="SECURE"?34:239,c[1]==="SECURE"?197:68,c[1]==="SECURE"?94:68);
