@@ -172,6 +172,7 @@ textarea{font-size:11px;height:140px;white-space:pre}
 <div id="socSites"></div>
 <div id="socIncidents"></div>
 <div style="padding:0 15px">
+<button class="btnBig" id="scanAllBtn" onclick="scanAllSoc()">🔁 SCAN ALL WEBSITES NOW</button>
 <button class="btnBig" onclick="openMonthly()">📄 OPEN MONTHLY SOC REPORT</button>
 <button class="btnBack" onclick="shareMonthly()">📤 SHARE MONTHLY REPORT</button>
 <button class="btnBack" onclick="saveMonthly()">⬇️ DOWNLOAD MONTHLY REPORT</button>
@@ -355,10 +356,14 @@ if(!confirm("🗑️ Delete this report?\n🌐 "+x.website))return;
 var r=await sb.from("reports").delete().eq("id",x.id);
 if(r.error){alert("⚠️ "+r.error.message);return;}
 alert("✅ Report deleted.");openReports();}
-function severity(ev){var e=String(ev||"").toLowerCase();
+function severity(ev,detail){var e=String(ev||"").toLowerCase();
 if(e.indexOf("wrong")>-1)return"🔴 Critical";
-if(e.indexOf("admin")>-1)return"🟠 High";
 if(e.indexOf("down")>-1)return"🔴 Critical";
+if(e.indexOf("admin")>-1)return"🟠 High";
+if(e.indexOf("danger")>-1){
+var m=String(detail||"").match(/Risk\s*(\d+)/i);
+var risk=m?parseInt(m[1],10):0;
+return risk>=20?"🔴 Critical":"🟠 High";}
 return"🟡 Medium";}
 async function openSoc(){showPage("pageSoc");$("socMsg").textContent="⏳ Loading SOC data...";
 $("socStats").innerHTML="";$("socSites").innerHTML="";$("socIncidents").innerHTML="";
@@ -372,18 +377,31 @@ var monthReports=r.data.filter(function(x){return new Date(x.created_at)>=monthS
 var monthAlerts=alerts.filter(function(x){return new Date(x.created_at)>=monthStart;});
 var sites={},latest=[];
 r.data.forEach(function(x){if(!sites[x.website]){sites[x.website]=x;latest.push(x);}});
+if(!latest.length){
+alerts.forEach(function(x){
+if(!x.website||sites[x.website])return;
+var sm=String(x.detail||"").match(/Score\s*(\d+)/i);
+var rm=String(x.detail||"").match(/Risk\s*(\d+)/i);
+if(!sm)return;
+var score=parseInt(sm[1],10),risk=rm?parseInt(rm[1],10):100-score;
+var row={website:x.website,score:score,risk_count:risk,secure_count:score,
+grade:score>=90?"A":score>=80?"B":score>=70?"C":score>=50?"D":"F",
+created_at:x.created_at,checks:[]};
+sites[x.website]=row;latest.push(row);});}
+var scansMonth=monthReports.length||
+monthAlerts.filter(function(x){return /danger|scan/i.test(x.event||"");}).length;
 var avg=latest.length?Math.round(latest.reduce(function(s,x){return s+(x.score||0);},0)/latest.length):0;
 var risks=latest.reduce(function(s,x){return s+(x.risk_count||0);},0);
 var wrong=monthAlerts.filter(function(x){return /wrong/i.test(x.event||"");}).length;
 var first=monthReports.length?monthReports[monthReports.length-1].score:null;
 var lastScore=monthReports.length?monthReports[0].score:null;
 SOC={reports:r.data,monthReports:monthReports,alerts:alerts,monthAlerts:monthAlerts,
-latest:latest,avg:avg,risks:risks,wrong:wrong,first:first,lastScore:lastScore};
+latest:latest,avg:avg,risks:risks,wrong:wrong,first:first,lastScore:lastScore,scansMonth:scansMonth};
 $("socMsg").textContent="";
 $("socStats").innerHTML='<div class="socGrid">'+
 '<div class="socBox"><b>'+latest.length+'</b><span>🌐 Websites Monitored</span></div>'+
 '<div class="socBox"><b>'+avg+'/100</b><span>📊 Average Security Score</span></div>'+
-'<div class="socBox"><b>'+monthReports.length+'</b><span>🔍 Scans This Month</span></div>'+
+'<div class="socBox"><b>'+scansMonth+'</b><span>🔍 Scans This Month</span></div>'+
 '<div class="socBox"><b>'+risks+'</b><span>⚠️ Open Risks (latest scan)</span></div>'+
 '<div class="socBox"><b>'+monthAlerts.length+'</b><span>🚨 Incidents This Month</span></div>'+
 '<div class="socBox"><b>'+wrong+'</b><span>🔐 Wrong Password Tries</span></div>'+
@@ -397,9 +415,40 @@ return (x.score>=80?"🟢 ":x.score>=50?"🟠 ":"🔴 ")+x.website+"<br>📊 Sco
 }).join("<br><br>"):"📭 Pehle ek scan karo, phir yahan data aayega.")+"</div>";
 $("socIncidents").innerHTML='<div class="hist"><b>🚨 RECENT INCIDENTS</b><br>'+
 (alerts.length?alerts.slice(0,10).map(function(x){
-return severity(x.event)+" — "+(x.event||"Alert")+"<br>🌐 "+(x.website||"")+
+return severity(x.event,x.detail)+" — "+(x.event||"Alert")+"<br>🌐 "+(x.website||"")+
 (x.detail?"<br>"+x.detail:"")+"<br>📅 "+new Date(x.created_at).toLocaleString();
 }).join("<br><br>"):"✅ No incident yet. Connect Website se alert aayenge to yahan dikhenge.")+"</div>";}
+async function scanAllSoc(){
+if(!SOC||!SOC.latest.length){alert("🌐 Pehle ek website scan karo.");return;}
+await checkAccess();
+if(!ACCESS_OK){alert("⛔ Your access is OFF or finished. Contact STONE SECURITY.");return;}
+var btn=$("scanAllBtn");btn.disabled=true;
+var done=0,failed=[];
+for(var i=0;i<SOC.latest.length;i++){
+var site=SOC.latest[i].website;
+btn.textContent="⏳ SCANNING "+(i+1)+"/"+SOC.latest.length+"...";
+$("socMsg").textContent="🔍 Scanning: "+site;
+try{
+var res=await fetch(SERVER_URL+"?url="+encodeURIComponent(site)+"&consent=1");
+var j=await res.json();
+if(!j.checks||!j.checks.length)throw new Error("Scan could not finish");
+var checks=j.checks.map(function(c,n){
+return[(n+1)+". "+String(c.name||"Check").replace(/^\s*\d+\s*[.)-]?\s*/,""),
+String(c.status||"").toUpperCase()==="SECURE"?"SECURE":"RISK"];});
+var secure=checks.filter(function(c){return c[1]==="SECURE";}).length;
+var risk=checks.length-secure;
+var grade=secure>=90?"A":secure>=80?"B":secure>=70?"C":secure>=50?"D":"F";
+var s=await sb.from("reports").insert({user_id:USER.id,website:site,grade:grade,
+score:secure,secure_count:secure,risk_count:risk,checks:checks});
+if(s.error)throw new Error(s.error.message);
+done++;
+}catch(e){failed.push(site+" — "+e.message);}
+}
+btn.disabled=false;btn.textContent="🔁 SCAN ALL WEBSITES NOW";
+await openSoc();
+$("socMsg").textContent=failed.length?
+"⚠️ "+done+" scan save hue. Masla: "+failed.join(" | "):
+"✅ "+done+" websites scan ho gayi, report save ho gayi.";}
 function makeMonthlyPDF(){
 if(!SOC)return null;
 var doc=new window.jspdf.jsPDF(),page=1,y=48;
@@ -428,7 +477,7 @@ line("Account: "+(USER?USER.email:""));y+=4;
 line("EXECUTIVE SUMMARY",13,true);
 line("Websites monitored: "+SOC.latest.length);
 line("Average security score: "+SOC.avg+"/100");
-line("Scans this month: "+SOC.monthReports.length);
+line("Scans this month: "+SOC.scansMonth);
 if(SOC.first!==null)line("Score this month: "+SOC.first+" to "+SOC.lastScore);
 line("Open risks (latest scan): "+SOC.risks);
 line("Incidents this month: "+SOC.monthAlerts.length);
@@ -442,7 +491,7 @@ line("Last scan: "+new Date(x.created_at).toLocaleString());y+=2;});
 y+=2;line("INCIDENTS THIS MONTH",13,true);
 if(!SOC.monthAlerts.length)line("No incident recorded this month.");
 SOC.monthAlerts.slice(0,20).forEach(function(x){
-line(severity(x.event).replace(/[^\x00-\x7F]/g,"")+" - "+(x.event||"Alert"),10,true);
+line(severity(x.event,x.detail).replace(/[^\x00-\x7F]/g,"")+" - "+(x.event||"Alert"),10,true);
 line((x.website||"")+"   "+new Date(x.created_at).toLocaleString());
 if(x.detail)line(String(x.detail).slice(0,90));y+=2;});
 y+=2;line("RECOMMENDED ACTIONS",13,true);
@@ -680,7 +729,7 @@ return "<b>⚠️ "+c[0]+"</b>\n🔧 FIX: "+fixFor(c[0]);}).join("\n\n")
 :"✅ No risk found. Nothing to fix.";
 $("reportWrap").classList.remove("hide");$("scanMsg").textContent="";
 var s=await sb.from("reports").insert({user_id:USER.id,website:u.href,grade:grade,score:secure,secure_count:secure,risk_count:risk,checks:checks});
-$("saveMsg").textContent=s.error?"⚠️ Report not saved":"✅ Report saved in MY REPORTS.";
+$("saveMsg").textContent=s.error?"⚠️ Report not saved: "+s.error.message:"✅ Report saved in MY REPORTS.";
 extras(domain,host.replace(/^www\./,""));
 }catch(e){$("scanMsg").textContent="⚠️ "+e.message;}
 $("scanBtn").disabled=false;$("scanBtn").textContent="🔍 SCAN NOW - 100 CHECKS";}
