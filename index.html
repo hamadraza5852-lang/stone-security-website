@@ -5,6 +5,7 @@
 <title>STONE SECURITY</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
@@ -114,11 +115,12 @@ textarea{font-size:11px;height:140px;white-space:pre}
 </div>
 <div id="pluginCard" class="card hide">
 <div style="font-size:52px">🧩</div><h2>🔗 Connect Website</h2>
-<p><b style="color:#facc15">1.</b> Select platform <b style="color:#facc15">2.</b> Tap COPY <b style="color:#facc15">3.</b> Paste where steps say</p>
+<p><b style="color:#facc15">1.</b> Select platform <b style="color:#facc15">2.</b> Tap the button <b style="color:#facc15">3.</b> Follow the steps</p>
 <p class="label">🧩 SELECT PLATFORM</p>
 <select id="connectPlatform" onchange="showConnect()"></select>
 <div id="connectBox" class="hide">
 <p id="connectFile" style="font-weight:bold;color:#facc15"></p>
+<button id="downloadPluginBtn" class="btnBig hide" onclick="downloadPlugin()">⬇️ DOWNLOAD PLUGIN (.ZIP)</button>
 <button class="btnBig" onclick="copyCode()">📋 COPY CODE - ONE TAP</button>
 <div id="connectSteps" class="steps"></div>
 <p style="font-size:13px">💻 Code:</p><textarea id="connectCode" readonly></textarea>
@@ -251,8 +253,8 @@ var ADMIN_EMAIL="hamadraza5852+stone@gmail.com";
 var SERVER_URL="https://stone-security-server.vercel.app/check";
 var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-var USER=null,LAST=null,ACCESS_OK=false,ADMIN_ROWS=[],REPORT_ROWS=[],SOC=null,AUTO_RUNNING=false;
-var PLATFORMS=["WordPress","cPanel","Vercel","Netlify","GitHub Pages","Shopify","Wix","Blogger","HestiaCP","aaPanel","Webmin","ISPConfig","CloudPanel","RunCloud","React","Next.js","Vue.js","Nuxt.js","Angular","Svelte","SvelteKit","Astro","Laravel","Django","Flask","Ruby on Rails","Express.js","NestJS","ASP.NET Core","Other"];
+var USER=null,LAST=null,ACCESS_OK=false,ADMIN_ROWS=[],REPORT_ROWS=[],SOC=null,AUTO_RUNNING=false,CONNECT=null;
+var PLATFORMS=["WordPress","cPanel","Vercel","Netlify","GitHub Pages","【entity-Shopify¦canonical_name=Shopify】","【entity-Wix¦canonical_name=Wix】","Blogger","HestiaCP","aaPanel","Webmin","ISPConfig","CloudPanel","RunCloud","React","Next.js","Vue.js","Nuxt.js","Angular","Svelte","SvelteKit","Astro","Laravel","Django","Flask","Ruby on Rails","Express.js","NestJS","ASP.NET Core","Other"];
 function $(id){return document.getElementById(id);}
 function isAdmin(){return USER&&USER.email.toLowerCase()===ADMIN_EMAIL;}
 function myKey(name){return name+"_"+(USER?USER.id:"guest");}
@@ -393,8 +395,8 @@ await checkAccess();
 if(!ACCESS_OK){alert("⛔ Your access is OFF or finished.");$("connectPlatform").value="";return;}
 var k=kind(p),uid=USER.id,code,file,steps;
 if(k==="wp"){file="stone-security.php";
-steps="1️⃣ Tap COPY CODE\n2️⃣ WordPress > Plugins > Add New > Upload Plugin\n3️⃣ Or paste it in a plugin file\n✅ Done";
-code="<?php\n/**\n * Plugin Name: STONE SECURITY Login Protection\n * Version: 1.0\n */\nif(!defined('ABSPATH'))exit;\nfunction stone_send($e,$d){wp_remote_post('"+SUPABASE_URL+"/rest/v1/alerts',array('headers'=>array('apikey'=>'"+SUPABASE_KEY+"','Authorization'=>'Bearer "+SUPABASE_KEY+"','Content-Type'=>'application/json'),'body'=>wp_json_encode(array('user_id'=>'"+uid+"','website'=>get_site_url(),'event'=>$e,'detail'=>$d)),'timeout'=>5));}\nadd_action('wp_login_failed',function($u){stone_send('Wrong password tried','Username: '.$u);});\nadd_action('wp_login',function($u,$user){if(in_array('administrator',(array)$user->roles))stone_send('Admin login','Admin: '.$u);},10,2);\n";}
+steps="1️⃣ Tap DOWNLOAD PLUGIN\n2️⃣ WordPress > Plugins > Add New > Upload Plugin\n3️⃣ Select the downloaded stone-security.zip file\n4️⃣ Tap Install Now, then Activate\n✅ Done";
+code="<?php\n/**\n * Plugin Name: STONE SECURITY Login Protection\n * Description: Sends wrong password and admin login alerts to STONE SECURITY.\n * Version: 1.0\n */\nif(!defined('ABSPATH'))exit;\nfunction stone_send($e,$d){wp_remote_post('"+SUPABASE_URL+"/rest/v1/alerts',array('headers'=>array('apikey'=>'"+SUPABASE_KEY+"','Authorization'=>'Bearer "+SUPABASE_KEY+"','Content-Type'=>'application/json'),'body'=>wp_json_encode(array('user_id'=>'"+uid+"','website'=>get_site_url(),'event'=>$e,'detail'=>$d)),'timeout'=>5));}\nadd_action('wp_login_failed',function($u){stone_send('Wrong password tried','Username: '.$u);});\nadd_action('wp_login',function($u,$user){if(in_array('administrator',(array)$user->roles))stone_send('Admin login','Admin: '.$u);},10,2);\n";}
 else if(k==="panel"){file="stone-security.php";
 steps="1️⃣ Tap COPY CODE\n2️⃣ "+p+" > File Manager > public_html\n3️⃣ New file stone-security.php, paste, save\n4️⃣ Open yourwebsite.com/stone-security.php\n✅ Done";
 code="<?php\n$data=json_encode(array('user_id'=>'"+uid+"','website'=>$_SERVER['HTTP_HOST'],'event'=>'Website connected','detail'=>'Connected'));\n$ch=curl_init('"+SUPABASE_URL+"/rest/v1/alerts');\ncurl_setopt_array($ch,array(CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>$data,CURLOPT_RETURNTRANSFER=>true,CURLOPT_HTTPHEADER=>array('apikey: "+SUPABASE_KEY+"','Authorization: Bearer "+SUPABASE_KEY+"','Content-Type: application/json')));\ncurl_exec($ch);echo 'STONE SECURITY connected.';\n";}
@@ -404,12 +406,29 @@ code="import urllib.request,json\ndef stone_send(website,event,detail):\n data=j
 else{file="stone-security.js";
 steps="1️⃣ Tap COPY CODE\n2️⃣ New file public/stone-security.js, paste it\n3️⃣ Add this file in your main page\n4️⃣ Deploy\n✅ Done";
 code="(function(){function a(e,d){fetch('"+SUPABASE_URL+"/rest/v1/alerts',{method:'POST',headers:{'apikey':'"+SUPABASE_KEY+"','Authorization':'Bearer "+SUPABASE_KEY+"','Content-Type':'application/json'},body:JSON.stringify({user_id:'"+uid+"',website:location.origin,event:e,detail:d})}).catch(function(){});}window.stoneSecurity=a;document.addEventListener('submit',function(ev){if(ev.target.querySelector('input[type=password]'))setTimeout(function(){if(/wrong|invalid|incorrect|failed/i.test(document.body.innerText))a('Wrong password tried',location.href);},1500);},true);})();\n";}
-$("connectFile").textContent="📄 File name: "+file;
+CONNECT={platform:p,file:file,code:code};
+if(p==="WordPress")$("downloadPluginBtn").classList.remove("hide");
+else $("downloadPluginBtn").classList.add("hide");
+$("connectFile").textContent=p==="WordPress"?"📦 Plugin file: stone-security.zip":"📄 File name: "+file;
 $("connectCode").value=code;$("connectSteps").textContent=steps;
 $("connectBox").classList.remove("hide");}
 async function copyCode(){var b=$("connectCode");b.select();
 try{await navigator.clipboard.writeText(b.value);}catch(e){document.execCommand("copy");}
 $("pluginMsg").textContent="✅ COPIED! Now paste where steps say.";alert("✅ Code copied!");}
+async function downloadPlugin(){
+if(!CONNECT||CONNECT.platform!=="WordPress"){alert("🧩 Select WordPress first.");return;}
+if(!window.JSZip){alert("⚠️ Please check your internet and try again.");return;}
+try{
+var zip=new JSZip();
+zip.folder("stone-security").file("stone-security.php",CONNECT.code);
+var blob=await zip.generateAsync({type:"blob"});
+var a=document.createElement("a");
+a.href=URL.createObjectURL(blob);
+a.download="stone-security.zip";
+document.body.appendChild(a);a.click();a.remove();
+$("pluginMsg").textContent="✅ Plugin downloaded. Now upload it in WordPress: Plugins > Add New > Upload Plugin.";
+alert("✅ Plugin downloaded!\nNow WordPress > Plugins > Add New > Upload Plugin, select stone-security.zip, Install, then Activate.");
+}catch(e){alert("⚠️ "+e.message);}}
 async function openReports(){showPage("pageReports");$("reportsMsg").textContent="⏳ Loading...";
 var r=await sb.from("reports").select("*").eq("user_id",USER.id).order("created_at",{ascending:false}).limit(50);
 if(r.error){$("reportsMsg").textContent="⚠️ "+r.error.message;return;}
@@ -647,7 +666,7 @@ $("socMsg").textContent=failed.length?
 "✅ "+done+" websites scanned and reports saved.";}
 function makeMonthlyPDF(){
 if(!SOC)return null;
-var doc=new window.jspdf.jsPDF(),page=1,y=48;
+var doc=new window.jspdf.jsPDF(),page=1,y=48,pageHasContent=false;
 function head(){doc.setFillColor(10,30,58);doc.rect(0,0,210,30,"F");
 doc.setTextColor(255,255,255);doc.setFontSize(20);doc.text("STONE SECURITY",12,14);
 doc.setFontSize(10);doc.setTextColor(250,204,21);doc.text("SECURE | DETECT | PROTECT",12,21);
@@ -658,15 +677,15 @@ doc.setTextColor(250,204,21);doc.setFontSize(11);doc.text("SS",192,15.5,{align:"
 doc.setFontSize(4.5);doc.text("STONE",192,20,{align:"center"});
 doc.setFillColor(10,30,58);doc.rect(0,282,210,15,"F");
 doc.setTextColor(255,255,255);doc.setFontSize(9);doc.text("STONE SECURITY",12,291);doc.text("Page "+page,188,291);}
-function need(h){if(y+h>272){doc.addPage();page++;head();y=48;}}
+function need(h){if(y+h>272){doc.addPage();page++;head();y=48;pageHasContent=false;}}
 function line(t,size,bold){need(8);doc.setFontSize(size||10);
 doc.setFont(undefined,bold?"bold":"normal");
-doc.setTextColor(15,23,42);doc.text(String(t).slice(0,92),12,y);y+=7;}
+doc.setTextColor(15,23,42);doc.text(String(t).slice(0,92),12,y);y+=7;pageHasContent=true;}
 head();
 var months=["January","February","March","April","May","June","July","August","September","October","November","December"];
 var now=new Date();
 doc.setTextColor(10,30,58);doc.setFontSize(16);doc.setFont(undefined,"bold");
-doc.text("Monthly SOC Report",12,44);y=54;
+doc.text("Monthly SOC Report",12,44);pageHasContent=true;y=54;
 line("Month: "+months[now.getMonth()]+" "+now.getFullYear(),11,true);
 line("Prepared by: STONE SECURITY - Your Virtual SOC Analyst");
 line("Account: "+(USER?USER.email:""));y+=4;
@@ -708,7 +727,9 @@ if(!SOC.actions||!SOC.actions.length)line("No open risk. Keep monthly scanning O
 var lines=doc.splitTextToSize((i+1)+". "+x.name+" ("+x.count+" website/s, open "+x.ageDays+" day/s"+
 (x.ageDays>=30?", OVERDUE":"")+") - FIX: "+fixFor(x.name),186);
 need(lines.length*5+3);doc.setFontSize(9.5);doc.setFont(undefined,"normal");
-doc.text(lines,12,y);y+=lines.length*5+3;});
+doc.setTextColor(15,23,42);
+doc.text(lines,12,y);y+=lines.length*5+3;pageHasContent=true;});
+if(!pageHasContent&&page>1)doc.deletePage(page);
 return doc.output("blob");}
 async function openMonthly(){
 if(!SOC){await openSoc();}
