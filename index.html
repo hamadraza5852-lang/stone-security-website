@@ -1223,4 +1223,110 @@ fillPlatforms();showPwRules();showLoginPwRules();refreshHome();
 sb.auth.getSession().then(function(r){
 USER=r.data.session?r.data.session.user:null;refreshHome();goHome();});
 </script>
+  <script>
+(function(){
+var bar=document.createElement("div");
+bar.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:9998;background:#071a33;border-top:2px solid #facc15;display:flex;overflow-x:auto;padding:8px;gap:8px";
+[["🌐 SAVED","saved"],["🔀 BEFORE/AFTER","compare"],["📦 BULK","bulk"],["👥 CLIENTS","clients"],["👨‍👩‍👧 TEAM","team"]].forEach(function(b){
+var btn=document.createElement("button");btn.textContent=b[0];
+btn.style.cssText="flex:1;white-space:nowrap;background:#12325e;color:#fff;border:1px solid #2b5aa0;border-radius:12px;padding:12px 8px;font-weight:800";
+btn.onclick=function(){sxOpen(b[1]);};bar.appendChild(btn);});
+document.body.appendChild(bar);document.body.style.paddingBottom="76px";
+var box=document.createElement("div");box.id="sxBox";
+box.style.cssText="display:none;position:fixed;inset:0;z-index:9999;background:#071a33;color:#fff;overflow:auto;padding:16px;font-family:system-ui";
+box.innerHTML='<button onclick="sxClose()" style="background:none;border:3px solid #facc15;color:#facc15;border-radius:50%;width:52px;height:52px;font-size:24px;font-weight:900">←</button>'+
+'<h2 style="color:#facc15;text-align:center">🛡️ STONE SECURITY</h2><h3 id="sxTitle" style="text-align:center"></h3><div id="sxBody"></div>';
+document.body.appendChild(box);
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function card(h){return '<div style="background:#12325e;border:1px solid #2b5aa0;border-radius:16px;padding:14px;margin:12px 0;line-height:1.6">'+h+"</div>";}
+function inp(id,ph,type){return '<input id="'+id+'" type="'+(type||"text")+'" placeholder="'+ph+'" style="width:100%;box-sizing:border-box;padding:14px;margin:6px 0;border-radius:12px;border:1px solid #2b5aa0;background:#0a2447;color:#fff">';}
+function bigBtn(t,fn,color){return '<button onclick="'+fn+'" style="width:100%;padding:15px;margin:8px 0;border:0;border-radius:14px;background:'+(color||"#facc15")+';color:#071a33;font-weight:900">'+t+"</button>";}
+window.sxClose=function(){box.style.display="none";};
+window.sxOpen=function(name){box.style.display="block";window.scrollTo(0,0);
+var T=document.getElementById("sxTitle"),B=document.getElementById("sxBody");
+if(name==="saved"){T.textContent="🌐 Saved Websites";B.innerHTML="<p>⏳ Loading...</p>";loadSaved();}
+if(name==="compare"){T.textContent="🔀 Before / After";B.innerHTML="<p>⏳ Loading...</p>";loadCompare();}
+if(name==="bulk"){T.textContent="📦 Bulk Website Scanning";
+var opts="";var ps=document.getElementById("platformSelect");
+if(ps)opts=ps.innerHTML;
+B.innerHTML=card("Har line mein ek website likho."+
+'<textarea id="sxBulk" rows="6" placeholder="example.com&#10;example2.com" style="width:100%;box-sizing:border-box;padding:14px;margin:8px 0;border-radius:12px;border:1px solid #2b5aa0;background:#0a2447;color:#fff"></textarea>'+
+'<select id="sxBulkPlatform" style="width:100%;padding:14px;margin:6px 0;border-radius:12px;background:#0a2447;color:#fff">'+opts+"</select>"+
+'<label><input type="checkbox" id="sxBulkConsent"> Ye websites meri hain ya mujhe permission hai</label>'+
+bigBtn("📦 START BULK SCAN","sxBulkScan()","#38bdf8")+'<div id="sxBulkOut"></div>');}
+if(name==="clients"){T.textContent="👥 Client Management";showClients();}
+if(name==="team"){T.textContent="👨‍👩‍👧 Team Members";showTeam();}};
+async function myReports(){if(typeof sb==="undefined"||!window.USER&&typeof USER==="undefined")return[];
+var u=(typeof USER!=="undefined")?USER:null;if(!u)return[];
+var r=await sb.from("reports").select("*").eq("user_id",u.id).order("created_at",{ascending:false}).limit(200);
+return r.data||[];}
+async function loadSaved(){var B=document.getElementById("sxBody");var rows=await myReports();
+if(!rows.length){B.innerHTML=card("Abhi koi saved website nahi. Pehle ek scan karo.");return;}
+var seen={},list=[];rows.forEach(function(r){if(!seen[r.website]){seen[r.website]=1;list.push(r);}});
+B.innerHTML=list.map(function(r){return card("<b style='color:#facc15'>🌐 "+esc(r.website)+"</b><br>🏆 Grade "+esc(r.grade)+" | Score "+esc(r.score)+"/100<br>📅 "+esc(new Date(r.created_at).toLocaleString())+
+bigBtn("🔍 SCAN AGAIN","sxScanAgain('"+esc(r.website)+"')","#38bdf8"));}).join("");}
+window.sxScanAgain=function(site){sxClose();var i=document.getElementById("urlInput");
+if(i){i.value=site;i.scrollIntoView({behavior:"smooth"});}};
+async function loadCompare(){var B=document.getElementById("sxBody");var rows=await myReports();
+var by={};rows.forEach(function(r){(by[r.website]=by[r.website]||[]).push(r);});
+var sites=Object.keys(by).filter(function(s){return by[s].length>=2;});
+if(!sites.length){B.innerHTML=card("Before/After ke liye ek hi website ko kam se kam 2 dafa scan karo.");return;}
+B.innerHTML=sites.map(function(s){var n=by[s][0],o=by[s][1];var d=n.score-o.score;
+function risks(r){return (r.checks||[]).filter(function(c){return c[1]==="RISK";}).map(function(c){return c[0];});}
+var fixed=risks(o).filter(function(x){return risks(n).indexOf(x)<0;});
+var added=risks(n).filter(function(x){return risks(o).indexOf(x)<0;});
+return card("<b style='color:#facc15'>🌐 "+esc(s)+"</b><br>⬅️ Before: <b>"+o.score+"/100</b> Grade "+esc(o.grade)+"<br>➡️ After: <b>"+n.score+"/100</b> Grade "+esc(n.grade)+
+"<br>"+(d>0?"✅ Behtari: +"+d:d<0?"⚠️ Kami: "+d:"➖ Score wahi hai")+
+"<br><br>✅ Theek hue risk: "+(fixed.length?esc(fixed.join(", ")):"koi nahi")+
+"<br>⚠️ Naye risk: "+(added.length?esc(added.join(", ")):"koi nahi"));}).join("");}
+window.sxBulkScan=async function(){var out=document.getElementById("sxBulkOut");
+if(!document.getElementById("sxBulkConsent").checked){alert("✋ Pehle permission wala box tick karo.");return;}
+var sites=document.getElementById("sxBulk").value.split("\n").map(function(s){return s.trim();}).filter(Boolean);
+if(!sites.length){alert("🌐 Websites likho.");return;}
+out.innerHTML="";for(var i=0;i<sites.length;i++){
+out.innerHTML+=card("⏳ "+esc(sites[i])+" scan ho rahi hai...");
+var ui=document.getElementById("urlInput"),ps=document.getElementById("platformSelect"),cs=document.getElementById("scanConsent");
+if(ui)ui.value=sites[i];if(ps)ps.value=document.getElementById("sxBulkPlatform").value;if(cs)cs.checked=true;
+try{await checkSite();var L=(typeof LAST!=="undefined")?LAST:null;
+out.innerHTML+=card("<b style='color:#facc15'>🌐 "+esc(sites[i])+"</b><br>"+(L?("🏆 Grade "+L.grade+" | Score "+L.secure+"/100 | ⚠️ Risk "+L.risk):"✅ Scan ho gaya, report MY REPORTS mein hai"));
+}catch(e){out.innerHTML+=card("⚠️ "+esc(sites[i])+" : "+esc(e.message));}}
+out.innerHTML+=card("✅ Bulk scan mukammal. Saari reports MY REPORTS mein save ho gayi hain.");
+if(typeof auditLog==="function")auditLog("📦 Bulk scan",sites.length+" websites");};
+function getList(k){try{return JSON.parse(localStorage.getItem(k)||"[]");}catch(e){return[];}}
+function setList(k,v){localStorage.setItem(k,JSON.stringify(v));}
+function showClients(){var B=document.getElementById("sxBody");var list=getList("stone_clients");
+B.innerHTML=card(inp("sxCName","Client ka naam")+inp("sxCSite","Client ki website")+inp("sxCPhone","Phone / WhatsApp")+inp("sxCNote","Note")+bigBtn("➕ ADD CLIENT","sxAddClient()"))+
+(list.length?list.map(function(c,i){return card("<b style='color:#facc15'>👤 "+esc(c.name)+"</b><br>🌐 "+esc(c.site)+"<br>📱 "+esc(c.phone)+"<br>📝 "+esc(c.note)+
+bigBtn("🔍 SCAN CLIENT WEBSITE","sxScanAgain('"+esc(c.site)+"')","#38bdf8")+
+bigBtn("🗑️ DELETE","sxDelClient("+i+")","#f87171"));}).join(""):card("Abhi koi client nahi."));}
+window.sxAddClient=function(){var n=document.getElementById("sxCName").value.trim(),s=document.getElementById("sxCSite").value.trim();
+if(!n||!s){alert("Naam aur website lazmi hai.");return;}
+var list=getList("stone_clients");list.unshift({name:n,site:s,phone:document.getElementById("sxCPhone").value.trim(),note:document.getElementById("sxCNote").value.trim()});
+setList("stone_clients",list);if(typeof auditLog==="function")auditLog("👥 Client added",n+" | "+s);showClients();};
+window.sxDelClient=function(i){var list=getList("stone_clients");list.splice(i,1);setList("stone_clients",list);showClients();};
+function showTeam(){var B=document.getElementById("sxBody");var list=getList("stone_team");
+B.innerHTML=card("Team member ko pehle isi website par apne email se <b>Sign Up</b> karna hoga. Phir tum Admin se us ko access ON karoge."+
+inp("sxTName","Team member ka naam")+inp("sxTEmail","Us ka email","email")+
+'<select id="sxTRole" style="width:100%;padding:14px;margin:6px 0;border-radius:12px;background:#0a2447;color:#fff"><option>Viewer</option><option>Scanner</option><option>Admin</option></select>'+
+bigBtn("➕ ADD TEAM MEMBER","sxAddTeam()"))+
+(list.length?list.map(function(m,i){return card("<b style='color:#facc15'>👤 "+esc(m.name)+"</b><br>📧 "+esc(m.email)+"<br>🎖️ Role: "+esc(m.role)+
+bigBtn("📋 COPY INVITE MESSAGE","sxInvite("+i+")","#38bdf8")+
+bigBtn("🗑️ DELETE","sxDelTeam("+i+")","#f87171"));}).join(""):card("Abhi koi team member nahi."));}
+window.sxAddTeam=function(){var n=document.getElementById("sxTName").value.trim(),e=document.getElementById("sxTEmail").value.trim();
+if(!n||!e){alert("Naam aur email lazmi hai.");return;}
+var list=getList("stone_team");list.unshift({name:n,email:e,role:document.getElementById("sxTRole").value});
+setList("stone_team",list);if(typeof auditLog==="function")auditLog("👨‍👩‍👧 Team member added",n+" | "+e);showTeam();};
+window.sxDelTeam=function(i){var list=getList("stone_team");list.splice(i,1);setList("stone_team",list);showTeam();};
+window.sxInvite=function(i){var m=getList("stone_team")[i];
+var msg="Assalam-o-Alaikum "+m.name+", aap ko STONE SECURITY team mein add kiya gaya hai. Is website par apne email "+m.email+" se Sign Up karein: https://stone-security-website.vercel.app/";
+if(navigator.clipboard)navigator.clipboard.writeText(msg);
+alert("📋 Invite message copy ho gaya. WhatsApp par paste karke bhej do.");};
+setInterval(function(){var rw=document.getElementById("reportWrap");
+if(rw&&!document.getElementById("sxPrintBtn")){
+var b=document.createElement("button");b.id="sxPrintBtn";b.textContent="🖨️ PRINT REPORT";
+b.style.cssText="width:100%;padding:15px;margin:10px 0;border:0;border-radius:14px;background:#facc15;color:#071a33;font-weight:900";
+b.onclick=function(){if(typeof auditLog==="function")auditLog("🖨️ Report print","");window.print();};
+rw.appendChild(b);}},1000);
+})();
+  </script>
 </body></html>
