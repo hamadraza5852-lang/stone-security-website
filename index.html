@@ -8,42 +8,26 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#0a1e3a;color:#fff;padding-bottom:40px}
-.hide{display:none!important}
-.top{text-align:center;padding:26px 15px 8px}
-.top h1{color:#facc15;font-size:30px;letter-spacing:2px;margin:8px 0 4px}
-.top p{color:#cbd5e1;margin:0}
+*{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#0a1e3a;color:#fff;padding-bottom:40px}.hide{display:none!important}
+.top{text-align:center;padding:26px 15px 8px}.top h1{color:#facc15;font-size:30px;letter-spacing:2px;margin:8px 0 4px}.top p{color:#cbd5e1;margin:0}
 .pill{background:#facc15;color:#0a1e3a;display:inline-block;padding:9px 20px;border-radius:20px;font-weight:bold;font-size:13px}
-.card{background:#14305a;border:1px solid #2a4a7a;border-radius:20px;margin:18px;padding:22px;text-align:center}
-.card h2{color:#facc15;margin:10px 0}
-.card p{color:#cbd5e1;line-height:1.6}
-.btn,.btnBig{background:#facc15;color:#0a1e3a;border:0;padding:15px;border-radius:14px;font-size:17px;font-weight:bold}
-.btnBig{width:100%;margin-top:12px}
+.card{background:#14305a;border:1px solid #2a4a7a;border-radius:20px;margin:18px;padding:22px;text-align:center}.card h2{color:#facc15;margin:10px 0}.card p{color:#cbd5e1;line-height:1.6}
+.btn,.btnBig{background:#facc15;color:#0a1e3a;border:0;padding:15px;border-radius:14px;font-size:17px;font-weight:bold}.btnBig{width:100%;margin-top:12px}
 .btnBack{background:#0f2440;color:#fff;border:0;width:100%;padding:13px;border-radius:14px;font-size:16px;font-weight:bold;margin-top:10px}
 .backTop{position:absolute;top:12px;left:12px;width:50px;height:50px;border-radius:50%;border:3px solid #facc15;background:#0f2440;color:#facc15;font-size:34px;font-weight:900;z-index:50;display:flex;align-items:center;justify-content:center;padding:0;line-height:1}
-.pageWrap{position:relative}
-.label{color:#facc15;font-weight:bold;text-align:left;margin:14px 0 8px 2px}
+.pageWrap{position:relative}.label{color:#facc15;font-weight:bold;text-align:left;margin:14px 0 8px 2px}
 input,select,textarea{width:100%;padding:14px;border-radius:12px;border:0;background:#2a3f5f;color:#fff;font-size:16px;outline:none}
-textarea{font-size:11px;height:140px;white-space:pre}
-.field{position:relative}
-.field input{padding-left:48px;padding-right:48px}
+textarea{font-size:11px;height:140px;white-space:pre}.field{position:relative}.field input{padding-left:48px;padding-right:48px}
 .icon{position:absolute;left:15px;top:50%;transform:translateY(-50%);font-size:19px;pointer-events:none;z-index:2}
 .eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:21px;padding:8px;z-index:2}
-.msg{color:#facc15;text-align:center;line-height:1.6;min-height:22px;font-weight:bold}
-.small{font-size:13px;color:#94a3b8;text-align:center;line-height:1.7;padding:8px}
-#pwRules,#loginPwRules{font-size:18px;font-weight:bold;color:#f87171;text-align:left;line-height:1.9;margin-top:10px}
-#pwRules .ok,#loginPwRules .ok{color:#22c55e}
-.consent{display:flex;gap:10px;text-align:left;font-size:13px;color:#cbd5e1;margin:14px 0;line-height:1.5}
-.consent input{width:22px;height:22px;flex:0 0 22px}
-.headBar{display:flex;justify-content:space-between;align-items:center;padding:16px 18px 4px}
-.brand{font-size:19px;font-weight:bold;color:#facc15}
+.msg{color:#facc15;text-align:center;line-height:1.6;min-height:22px;font-weight:bold}.small{font-size:13px;color:#94a3b8;text-align:center;line-height:1.7;padding:8px}
+#pwRules,#loginPwRules{font-size:18px;font-weight:bold;color:#f87171;text-align:left;line-height:1.9;margin-top:10px}#pwRules .ok,#loginPwRules .ok{color:#22c55e}
+.consent{display:flex;gap:10px;text-align:left;font-size:13px;color:#cbd5e1;margin:14px 0;line-height:1.5}.consent input{width:22px;height:22px;flex:0 0 22px}
+.headBar{display:flex;justify-content:space-between;align-items:center;padding:16px 18px 4px}.brand{font-size:19px;font-weight:bold;color:#facc15}
 .avatar{width:46px;height:46px;border-radius:50%;background:#facc15;color:#0a1e3a;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:bold;overflow:hidden;border:2px solid #facc15}
-.avatar img,.bigAvatar img{width:100%;height:100%;object-fit:cover}
-.menuWrap{margin:0 18px}
+.avatar img,.bigAvatar img{width:100%;height:100%;object-fit:cover}.menuWrap{margin:0 18px}
 .steps{text-align:left;background:#0f2440;border-radius:14px;padding:14px;font-size:15px;line-height:1.9;color:#e5e7eb;margin-top:12px;white-space:pre-line}
-.whitePage{background:#fff;color:#0a1e3a;min-height:100vh;padding:18px 20px 40px}
-.whiteTop{display:flex;align-items:center;gap:14px}
+.whitePage{background:#fff;color:#0a1e3a;min-height:100vh;padding:18px 20px 40px}.whiteTop{display:flex;align-items:center;gap:14px}
 .whiteTop button{background:#f1f5f9;border:0;width:48px;height:48px;border-radius:50%;font-size:32px;font-weight:900;color:#0a1e3a;line-height:1}
 .bigAvatar{width:120px;height:120px;border-radius:50%;background:#facc15;color:#0a1e3a;display:flex;align-items:center;justify-content:center;font-size:48px;font-weight:bold;overflow:hidden;margin:34px auto 14px;border:4px solid #facc15}
 .profileEmail{text-align:center;font-size:17px;font-weight:bold;word-break:break-all}
@@ -51,56 +35,41 @@ textarea{font-size:11px;height:140px;white-space:pre}
 .whiteLogout{background:#fff;color:#ef4444;border:2px solid #ef4444;width:100%;padding:15px;border-radius:14px;font-size:16px;font-weight:bold;margin-top:12px}
 .cropOverlay{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:100;display:flex;flex-direction:column;align-items:center;padding:18px}
 .cropTop{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:bold}
-.cropTop button{background:none;border:0;color:#fff;font-size:30px;padding:6px 12px}
-.cropTop .tick{color:#22c55e;font-size:36px}
+.cropTop button{background:none;border:0;color:#fff;font-size:30px;padding:6px 12px}.cropTop .tick{color:#22c55e;font-size:36px}
 .cropFrame{width:290px;height:290px;border-radius:50%;overflow:hidden;border:3px solid #facc15;margin-top:34px;position:relative;background:#111;touch-action:none}
 .cropFrame img{position:absolute;left:0;top:0;max-width:none;user-select:none;-webkit-user-drag:none}
-.cropHint{color:#cbd5e1;text-align:center;line-height:1.6;margin-top:18px}
-.cropOverlay input[type=range]{width:290px;margin-top:14px;padding:0}
+.cropHint{color:#cbd5e1;text-align:center;line-height:1.6;margin-top:18px}.cropOverlay input[type=range]{width:290px;margin-top:14px;padding:0}
 #report{background:#000;margin:15px;border-radius:8px;overflow:hidden}
 .repHead{background:#1e3a8a;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .repHead b{color:#facc15;font-size:17px}.repHead p{margin:2px 0 0;font-size:12px}
 .seal{width:58px;height:58px;flex:0 0 58px;border:3px solid #facc15;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#facc15;font-weight:bold;font-size:15px;line-height:1.1;background:#0a1e3a}
-.seal small{font-size:6px;letter-spacing:1px}
-.repTop{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px}
+.seal small{font-size:6px;letter-spacing:1px}.repTop{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px}
 .repMeta{font-size:12px;line-height:1.8;color:#e5e7eb;white-space:pre-line;word-break:break-all;flex:1}
 .scoreRing{width:96px;height:96px;flex:0 0 96px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#1f2937}
 .scoreInner{width:76px;height:76px;border-radius:50%;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
-.scoreInner b{font-size:24px;color:#fff}
-.scoreInner span{font-size:9px;color:#cbd5e1}
+.scoreInner b{font-size:24px;color:#fff}.scoreInner span{font-size:9px;color:#cbd5e1}
 .who{padding:10px 12px;font-size:12px;line-height:1.8;color:#e5e7eb;white-space:pre-line;word-break:break-all}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 12px;font-size:12px;border-bottom:1px solid #1f2937}
-.tag{padding:3px 10px;font-size:10px;font-weight:bold;min-width:62px;text-align:center}
-.SECURE{background:#22c55e}.RISK{background:#ef4444}
-.fixBox{padding:12px;font-size:13px;line-height:1.8;color:#fde68a;background:#1a1205;white-space:pre-line}
-.fixBox b{color:#22c55e}
+.tag{padding:3px 10px;font-size:10px;font-weight:bold;min-width:62px;text-align:center}.SECURE{background:#22c55e}.RISK{background:#ef4444}
+.fixBox{padding:12px;font-size:13px;line-height:1.8;color:#fde68a;background:#1a1205;white-space:pre-line}.fixBox b{color:#22c55e}
 .savedItem,.hist{background:#14305a;border:1px solid #2a4a7a;border-radius:14px;margin:12px 15px;padding:14px;font-size:14px;line-height:1.7;word-break:break-all}
-.savedItem b,.hist b{color:#facc15}
-.accSelect{margin-top:10px;background:#facc15;color:#0a1e3a;font-weight:bold}
-.accBtns{display:flex;gap:8px;margin-top:10px}
-.accBtns button{flex:1;border:0;border-radius:10px;padding:11px 4px;font-weight:bold;font-size:13px}
-.onBtn{background:#22c55e;color:#fff}
-.offBtn{background:#ef4444;color:#fff}
+.savedItem b,.hist b{color:#facc15}.accSelect{margin-top:10px;background:#facc15;color:#0a1e3a;font-weight:bold}
+.accBtns{display:flex;gap:8px;margin-top:10px}.accBtns button{flex:1;border:0;border-radius:10px;padding:11px 4px;font-weight:bold;font-size:13px}
+.onBtn{background:#22c55e;color:#fff}.offBtn{background:#ef4444;color:#fff}
 .delBtn{width:100%;border:0;border-radius:10px;padding:11px;margin-top:10px;font-weight:bold;font-size:14px;background:#ef4444;color:#fff}
 .resolveBtn{width:100%;border:0;border-radius:10px;padding:11px;margin:8px 0 4px;font-weight:bold;font-size:14px;background:#22c55e;color:#fff}
 .reopenBtn{width:100%;border:0;border-radius:10px;padding:11px;margin:8px 0 4px;font-weight:bold;font-size:14px;background:#facc15;color:#0a1e3a}
 .noteBtn{width:100%;border:0;border-radius:10px;padding:11px;margin:8px 0 14px;font-weight:bold;font-size:14px;background:#0ea5e9;color:#fff}
-.noteInput{margin-top:8px;font-size:14px;padding:12px}
-.pdfPage{width:100%;background:#fff;border-radius:8px;margin:12px 0;display:block}
+.noteInput{margin-top:8px;font-size:14px;padding:12px}.pdfPage{width:100%;background:#fff;border-radius:8px;margin:12px 0;display:block}
 .socGrid{display:flex;flex-wrap:wrap;gap:10px;margin:12px 15px}
 .socBox{flex:1 1 42%;background:#14305a;border:1px solid #2a4a7a;border-radius:14px;padding:14px;text-align:center}
-.socBox b{color:#facc15;font-size:26px;display:block}
-.socBox span{color:#cbd5e1;font-size:13px}
+.socBox b{color:#facc15;font-size:26px;display:block}.socBox span{color:#cbd5e1;font-size:13px}
 .threat{margin:12px 15px;border-radius:16px;padding:18px;text-align:center;color:#fff}
-.threat b{font-size:30px;letter-spacing:2px;display:block}
-.threat span{font-size:14px;line-height:1.6}
+.threat b{font-size:30px;letter-spacing:2px;display:block}.threat span{font-size:14px;line-height:1.6}
 .trend{display:flex;align-items:flex-end;gap:6px;height:130px;margin-top:14px}
-.trendCol{flex:1;text-align:center;font-size:11px;color:#cbd5e1}
-.trendBar{border-radius:6px 6px 0 0;margin:4px auto 0;width:82%}
-.barOuter{background:#0f2440;border-radius:10px;height:18px;margin:8px 0 14px;overflow:hidden}
-.barInner{height:100%;border-radius:10px}
+.trendCol{flex:1;text-align:center;font-size:11px;color:#cbd5e1}.trendBar{border-radius:6px 6px 0 0;margin:4px auto 0;width:82%}
+.barOuter{background:#0f2440;border-radius:10px;height:18px;margin:8px 0 14px;overflow:hidden}.barInner{height:100%;border-radius:10px}
 </style></head><body>
-
 <div id="page1">
 <div id="headBar" class="headBar hide"><div class="brand">🛡️ STONE SECURITY</div><div class="avatar" id="avatarBox" onclick="openProfile()">👤</div></div>
 <div id="guestTop" class="top"><div style="font-size:64px">🛡️</div><h1>STONE SECURITY</h1><p>Website Security Monitoring &amp; Reports</p><br><span class="pill">🔒 PROFESSIONAL SCANNER</span></div>
@@ -127,7 +96,6 @@ textarea{font-size:11px;height:140px;white-space:pre}
 </div><p id="pluginMsg" class="msg"></p></div>
 <p class="small">🛡️ STONE SECURITY • Scan only websites you own or have permission to test.</p>
 </div>
-
 <div id="pageSignup" class="hide pageWrap">
 <button class="backTop" onclick="goHome()">←</button>
 <div class="top"><h1 style="font-size:22px">🛡️ STONE SECURITY</h1><p>✍️ Create Account</p></div>
@@ -145,7 +113,6 @@ textarea{font-size:11px;height:140px;white-space:pre}
 <p id="signupMsg" class="msg"></p>
 <button class="btnBig" onclick="doSignup()">✍️ CREATE ACCOUNT</button>
 </div></div>
-
 <div id="pageLogin" class="hide pageWrap">
 <button class="backTop" onclick="goHome()">←</button>
 <div class="top"><h1 style="font-size:22px">🛡️ STONE SECURITY</h1><p>🔑 Login</p></div>
@@ -159,7 +126,6 @@ textarea{font-size:11px;height:140px;white-space:pre}
 <p id="loginMsg" class="msg"></p>
 <button class="btnBig" onclick="doLogin()">🔑 LOGIN</button>
 </div></div>
-
 <div id="pageProfile" class="hide"><div class="whitePage">
 <div class="whiteTop"><button onclick="goHome()">←</button><h2>👤 My Profile</h2></div>
 <div class="bigAvatar" id="bigAvatar">👤</div>
@@ -168,32 +134,24 @@ textarea{font-size:11px;height:140px;white-space:pre}
 <button class="whiteBtn" onclick="document.getElementById('photoInput').click()">🖼️ Select Image</button>
 <button class="whiteLogout" onclick="logout()">🚪 Logout</button>
 </div></div>
-
 <div id="cropOverlay" class="cropOverlay hide">
 <div class="cropTop"><button onclick="closeCrop()">✕</button><span>🖼️ Set your photo</span><button class="tick" onclick="saveCrop()">✓</button></div>
 <div class="cropFrame" id="cropFrame"><img id="cropImg" alt=""></div>
 <p class="cropHint">👆 Drag the photo up, down, left or right.<br>🔍 Use the slider to zoom. Then tap ✓.</p>
 <input id="cropZoom" type="range" min="100" max="300" value="100" oninput="drawCrop()">
 </div>
-
 <div id="pageReports" class="hide pageWrap">
 <button class="backTop" onclick="goHome()">←</button>
 <div class="top"><h1 style="font-size:22px">🛡️ STONE SECURITY</h1><p>📋 My Reports</p></div>
 <p id="reportsMsg" class="msg"></p><div id="reportsList"></div>
 </div>
-
 <div id="pageSoc" class="hide pageWrap">
 <button class="backTop" onclick="goHome()">←</button>
 <div class="top"><h1 style="font-size:22px">🛡️ STONE SECURITY</h1><p>🖥️ SOC Dashboard</p></div>
 <p id="socMsg" class="msg"></p>
-<div id="socThreat"></div>
-<div id="socTasks"></div>
-<div id="socStats"></div>
-<div id="socCompliance"></div>
-<div id="socTrend"></div>
-<div id="socAction"></div>
-<div id="socSites"></div>
-<div id="socIncidents"></div>
+<div id="socThreat"></div><div id="socTasks"></div><div id="socStats"></div>
+<div id="socCompliance"></div><div id="socTrend"></div><div id="socAction"></div>
+<div id="socSites"></div><div id="socIncidents"></div>
 <div style="padding:0 15px">
 <button class="btnBig" id="autoScanBtn" onclick="toggleAutoScan()">🔁 AUTO DAILY SCAN: ON</button>
 <button class="btnBig" id="scanAllBtn" onclick="scanAllSoc()">🔁 SCAN ALL WEBSITES NOW</button>
@@ -201,13 +159,11 @@ textarea{font-size:11px;height:140px;white-space:pre}
 <button class="btnBack" onclick="shareMonthly()">📤 SHARE MONTHLY REPORT</button>
 <button class="btnBack" onclick="saveMonthly()">⬇️ DOWNLOAD MONTHLY REPORT</button>
 </div></div>
-
 <div id="pageAdmin" class="hide pageWrap">
 <button class="backTop" onclick="goHome()">←</button>
 <div class="top"><h1 style="font-size:22px">🛡️ STONE SECURITY</h1><p>👑 Admin Panel</p></div>
 <p id="adminMsg" class="msg"></p><div id="adminList"></div>
 </div>
-
 <div id="page2" class="hide pageWrap">
 <button class="backTop" onclick="goHome()">←</button>
 <div class="top"><h1 style="font-size:22px">🛡️ STONE SECURITY</h1><p>🌐 Website Security Check</p></div>
@@ -236,7 +192,6 @@ textarea{font-size:11px;height:140px;white-space:pre}
 <button class="btnBack" onclick="sharePDF()">📤 SHARE PDF</button>
 <button class="btnBack" onclick="savePDF()">⬇️ DOWNLOAD PDF</button>
 </div></div></div>
-
 <div id="pagePdf" class="hide pageWrap">
 <button class="backTop" onclick="document.getElementById('pdfBackBtn').click()">←</button>
 <div class="top"><h1 style="font-size:22px">📄 PDF REPORT</h1><p>👇 Scroll down to see all pages</p></div>
@@ -245,7 +200,6 @@ textarea{font-size:11px;height:140px;white-space:pre}
 <button class="btnBack" id="pdfSaveBtn" onclick="savePDF()">⬇️ DOWNLOAD PDF</button>
 <button class="hide" id="pdfBackBtn" onclick="showPage('page2')"></button>
 </div></div>
-
 <script>
 var SUPABASE_URL="https://ferbmxwqnawvhkhegjso.supabase.co";
 var SUPABASE_KEY="sb_publishable_IT4STBhn5HDDPcfKHbOilQ_dFHnsoQn";
@@ -254,7 +208,7 @@ var SERVER_URL="https://stone-security-server.vercel.app/check";
 var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 var USER=null,LAST=null,ACCESS_OK=false,ADMIN_ROWS=[],REPORT_ROWS=[],SOC=null,AUTO_RUNNING=false,CONNECT=null;
-var PLATFORMS=["WordPress","cPanel","Vercel","Netlify","GitHub Pages","【entity-Shopify¦canonical_name=Shopify】","【entity-Wix¦canonical_name=Wix】","Blogger","HestiaCP","aaPanel","Webmin","ISPConfig","CloudPanel","RunCloud","React","Next.js","Vue.js","Nuxt.js","Angular","Svelte","SvelteKit","Astro","Laravel","Django","Flask","Ruby on Rails","Express.js","NestJS","ASP.NET Core","Other"];
+var PLATFORMS=["WordPress","cPanel","Vercel","Netlify","GitHub Pages","Shopify","Wix","Blogger","HestiaCP","aaPanel","Webmin","ISPConfig","CloudPanel","RunCloud","React","Next.js","Vue.js","Nuxt.js","Angular","Svelte","SvelteKit","Astro","Laravel","Django","Flask","Ruby on Rails","Express.js","NestJS","ASP.NET Core","Other"];
 function $(id){return document.getElementById(id);}
 function isAdmin(){return USER&&USER.email.toLowerCase()===ADMIN_EMAIL;}
 function myKey(name){return name+"_"+(USER?USER.id:"guest");}
@@ -263,73 +217,46 @@ function showPage(id){PAGES.forEach(function(p){$(p).classList.add("hide");});$(
 function goHome(){showPage("page1");}
 function eye(id,b){var i=$(id);i.type=i.type==="password"?"text":"password";b.textContent=i.type==="password"?"👁️":"🙈";}
 function pwProblems(p){var l=[];if(p.length<8)l.push("8+ characters");if(!/[A-Z]/.test(p))l.push("CAPITAL letter");if(!/[a-z]/.test(p))l.push("small letter");if(!/[0-9]/.test(p))l.push("number");if(!/[^A-Za-z0-9]/.test(p))l.push("symbol @ # $ !");return l;}
-function pwRulesHtml(p){
-var r=[["8+ characters",p.length>=8],["CAPITAL letter A-Z",/[A-Z]/.test(p)],["small letter a-z",/[a-z]/.test(p)],["number 0-9",/[0-9]/.test(p)],["symbol @ # $ !",/[^A-Za-z0-9]/.test(p)]];
+function pwRulesHtml(p){var r=[["8+ characters",p.length>=8],["CAPITAL letter A-Z",/[A-Z]/.test(p)],["small letter a-z",/[a-z]/.test(p)],["number 0-9",/[0-9]/.test(p)],["symbol @ # $ !",/[^A-Za-z0-9]/.test(p)]];
 return r.map(function(x){return '<span class="'+(x[1]?"ok":"")+'">'+(x[1]?"✅ ":"❌ ")+x[0]+"</span>";}).join("<br>");}
 function showPwRules(){$("pwRules").innerHTML=pwRulesHtml($("signupPassword").value);}
 function showLoginPwRules(){$("loginPwRules").innerHTML=pwRulesHtml($("loginPassword").value);}
 function fillPlatforms(){["platformSelect","connectPlatform"].forEach(function(id){
 $(id).innerHTML='<option value="">🧩 Select Platform</option>'+PLATFORMS.map(function(p){return '<option value="'+p+'">🧩 '+p+"</option>";}).join("");});}
-async function checkAccess(){
-ACCESS_OK=false;$("accessMsg").textContent="";
-if(!USER)return;
-try{
-var r=await sb.from("user_access").select("*").eq("user_id",USER.id).maybeSingle();
+async function checkAccess(){ACCESS_OK=false;$("accessMsg").textContent="";if(!USER)return;
+try{var r=await sb.from("user_access").select("*").eq("user_id",USER.id).maybeSingle();
 if(r.error){$("accessMsg").textContent="⚠️ "+r.error.message;return;}
-if(!r.data){
-await sb.from("user_access").insert({user_id:USER.id,email:USER.email});
+if(!r.data){await sb.from("user_access").insert({user_id:USER.id,email:USER.email});
 $("accessMsg").textContent="⏳ Waiting for access. Contact STONE SECURITY.";return;}
 if(r.data.is_active===false)$("accessMsg").textContent="⛔ Your access is OFF. Contact STONE SECURITY.";
 else if(!r.data.access_until)$("accessMsg").textContent="⏳ Waiting for access. Contact STONE SECURITY.";
-else if(new Date(r.data.access_until)<new Date())
-$("accessMsg").textContent="⏳ Your access time is finished. Contact STONE SECURITY.";
-else ACCESS_OK=true;
-}catch(e){}
-if(ACCESS_OK)maybeAutoScan();
-}
+else if(new Date(r.data.access_until)<new Date())$("accessMsg").textContent="⏳ Your access time is finished. Contact STONE SECURITY.";
+else ACCESS_OK=true;}catch(e){}if(ACCESS_OK)maybeAutoScan();}
 function autoScanOn(){return localStorage.getItem(myKey("stone_auto_scan"))!=="off";}
 function showAutoBtn(){var b=$("autoScanBtn");if(b)b.textContent="🔁 AUTO DAILY SCAN: "+(autoScanOn()?"ON ✅":"OFF 🔴");}
-function toggleAutoScan(){
-localStorage.setItem(myKey("stone_auto_scan"),autoScanOn()?"off":"on");
-showAutoBtn();
-alert(autoScanOn()?"✅ Auto Daily Scan is ON.\nWebsites older than 24 hours will scan automatically when the app opens."
-:"🔴 Auto Daily Scan is OFF.");}
-async function scanAndSave(site){
-var res=await fetch(SERVER_URL+"?url="+encodeURIComponent(site)+"&consent=1");
-var j=await res.json();
-if(!j.checks||!j.checks.length)throw new Error("Scan could not finish");
-var checks=j.checks.map(function(c,n){
-return[(n+1)+". "+String(c.name||"Check").replace(/^\s*\d+\s*[.)-]?\s*/,""),
+function toggleAutoScan(){localStorage.setItem(myKey("stone_auto_scan"),autoScanOn()?"off":"on");showAutoBtn();
+alert(autoScanOn()?"✅ Auto Daily Scan is ON.\nWebsites older than 24 hours will scan automatically when the app opens.":"🔴 Auto Daily Scan is OFF.");}
+async function scanAndSave(site){var res=await fetch(SERVER_URL+"?url="+encodeURIComponent(site)+"&consent=1");
+var j=await res.json();if(!j.checks||!j.checks.length)throw new Error("Scan could not finish");
+var checks=j.checks.map(function(c,n){return[(n+1)+". "+String(c.name||"Check").replace(/^\s*\d+\s*[.)-]?\s*/,""),
 String(c.status||"").toUpperCase()==="SECURE"?"SECURE":"RISK"];});
-var secure=checks.filter(function(c){return c[1]==="SECURE";}).length;
-var risk=checks.length-secure;
+var secure=checks.filter(function(c){return c[1]==="SECURE";}).length;var risk=checks.length-secure;
 var grade=secure>=90?"A":secure>=80?"B":secure>=70?"C":secure>=50?"D":"F";
-var s=await sb.from("reports").insert({user_id:USER.id,website:site,grade:grade,
-score:secure,secure_count:secure,risk_count:risk,checks:checks});
+var s=await sb.from("reports").insert({user_id:USER.id,website:site,grade:grade,score:secure,secure_count:secure,risk_count:risk,checks:checks});
 if(s.error)throw new Error(s.error.message);}
-async function maybeAutoScan(){
-if(!USER||!ACCESS_OK||AUTO_RUNNING||!autoScanOn())return;
-var today=new Date().toDateString();
-if(localStorage.getItem(myKey("stone_auto_scan_day"))===today)return;
-AUTO_RUNNING=true;
-try{
+async function maybeAutoScan(){if(!USER||!ACCESS_OK||AUTO_RUNNING||!autoScanOn())return;
+var today=new Date().toDateString();if(localStorage.getItem(myKey("stone_auto_scan_day"))===today)return;
+AUTO_RUNNING=true;try{
 var r=await sb.from("reports").select("website,created_at").eq("user_id",USER.id).order("created_at",{ascending:false}).limit(100);
-if(r.error||!r.data){AUTO_RUNNING=false;return;}
-var seen={},due=[];
-r.data.forEach(function(x){
-if(seen[x.website])return;seen[x.website]=1;
+if(r.error||!r.data){AUTO_RUNNING=false;return;}var seen={},due=[];
+r.data.forEach(function(x){if(seen[x.website])return;seen[x.website]=1;
 if(Date.now()-new Date(x.created_at)>24*60*60*1000)due.push(x.website);});
-localStorage.setItem(myKey("stone_auto_scan_day"),today);
-if(!due.length){AUTO_RUNNING=false;return;}
-var done=0;
-for(var i=0;i<due.length;i++){
-$("accessMsg").textContent="🔁 Auto Daily Scan "+(i+1)+"/"+due.length+": "+due[i];
+localStorage.setItem(myKey("stone_auto_scan_day"),today);if(!due.length){AUTO_RUNNING=false;return;}
+var done=0;for(var i=0;i<due.length;i++){$("accessMsg").textContent="🔁 Auto Daily Scan "+(i+1)+"/"+due.length+": "+due[i];
 try{await scanAndSave(due[i]);done++;}catch(e){}}
 $("accessMsg").textContent="✅ Auto Daily Scan finished: "+done+" website(s) scanned. See SOC DASHBOARD.";
-}catch(e){}
-AUTO_RUNNING=false;}
-function refreshHome(){
-var has=localStorage.getItem("stone_has_account")==="1";
+}catch(e){}AUTO_RUNNING=false;}
+function refreshHome(){var has=localStorage.getItem("stone_has_account")==="1";
 if(USER){$("headBar").classList.remove("hide");$("guestTop").classList.add("hide");
 $("guestBtns").innerHTML="";$("menuWrap").classList.remove("hide");$("pluginCard").classList.remove("hide");
 if(isAdmin())$("adminBtn").classList.remove("hide");else $("adminBtn").classList.add("hide");
@@ -337,10 +264,8 @@ showPhoto();checkAccess();}
 else{$("headBar").classList.add("hide");$("guestTop").classList.remove("hide");
 $("menuWrap").classList.add("hide");$("pluginCard").classList.add("hide");
 $("guestBtns").innerHTML=has?'<button class="btn" onclick="showPage(\'pageLogin\');showLoginPwRules()">🔑 LOGIN</button>'
-:'<button class="btn" onclick="showPage(\'pageSignup\')">✍️ CREATE ACCOUNT</button>';}
-}
-async function doSignup(){
-var email=$("signupEmail").value.trim(),p=$("signupPassword").value;
+:'<button class="btn" onclick="showPage(\'pageSignup\')">✍️ CREATE ACCOUNT</button>';}}
+async function doSignup(){var email=$("signupEmail").value.trim(),p=$("signupPassword").value;
 $("signupMsg").textContent="⏳ Please wait...";
 if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){$("signupMsg").textContent="⚠️ Enter a valid email.";return;}
 if(pwProblems(p).length){$("signupMsg").textContent="⚠️ Weak password. Add: "+pwProblems(p).join(", ");return;}
@@ -353,22 +278,19 @@ if(r.data.user&&r.data.user.identities&&r.data.user.identities.length===0){
 refreshHome();showPage("pageLogin");showLoginPwRules();
 $("loginMsg").textContent="⚠️ This email is already registered. LOGIN here.";return;}
 if(r.data.session){USER=r.data.session.user;refreshHome();goHome();}
-else{refreshHome();showPage("pageLogin");showLoginPwRules();$("loginMsg").textContent="📧 Account created. Check email, then LOGIN.";}
-}
-async function doLogin(){
-var email=$("loginEmail").value.trim(),p=$("loginPassword").value;
+else{refreshHome();showPage("pageLogin");showLoginPwRules();$("loginMsg").textContent="📧 Account created. Check email, then LOGIN.";}}
+async function doLogin(){var email=$("loginEmail").value.trim(),p=$("loginPassword").value;
 $("loginMsg").textContent="⏳ Please wait...";
 var r=await sb.auth.signInWithPassword({email:email,password:p});
 if(r.error){$("loginMsg").textContent="⚠️ "+r.error.message;return;}
-USER=r.data.user;localStorage.setItem("stone_has_account","1");refreshHome();goHome();
-}
+USER=r.data.user;localStorage.setItem("stone_has_account","1");refreshHome();goHome();}
 async function logout(){await sb.auth.signOut();USER=null;SOC=null;refreshHome();goHome();}
 function showPhoto(){if(!USER)return;var s=localStorage.getItem("stone_photo_"+USER.id);
 ["avatarBox","bigAvatar"].forEach(function(id){$(id).innerHTML=s?'<img src="'+s+'">':USER.email.charAt(0).toUpperCase();});}
 function openProfile(){$("profileEmail").textContent="📧 "+USER.email;showPhoto();showPage("pageProfile");}
 var crop={x:0,y:0,base:1,drag:false,lx:0,ly:0};
-function startCrop(inp){var f=inp.files[0];if(!f)return;
-var r=new FileReader();r.onload=function(){var img=$("cropImg");img.onload=function(){
+function startCrop(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();
+r.onload=function(){var img=$("cropImg");img.onload=function(){
 crop.base=Math.max(290/img.naturalWidth,290/img.naturalHeight);crop.x=0;crop.y=0;
 $("cropZoom").value=100;$("cropOverlay").classList.remove("hide");drawCrop();};img.src=r.result;};
 r.readAsDataURL(f);inp.value="";}
@@ -384,14 +306,12 @@ function closeCrop(){$("cropOverlay").classList.add("hide");}
 function saveCrop(){var img=$("cropImg"),s=crop.base*($("cropZoom").value/100);
 var c=document.createElement("canvas");c.width=300;c.height=300;
 c.getContext("2d").drawImage(img,-crop.x/s,-crop.y/s,290/s,290/s,0,0,300,300);
-localStorage.setItem("stone_photo_"+USER.id,c.toDataURL("image/jpeg",.88));
-closeCrop();showPhoto();}
+localStorage.setItem("stone_photo_"+USER.id,c.toDataURL("image/jpeg",.88));closeCrop();showPhoto();}
 function kind(p){if(p==="WordPress")return"wp";
 if(["cPanel","HestiaCP","aaPanel","Webmin","ISPConfig","CloudPanel","RunCloud"].indexOf(p)>-1)return"panel";
 if(p==="Django"||p==="Flask")return"py";return"js";}
 async function showConnect(){var p=$("connectPlatform").value;
-if(!p||!USER){$("connectBox").classList.add("hide");return;}
-await checkAccess();
+if(!p||!USER){$("connectBox").classList.add("hide");return;}await checkAccess();
 if(!ACCESS_OK){alert("⛔ Your access is OFF or finished.");$("connectPlatform").value="";return;}
 var k=kind(p),uid=USER.id,code,file,steps;
 if(k==="wp"){file="stone-security.php";
@@ -407,24 +327,17 @@ else{file="stone-security.js";
 steps="1️⃣ Tap COPY CODE\n2️⃣ New file public/stone-security.js, paste it\n3️⃣ Add this file in your main page\n4️⃣ Deploy\n✅ Done";
 code="(function(){function a(e,d){fetch('"+SUPABASE_URL+"/rest/v1/alerts',{method:'POST',headers:{'apikey':'"+SUPABASE_KEY+"','Authorization':'Bearer "+SUPABASE_KEY+"','Content-Type':'application/json'},body:JSON.stringify({user_id:'"+uid+"',website:location.origin,event:e,detail:d})}).catch(function(){});}window.stoneSecurity=a;document.addEventListener('submit',function(ev){if(ev.target.querySelector('input[type=password]'))setTimeout(function(){if(/wrong|invalid|incorrect|failed/i.test(document.body.innerText))a('Wrong password tried',location.href);},1500);},true);})();\n";}
 CONNECT={platform:p,file:file,code:code};
-if(p==="WordPress")$("downloadPluginBtn").classList.remove("hide");
-else $("downloadPluginBtn").classList.add("hide");
+if(p==="WordPress")$("downloadPluginBtn").classList.remove("hide");else $("downloadPluginBtn").classList.add("hide");
 $("connectFile").textContent=p==="WordPress"?"📦 Plugin file: stone-security.zip":"📄 File name: "+file;
-$("connectCode").value=code;$("connectSteps").textContent=steps;
-$("connectBox").classList.remove("hide");}
+$("connectCode").value=code;$("connectSteps").textContent=steps;$("connectBox").classList.remove("hide");}
 async function copyCode(){var b=$("connectCode");b.select();
 try{await navigator.clipboard.writeText(b.value);}catch(e){document.execCommand("copy");}
 $("pluginMsg").textContent="✅ COPIED! Now paste where steps say.";alert("✅ Code copied!");}
-async function downloadPlugin(){
-if(!CONNECT||CONNECT.platform!=="WordPress"){alert("🧩 Select WordPress first.");return;}
+async function downloadPlugin(){if(!CONNECT||CONNECT.platform!=="WordPress"){alert("🧩 Select WordPress first.");return;}
 if(!window.JSZip){alert("⚠️ Please check your internet and try again.");return;}
-try{
-var zip=new JSZip();
-zip.folder("stone-security").file("stone-security.php",CONNECT.code);
-var blob=await zip.generateAsync({type:"blob"});
-var a=document.createElement("a");
-a.href=URL.createObjectURL(blob);
-a.download="stone-security.zip";
+try{var zip=new JSZip();zip.folder("stone-security").file("stone-security.php",CONNECT.code);
+var blob=await zip.generateAsync({type:"blob"});var a=document.createElement("a");
+a.href=URL.createObjectURL(blob);a.download="stone-security.zip";
 document.body.appendChild(a);a.click();a.remove();
 $("pluginMsg").textContent="✅ Plugin downloaded. Now upload it in WordPress: Plugins > Add New > Upload Plugin.";
 alert("✅ Plugin downloaded!\nNow WordPress > Plugins > Add New > Upload Plugin, select stone-security.zip, Install, then Activate.");
@@ -440,37 +353,27 @@ return '<div class="savedItem"><b>🌐 '+x.website+"</b><br>🏆 Grade: "+x.grad
 async function deleteReport(i){var x=REPORT_ROWS[i];
 if(!confirm("🗑️ Delete this report?\n🌐 "+x.website))return;
 var r=await sb.from("reports").delete().eq("id",x.id).eq("user_id",USER.id);
-if(r.error){alert("⚠️ "+r.error.message);return;}
-alert("✅ Report deleted.");openReports();}
+if(r.error){alert("⚠️ "+r.error.message);return;}alert("✅ Report deleted.");openReports();}
 function severity(ev,detail){var e=String(ev||"").toLowerCase();
-if(e.indexOf("wrong")>-1)return"🔴 Critical";
-if(e.indexOf("down")>-1)return"🔴 Critical";
+if(e.indexOf("wrong")>-1)return"🔴 Critical";if(e.indexOf("down")>-1)return"🔴 Critical";
 if(e.indexOf("admin")>-1)return"🟠 High";
-if(e.indexOf("danger")>-1){
-var m=String(detail||"").match(/Risk\s*(\d+)/i);
-var risk=m?parseInt(m[1],10):0;
-return risk>=20?"🔴 Critical":"🟠 High";}
-return"🟡 Medium";}
+if(e.indexOf("danger")>-1){var m=String(detail||"").match(/Risk\s*(\d+)/i);
+var risk=m?parseInt(m[1],10):0;return risk>=20?"🔴 Critical":"🟠 High";}return"🟡 Medium";}
 function riskPriority(name){var n=name.toLowerCase();
 if(/\.env|git|backup|config|database|private key|api key|debug/.test(n))return 1;
 if(/ssl|tls|https|mixed|cookie|cors|wordpress|jquery/.test(n))return 2;
-if(/spf|dkim|dmarc|spoofing|dnssec/.test(n))return 3;
-return 4;}
+if(/spf|dkim|dmarc|spoofing|dnssec/.test(n))return 3;return 4;}
 function incidentKey(x){return String(x.id||(x.created_at+"|"+x.event+"|"+x.website));}
 function resolvedSet(){try{var v=localStorage.getItem(myKey("stone_resolved_incidents"));
 if(v===null){v=localStorage.getItem("stone_resolved_incidents")||"{}";
-localStorage.setItem(myKey("stone_resolved_incidents"),v);}
-return JSON.parse(v);}catch(e){return{};}}
+localStorage.setItem(myKey("stone_resolved_incidents"),v);}return JSON.parse(v);}catch(e){return{};}}
 function isResolved(x){return !!resolvedSet()[incidentKey(x)];}
-function toggleIncident(i){var x=SOC.alerts[i];if(!x)return;
-var s=resolvedSet(),k=incidentKey(x);
+function toggleIncident(i){var x=SOC.alerts[i];if(!x)return;var s=resolvedSet(),k=incidentKey(x);
 if(s[k])delete s[k];else s[k]=1;
-localStorage.setItem(myKey("stone_resolved_incidents"),JSON.stringify(s));
-openSoc();}
+localStorage.setItem(myKey("stone_resolved_incidents"),JSON.stringify(s));openSoc();}
 function notesSet(){try{var v=localStorage.getItem(myKey("stone_incident_notes"));
 if(v===null){v=localStorage.getItem("stone_incident_notes")||"{}";
-localStorage.setItem(myKey("stone_incident_notes"),v);}
-return JSON.parse(v);}catch(e){return{};}}
+localStorage.setItem(myKey("stone_incident_notes"),v);}return JSON.parse(v);}catch(e){return{};}}
 function noteOf(x){return notesSet()[incidentKey(x)]||"";}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function saveNote(i){var x=SOC.alerts[i];if(!x)return;
@@ -479,13 +382,12 @@ if(v)s[k]=v;else delete s[k];
 localStorage.setItem(myKey("stone_incident_notes"),JSON.stringify(s));
 alert(v?"✅ Note saved.":"🗑️ Note removed.");openSoc();}
 async function openSoc(){showPage("pageSoc");showAutoBtn();$("socMsg").textContent="⏳ Loading SOC data...";
-$("socThreat").innerHTML="";$("socTasks").innerHTML="";
-$("socStats").innerHTML="";$("socCompliance").innerHTML="";$("socTrend").innerHTML="";$("socAction").innerHTML="";$("socSites").innerHTML="";$("socIncidents").innerHTML="";
+$("socThreat").innerHTML="";$("socTasks").innerHTML="";$("socStats").innerHTML="";$("socCompliance").innerHTML="";
+$("socTrend").innerHTML="";$("socAction").innerHTML="";$("socSites").innerHTML="";$("socIncidents").innerHTML="";
 await checkAccess();
 var r=await sb.from("reports").select("*").eq("user_id",USER.id).order("created_at",{ascending:false}).limit(100);
 if(r.error){$("socMsg").textContent="⚠️ "+r.error.message;return;}
-var alerts=[];
-try{var a=await sb.from("alerts").select("*").eq("user_id",USER.id).order("created_at",{ascending:false}).limit(50);
+var alerts=[];try{var a=await sb.from("alerts").select("*").eq("user_id",USER.id).order("created_at",{ascending:false}).limit(50);
 if(!a.error&&a.data)alerts=a.data;}catch(e){}
 var hasChecks=r.data.some(function(x){return x.checks&&x.checks.length;});
 if((!r.data.length||!hasChecks)&&alerts.length&&ACCESS_OK){
@@ -498,70 +400,49 @@ for(var ri=0;ri<repairSites.length;ri++){
 $("socMsg").textContent="🔁 Updating SOC data "+(ri+1)+"/"+repairSites.length+": "+repairSites[ri];
 try{await scanAndSave(repairSites[ri]);}catch(e){}}
 var r2=await sb.from("reports").select("*").eq("user_id",USER.id).order("created_at",{ascending:false}).limit(100);
-if(!r2.error&&r2.data.length)r=r2;
-}}
+if(!r2.error&&r2.data.length)r=r2;}}
 var now=new Date(),monthStart=new Date(now.getFullYear(),now.getMonth(),1);
 var monthReports=r.data.filter(function(x){return new Date(x.created_at)>=monthStart;});
 var monthAlerts=alerts.filter(function(x){return new Date(x.created_at)>=monthStart;});
 var openMonth=monthAlerts.filter(function(x){return !isResolved(x);}).length;
 var resolvedMonth=monthAlerts.length-openMonth;
-var criticalOpen=monthAlerts.filter(function(x){
-return !isResolved(x)&&severity(x.event,x.detail).indexOf("Critical")>-1;}).length;
-var sites={},latest=[];
-r.data.forEach(function(x){if(!sites[x.website]){sites[x.website]=x;latest.push(x);}});
-if(!latest.length){
-alerts.forEach(function(x){
-if(!x.website||sites[x.website])return;
-var sm=String(x.detail||"").match(/Score\s*(\d+)/i);
-var rm=String(x.detail||"").match(/Risk\s*(\d+)/i);
-if(!sm)return;
-var score=parseInt(sm[1],10),risk=rm?parseInt(rm[1],10):100-score;
+var criticalOpen=monthAlerts.filter(function(x){return !isResolved(x)&&severity(x.event,x.detail).indexOf("Critical")>-1;}).length;
+var sites={},latest=[];r.data.forEach(function(x){if(!sites[x.website]){sites[x.website]=x;latest.push(x);}});
+if(!latest.length){alerts.forEach(function(x){if(!x.website||sites[x.website])return;
+var sm=String(x.detail||"").match(/Score\s*(\d+)/i);var rm=String(x.detail||"").match(/Risk\s*(\d+)/i);
+if(!sm)return;var score=parseInt(sm[1],10),risk=rm?parseInt(rm[1],10):100-score;
 var row={website:x.website,score:score,risk_count:risk,secure_count:score,
-grade:score>=90?"A":score>=80?"B":score>=70?"C":score>=50?"D":"F",
-created_at:x.created_at,checks:[]};
+grade:score>=90?"A":score>=80?"B":score>=70?"C":score>=50?"D":"F",created_at:x.created_at,checks:[]};
 sites[x.website]=row;latest.push(row);});}
-var scansMonth=monthReports.length||
-monthAlerts.filter(function(x){return /danger|scan/i.test(x.event||"");}).length;
+var scansMonth=monthReports.length||monthAlerts.filter(function(x){return /danger|scan/i.test(x.event||"");}).length;
 var avg=latest.length?Math.round(latest.reduce(function(s,x){return s+(x.score||0);},0)/latest.length):0;
 var risks=latest.reduce(function(s,x){return s+(x.risk_count||0);},0);
 var wrong=monthAlerts.filter(function(x){return /wrong/i.test(x.event||"");}).length;
-var bySite={};
-monthReports.slice().reverse().forEach(function(x){
-if(!bySite[x.website])bySite[x.website]={first:x.score,last:x.score};
-else bySite[x.website].last=x.score;});
-var changes=Object.keys(bySite).map(function(w){
-return{website:w,first:bySite[w].first,last:bySite[w].last};});
+var bySite={};monthReports.slice().reverse().forEach(function(x){
+if(!bySite[x.website])bySite[x.website]={first:x.score,last:x.score};else bySite[x.website].last=x.score;});
+var changes=Object.keys(bySite).map(function(w){return{website:w,first:bySite[w].first,last:bySite[w].last};});
 var trend=[],dayNames=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
-for(var d=6;d>=0;d--){
-var day=new Date(now.getFullYear(),now.getMonth(),now.getDate()-d);
+for(var d=6;d>=0;d--){var day=new Date(now.getFullYear(),now.getMonth(),now.getDate()-d);
 var next=new Date(day.getTime()+86400000);
 var rows=r.data.filter(function(x){var t=new Date(x.created_at);return t>=day&&t<next;});
 var score=rows.length?Math.round(rows.reduce(function(s,x){return s+(x.score||0);},0)/rows.length):null;
 trend.push({label:dayNames[day.getDay()],date:day,score:score});}
-var actionMap={};
-latest.forEach(function(x){
-(x.checks||[]).forEach(function(c){
+var actionMap={};latest.forEach(function(x){(x.checks||[]).forEach(function(c){
 if(!Array.isArray(c)||c[1]!=="RISK")return;
 var name=String(c[0]).replace(/^\s*\d+\s*[.)-]?\s*/,"");
 if(!actionMap[name])actionMap[name]={name:name,count:0,priority:riskPriority(name),firstSeen:x.created_at};
 actionMap[name].count++;});});
-r.data.forEach(function(x){
-(x.checks||[]).forEach(function(c){
+r.data.forEach(function(x){(x.checks||[]).forEach(function(c){
 if(!Array.isArray(c)||c[1]!=="RISK")return;
 var name=String(c[0]).replace(/^\s*\d+\s*[.)-]?\s*/,"");
-if(actionMap[name]&&new Date(x.created_at)<new Date(actionMap[name].firstSeen))
-actionMap[name].firstSeen=x.created_at;});});
-var actions=Object.keys(actionMap).map(function(k){
-var x=actionMap[k];
-x.ageDays=Math.max(0,Math.floor((now-new Date(x.firstSeen))/86400000));
-return x;})
+if(actionMap[name]&&new Date(x.created_at)<new Date(actionMap[name].firstSeen))actionMap[name].firstSeen=x.created_at;});});
+var actions=Object.keys(actionMap).map(function(k){var x=actionMap[k];
+x.ageDays=Math.max(0,Math.floor((now-new Date(x.firstSeen))/86400000));return x;})
 .sort(function(a,b){return a.priority-b.priority||b.ageDays-a.ageDays||b.count-a.count;});
 var overdue=actions.filter(function(x){return x.ageDays>=30;}).length;
 var sla=monthAlerts.length?Math.round(resolvedMonth/monthAlerts.length*100):100;
-var compliance=latest.length?Math.min(100,Math.round(
-avg*0.6+sla*0.2+(autoScanOn()?10:0)+(overdue?0:10))):0;
-var complianceLabel=compliance>=90?"🏆 EXCELLENT":compliance>=75?"✅ GOOD":
-compliance>=50?"🟠 NEEDS WORK":"🔴 POOR";
+var compliance=latest.length?Math.min(100,Math.round(avg*0.6+sla*0.2+(autoScanOn()?10:0)+(overdue?0:10))):0;
+var complianceLabel=compliance>=90?"🏆 EXCELLENT":compliance>=75?"✅ GOOD":compliance>=50?"🟠 NEEDS WORK":"🔴 POOR";
 var threat,threatColor,threatNote;
 if(!latest.length){threat="NO DATA";threatColor="#475569";threatNote="Run your first scan to start monitoring.";}
 else if(criticalOpen>0||avg<50){threat="CRITICAL";threatColor="#dc2626";threatNote="Act now. A critical incident is open or the score is very low.";}
@@ -572,100 +453,72 @@ var tasks=[];
 if(criticalOpen>0)tasks.push("🔴 Resolve "+criticalOpen+" critical incident(s) first.");
 else if(openMonth>0)tasks.push("🚨 Review and resolve "+openMonth+" open incident(s).");
 if(overdue>0)tasks.push("⏳ "+overdue+" risk(s) are OVERDUE (open 30+ days). Fix them first.");
-actions.slice(0,3).forEach(function(x){
-tasks.push("🔧 Fix: "+x.name+" (found on "+x.count+" website(s), open "+x.ageDays+" day(s)).");});
-latest.forEach(function(x){
-var days=Math.floor((now-new Date(x.created_at))/86400000);
+actions.slice(0,3).forEach(function(x){tasks.push("🔧 Fix: "+x.name+" (found on "+x.count+" website(s), open "+x.ageDays+" day(s)).");});
+latest.forEach(function(x){var days=Math.floor((now-new Date(x.created_at))/86400000);
 if(days>=7)tasks.push("🔍 Scan due: "+x.website+" (last scan "+days+" days ago).");});
 if(wrong>0)tasks.push("🔐 Check "+wrong+" wrong password tries. Change the admin password if needed.");
 if(latest.length&&!tasks.length)tasks.push("✅ All clear today. No task pending.");
 if(!latest.length)tasks.push("🌐 Scan your first website to start SOC monitoring.");
-SOC={reports:r.data,monthReports:monthReports,alerts:alerts,monthAlerts:monthAlerts,
-latest:latest,avg:avg,risks:risks,wrong:wrong,changes:changes,trend:trend,
-scansMonth:scansMonth,actions:actions,openMonth:openMonth,threat:threat,tasks:tasks,overdue:overdue,
-sla:sla,compliance:compliance,complianceLabel:complianceLabel,resolvedMonth:resolvedMonth};
+SOC={reports:r.data,monthReports:monthReports,alerts:alerts,monthAlerts:monthAlerts,latest:latest,avg:avg,risks:risks,
+wrong:wrong,changes:changes,trend:trend,scansMonth:scansMonth,actions:actions,openMonth:openMonth,threat:threat,
+tasks:tasks,overdue:overdue,sla:sla,compliance:compliance,complianceLabel:complianceLabel,resolvedMonth:resolvedMonth};
 $("socMsg").textContent="";
-$("socThreat").innerHTML='<div class="threat" style="background:'+threatColor+'">'+
-"<span>🛡️ THREAT LEVEL</span><b>"+threat+"</b><span>"+threatNote+"</span></div>";
-$("socTasks").innerHTML='<div class="hist"><b>📋 TODAY\'S SOC TASKS</b><br>'+
-tasks.map(function(t,i){return (i+1)+". "+t;}).join("<br>")+"</div>";
+$("socThreat").innerHTML='<div class="threat" style="background:'+threatColor+'"><span>🛡️ THREAT LEVEL</span><b>'+threat+"</b><span>"+threatNote+"</span></div>";
+$("socTasks").innerHTML='<div class="hist"><b>📋 TODAY\'S SOC TASKS</b><br>'+tasks.map(function(t,i){return (i+1)+". "+t;}).join("<br>")+"</div>";
 $("socStats").innerHTML='<div class="socGrid">'+
 '<div class="socBox"><b>'+latest.length+'</b><span>🌐 Websites Monitored</span></div>'+
 '<div class="socBox"><b>'+avg+'/100</b><span>📊 Average Security Score</span></div>'+
 '<div class="socBox"><b>'+scansMonth+'</b><span>🔍 Scans This Month</span></div>'+
 '<div class="socBox"><b>'+risks+'</b><span>⚠️ Open Risks (latest scan)</span></div>'+
 '<div class="socBox"><b>'+openMonth+'</b><span>🚨 Open Incidents This Month</span></div>'+
-'<div class="socBox"><b>'+overdue+'</b><span>⏳ Overdue Risks (30+ days)</span></div>'+
-"</div>"+
-(changes.length?'<div class="hist"><b>📈 SCORE THIS MONTH</b><br>'+
-changes.map(function(c){
-return "🌐 "+c.website+"<br>"+c.first+" → "+c.last+
-(c.last>c.first?" ✅ Improved":c.last<c.first?" ⚠️ Went down":" ➡️ No change");
+'<div class="socBox"><b>'+overdue+'</b><span>⏳ Overdue Risks (30+ days)</span></div></div>'+
+(changes.length?'<div class="hist"><b>📈 SCORE THIS MONTH</b><br>'+changes.map(function(c){
+return "🌐 "+c.website+"<br>"+c.first+" → "+c.last+(c.last>c.first?" ✅ Improved":c.last<c.first?" ⚠️ Went down":" ➡️ No change");
 }).join("<br><br>")+"</div>":"");
 function bar(pct){var col=pct>=90?"#22c55e":pct>=75?"#84cc16":pct>=50?"#facc15":"#ef4444";
 return '<div class="barOuter"><div class="barInner" style="width:'+pct+'%;background:'+col+'"></div></div>';}
 $("socCompliance").innerHTML='<div class="hist"><b>🏆 COMPLIANCE + SLA</b><br>'+
 "🏆 Compliance Score: <b>"+compliance+"%</b> "+complianceLabel+bar(compliance)+
-"⏱️ SLA Score: <b>"+sla+"%</b> (Target: 95%) "+
-(sla>=95?"✅ SLA MET":"⚠️ SLA NOT MET")+bar(sla)+
-"🚨 Incidents this month: "+monthAlerts.length+
-" | ✅ Resolved: "+resolvedMonth+" | 🔴 Open: "+openMonth+"<br>"+
-"🔁 Auto Daily Scanning: "+(autoScanOn()?"ON ✅":"OFF 🔴")+"<br>"+
-"⏳ Overdue risks: "+overdue+(overdue?" 🔴":" ✅")+"</div>";
-$("socTrend").innerHTML='<div class="hist"><b>📈 7-DAY SCORE TREND</b>'+
-'<div class="trend">'+trend.map(function(t){
+"⏱️ SLA Score: <b>"+sla+"%</b> (Target: 95%) "+(sla>=95?"✅ SLA MET":"⚠️ SLA NOT MET")+bar(sla)+
+"🚨 Incidents this month: "+monthAlerts.length+" | ✅ Resolved: "+resolvedMonth+" | 🔴 Open: "+openMonth+"<br>"+
+"🔁 Auto Daily Scanning: "+(autoScanOn()?"ON ✅":"OFF 🔴")+"<br>⏳ Overdue risks: "+overdue+(overdue?" 🔴":" ✅")+"</div>";
+$("socTrend").innerHTML='<div class="hist"><b>📈 7-DAY SCORE TREND</b><div class="trend">'+trend.map(function(t){
 var h=t.score===null?4:Math.max(8,Math.round(t.score*0.95));
 var col=t.score===null?"#334155":t.score>=80?"#22c55e":t.score>=50?"#facc15":"#ef4444";
 return '<div class="trendCol">'+(t.score===null?"-":t.score)+
-'<div class="trendBar" style="height:'+h+'px;background:'+col+'"></div>'+
-t.label+"<br>"+t.date.getDate()+"</div>";}).join("")+"</div>"+
+'<div class="trendBar" style="height:'+h+'px;background:'+col+'"></div>'+t.label+"<br>"+t.date.getDate()+"</div>";}).join("")+"</div>"+
 "<br>🟢 80+ Good &nbsp; 🟡 50-79 Medium &nbsp; 🔴 Below 50 Danger</div>";
 $("socAction").innerHTML='<div class="hist"><b>🎯 SOC ANALYST ACTION PLAN</b><br>'+
 (actions.length?actions.slice(0,7).map(function(x,i){
-return (x.priority===1?"🔴 ":x.priority===2?"🟠 ":"🟡 ")+
-"<b>"+(i+1)+". "+x.name+"</b><br>🌐 Found on "+x.count+" website(s)"+
-"<br>⏳ Open since: "+fmtDate(x.firstSeen)+" ("+x.ageDays+" day(s))"+
-(x.ageDays>=30?"<br>🔴 OVERDUE - fix now":"")+
-"<br>🔧 FIX: "+fixFor(x.name);
-}).join("<br><br>"):risks>0?"⚠️ "+risks+" risk(s) are open. Tap SCAN ALL WEBSITES NOW below to load the fix list.":"✅ No open risk. Everything looks good.")+"</div>";
+return (x.priority===1?"🔴 ":x.priority===2?"🟠 ":"🟡 ")+"<b>"+(i+1)+". "+x.name+"</b><br>🌐 Found on "+x.count+" website(s)"+
+"<br>⏳ Open since: "+fmtDate(x.firstSeen)+" ("+x.ageDays+" day(s))"+(x.ageDays>=30?"<br>🔴 OVERDUE - fix now":"")+
+"<br>🔧 FIX: "+fixFor(x.name);}).join("<br><br>")
+:risks>0?"⚠️ "+risks+" risk(s) are open. Tap SCAN ALL WEBSITES NOW below to load the fix list.":"✅ No open risk. Everything looks good.")+"</div>";
 $("socSites").innerHTML='<div class="hist"><b>🌐 WEBSITES</b><br>'+
 (latest.length?latest.map(function(x){
 return (x.score>=80?"🟢 ":x.score>=50?"🟠 ":"🔴 ")+x.website+"<br>📊 Score: "+x.score+"/100 | 🏆 "+x.grade+
 " | ⚠️ Risk: "+x.risk_count+"<br>📅 Last scan: "+new Date(x.created_at).toLocaleString();
 }).join("<br><br>"):"📭 Run your first scan and data will appear here.")+"</div>";
 $("socIncidents").innerHTML='<div class="hist"><b>🚨 RECENT INCIDENTS</b><br>'+
-(alerts.length?alerts.slice(0,10).map(function(x,i){
-var done=isResolved(x),note=noteOf(x);
-return severity(x.event,x.detail)+" — "+(x.event||"Alert")+
-(done?"<br>✅ Status: RESOLVED":"<br>🔴 Status: OPEN")+
-"<br>🌐 "+(x.website||"")+
-(x.detail?"<br>"+x.detail:"")+"<br>📅 "+new Date(x.created_at).toLocaleString()+
+(alerts.length?alerts.slice(0,10).map(function(x,i){var done=isResolved(x),note=noteOf(x);
+return severity(x.event,x.detail)+" — "+(x.event||"Alert")+(done?"<br>✅ Status: RESOLVED":"<br>🔴 Status: OPEN")+
+"<br>🌐 "+(x.website||"")+(x.detail?"<br>"+x.detail:"")+"<br>📅 "+new Date(x.created_at).toLocaleString()+
 (note?"<br>📝 Note: "+esc(note):"")+
 '<input class="noteInput" id="note-'+i+'" placeholder="📝 Write a note, example: Sent to developer" value="'+esc(note)+'">'+
 '<button class="noteBtn" onclick="saveNote('+i+')">💾 SAVE NOTE</button>'+
 '<button class="'+(done?"reopenBtn":"resolveBtn")+'" onclick="toggleIncident('+i+')">'+
-(done?"↩️ REOPEN INCIDENT":"✅ MARK RESOLVED")+"</button>";
-}).join("<br>"):"✅ No incident yet. Connect a website and alerts will appear here.")+"</div>";}
-async function scanAllSoc(){
-if(!SOC||!SOC.latest.length){alert("🌐 Scan one website first.");return;}
-await checkAccess();
-if(!ACCESS_OK){alert("⛔ Your access is OFF or finished. Contact STONE SECURITY.");return;}
-var btn=$("scanAllBtn");btn.disabled=true;
-var done=0,failed=[];
-for(var i=0;i<SOC.latest.length;i++){
-var site=SOC.latest[i].website;
-btn.textContent="⏳ SCANNING "+(i+1)+"/"+SOC.latest.length+"...";
-$("socMsg").textContent="🔍 Scanning: "+site;
-try{await scanAndSave(site);done++;}
-catch(e){failed.push(site+" — "+e.message);}
-}
-btn.disabled=false;btn.textContent="🔁 SCAN ALL WEBSITES NOW";
-await openSoc();
-$("socMsg").textContent=failed.length?
-"⚠️ "+done+" scans saved. Problem: "+failed.join(" | "):
-"✅ "+done+" websites scanned and reports saved.";}
-function makeMonthlyPDF(){
-if(!SOC)return null;
+(done?"↩️ REOPEN INCIDENT":"✅ MARK RESOLVED")+"</button>";}).join("<br>")
+:"✅ No incident yet. Connect a website and alerts will appear here.")+"</div>";}
+async function scanAllSoc(){if(!SOC||!SOC.latest.length){alert("🌐 Scan one website first.");return;}
+await checkAccess();if(!ACCESS_OK){alert("⛔ Your access is OFF or finished. Contact STONE SECURITY.");return;}
+var btn=$("scanAllBtn");btn.disabled=true;var done=0,failed=[];
+for(var i=0;i<SOC.latest.length;i++){var site=SOC.latest[i].website;
+btn.textContent="⏳ SCANNING "+(i+1)+"/"+SOC.latest.length+"...";$("socMsg").textContent="🔍 Scanning: "+site;
+try{await scanAndSave(site);done++;}catch(e){failed.push(site+" — "+e.message);}}
+btn.disabled=false;btn.textContent="🔁 SCAN ALL WEBSITES NOW";await openSoc();
+$("socMsg").textContent=failed.length?"⚠️ "+done+" scans saved. Problem: "+failed.join(" | ")
+:"✅ "+done+" websites scanned and reports saved.";}
+function makeMonthlyPDF(){if(!SOC)return null;
 var doc=new window.jspdf.jsPDF(),page=1,y=48,pageHasContent=false;
 function head(){doc.setFillColor(10,30,58);doc.rect(0,0,210,30,"F");
 doc.setTextColor(255,255,255);doc.setFontSize(20);doc.text("STONE SECURITY",12,14);
@@ -678,46 +531,36 @@ doc.setFontSize(4.5);doc.text("STONE",192,20,{align:"center"});
 doc.setFillColor(10,30,58);doc.rect(0,282,210,15,"F");
 doc.setTextColor(255,255,255);doc.setFontSize(9);doc.text("STONE SECURITY",12,291);doc.text("Page "+page,188,291);}
 function need(h){if(y+h>272){doc.addPage();page++;head();y=48;pageHasContent=false;}}
-function line(t,size,bold){need(8);doc.setFontSize(size||10);
-doc.setFont(undefined,bold?"bold":"normal");
+function line(t,size,bold){need(8);doc.setFontSize(size||10);doc.setFont(undefined,bold?"bold":"normal");
 doc.setTextColor(15,23,42);doc.text(String(t).slice(0,92),12,y);y+=7;pageHasContent=true;}
-head();
-var months=["January","February","March","April","May","June","July","August","September","October","November","December"];
-var now=new Date();
-doc.setTextColor(10,30,58);doc.setFontSize(16);doc.setFont(undefined,"bold");
+head();var months=["January","February","March","April","May","June","July","August","September","October","November","December"];
+var now=new Date();doc.setTextColor(10,30,58);doc.setFontSize(16);doc.setFont(undefined,"bold");
 doc.text("Monthly SOC Report",12,44);pageHasContent=true;y=54;
 line("Month: "+months[now.getMonth()]+" "+now.getFullYear(),11,true);
 line("Prepared by: STONE SECURITY - Your Virtual SOC Analyst");
-line("Account: "+(USER?USER.email:""));y+=4;
-line("EXECUTIVE SUMMARY",13,true);
+line("Account: "+(USER?USER.email:""));y+=4;line("EXECUTIVE SUMMARY",13,true);
 line("Threat level: "+(SOC.threat||"NO DATA"),11,true);
 line("Compliance score: "+(SOC.compliance||0)+"%",11,true);
 line("SLA score: "+(SOC.sla||0)+"% (Target: 95%) - "+((SOC.sla||0)>=95?"SLA MET":"SLA NOT MET"),11,true);
 line("Auto Daily Scanning: "+(autoScanOn()?"ON":"OFF"));
 line("Websites monitored: "+SOC.latest.length);
 line("Average security score: "+SOC.avg+"/100");
-line("7-day score trend: "+(SOC.trend||[]).map(function(t){
-return t.label+" "+(t.score===null?"-":t.score);}).join(" | "));
+line("7-day score trend: "+(SOC.trend||[]).map(function(t){return t.label+" "+(t.score===null?"-":t.score);}).join(" | "));
 line("Scans this month: "+SOC.scansMonth);
-(SOC.changes||[]).forEach(function(c){
-line(c.website.slice(0,55)+" : "+c.first+" to "+c.last);});
+(SOC.changes||[]).forEach(function(c){line(c.website.slice(0,55)+" : "+c.first+" to "+c.last);});
 line("Open risks (latest scan): "+SOC.risks);
 line("Overdue risks (open 30+ days): "+(SOC.overdue||0));
 line("Incidents this month: "+SOC.monthAlerts.length);
 line("Resolved incidents: "+(SOC.resolvedMonth||0));
-line("Open incidents: "+SOC.openMonth);
-line("Wrong password tries: "+SOC.wrong);y+=4;
-line("WEBSITES",13,true);
-if(!SOC.latest.length)line("No scan yet this month.");
-SOC.latest.forEach(function(x){
-line(x.website.slice(0,70),10,true);
+line("Open incidents: "+SOC.openMonth);line("Wrong password tries: "+SOC.wrong);y+=4;
+line("WEBSITES",13,true);if(!SOC.latest.length)line("No scan yet this month.");
+SOC.latest.forEach(function(x){line(x.website.slice(0,70),10,true);
 line("Score: "+x.score+"/100   Grade: "+x.grade+"   Secure: "+x.secure_count+"   Risk: "+x.risk_count);
 line("Last scan: "+new Date(x.created_at).toLocaleString());y+=2;});
 y+=2;line("INCIDENTS THIS MONTH",13,true);
 if(!SOC.monthAlerts.length)line("No incident recorded this month.");
 SOC.monthAlerts.slice(0,20).forEach(function(x){
-line(severity(x.event,x.detail).replace(/[^\x00-\x7F]/g,"")+" - "+(x.event||"Alert")+
-" - "+(isResolved(x)?"RESOLVED":"OPEN"),10,true);
+line(severity(x.event,x.detail).replace(/[^\x00-\x7F]/g,"")+" - "+(x.event||"Alert")+" - "+(isResolved(x)?"RESOLVED":"OPEN"),10,true);
 line((x.website||"")+"   "+new Date(x.created_at).toLocaleString());
 if(x.detail)line(String(x.detail).slice(0,90));
 if(noteOf(x))line("Note: "+noteOf(x).slice(0,85));y+=2;});
@@ -727,15 +570,11 @@ if(!SOC.actions||!SOC.actions.length)line("No open risk. Keep monthly scanning O
 var lines=doc.splitTextToSize((i+1)+". "+x.name+" ("+x.count+" website/s, open "+x.ageDays+" day/s"+
 (x.ageDays>=30?", OVERDUE":"")+") - FIX: "+fixFor(x.name),186);
 need(lines.length*5+3);doc.setFontSize(9.5);doc.setFont(undefined,"normal");
-doc.setTextColor(15,23,42);
-doc.text(lines,12,y);y+=lines.length*5+3;pageHasContent=true;});
-if(!pageHasContent&&page>1)doc.deletePage(page);
-return doc.output("blob");}
-async function openMonthly(){
-if(!SOC){await openSoc();}
+doc.setTextColor(15,23,42);doc.text(lines,12,y);y+=lines.length*5+3;pageHasContent=true;});
+if(!pageHasContent&&page>1)doc.deletePage(page);return doc.output("blob");}
+async function openMonthly(){if(!SOC){await openSoc();}
 var blob=makeMonthlyPDF();if(!blob){alert("🖥️ Open the SOC Dashboard first.");return;}
-showPage("pagePdf");
-$("pdfShareBtn").setAttribute("onclick","shareMonthly()");
+showPage("pagePdf");$("pdfShareBtn").setAttribute("onclick","shareMonthly()");
 $("pdfSaveBtn").setAttribute("onclick","saveMonthly()");
 $("pdfBackBtn").setAttribute("onclick","showPage('pageSoc')");
 $("pdfMsg").textContent="⏳ Opening monthly report...";$("pdfPages").innerHTML="";
@@ -744,30 +583,25 @@ var pdf=await pdfjsLib.getDocument({data:new Uint8Array(data)}).promise;
 for(var i=1;i<=pdf.numPages;i++){var pg=await pdf.getPage(i);
 var vp=pg.getViewport({scale:1.6});var c=document.createElement("canvas");
 c.className="pdfPage";c.width=vp.width;c.height=vp.height;
-await pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;
-$("pdfPages").appendChild(c);}
+await pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;$("pdfPages").appendChild(c);}
 $("pdfMsg").textContent="✅ Monthly SOC Report ready. Scroll down to read all pages.";
 }catch(e){$("pdfMsg").textContent="⚠️ "+e.message;}}
-async function shareMonthly(){
-if(!SOC){await openSoc();}
+async function shareMonthly(){if(!SOC){await openSoc();}
 var blob=makeMonthlyPDF();if(!blob)return;
 var file=new File([blob],"STONE-SECURITY-Monthly-SOC-Report.pdf",{type:"application/pdf"});
 if(navigator.canShare&&navigator.canShare({files:[file]})){
 try{await navigator.share({files:[file],title:"STONE SECURITY Monthly SOC Report"});return;}
-catch(e){if(e.name==="AbortError")return;}}
-saveMonthly();}
-function saveMonthly(){
-var blob=makeMonthlyPDF();if(!blob){alert("🖥️ Open the SOC Dashboard first.");return;}
+catch(e){if(e.name==="AbortError")return;}}saveMonthly();}
+function saveMonthly(){var blob=makeMonthlyPDF();
+if(!blob){alert("🖥️ Open the SOC Dashboard first.");return;}
 var a=document.createElement("a");a.href=URL.createObjectURL(blob);
 a.download="STONE-SECURITY-Monthly-SOC-Report.pdf";
 document.body.appendChild(a);a.click();a.remove();}
 async function openAdmin(){if(!isAdmin())return;
-showPage("pageAdmin");$("adminMsg").textContent="⏳ Loading...";
-await checkAccess();
+showPage("pageAdmin");$("adminMsg").textContent="⏳ Loading...";await checkAccess();
 var r=await sb.from("user_access").select("*").order("created_at",{ascending:false});
 if(r.error){$("adminMsg").textContent="⚠️ "+r.error.message;return;}
-ADMIN_ROWS=r.data;
-$("adminMsg").textContent="👥 Total users: "+r.data.length;
+ADMIN_ROWS=r.data;$("adminMsg").textContent="👥 Total users: "+r.data.length;
 var opts='<option value="">⏳ Select Access</option>';
 for(var m=1;m<=12;m++)opts+='<option value="'+m+'">📅 '+(m===12?"1 Year":m+(m===1?" Month":" Months"))+"</option>";
 $("adminList").innerHTML=r.data.length?r.data.map(function(x,i){
@@ -775,13 +609,10 @@ var until=x.access_until?new Date(x.access_until).toLocaleDateString():"Not sele
 var expired=x.access_until&&new Date(x.access_until)<new Date();
 return '<div class="savedItem"><b>📧 '+(x.email||x.user_id)+"</b><br>"+
 (x.is_active===false?"🔴 Access: OFF":!x.access_until?"🟠 Access: NOT GIVEN YET":expired?"🟠 Access: TIME FINISHED":"🟢 Access: ON")+
-"<br>⏳ Access until: "+until+
-'<select class="accSelect" onchange="setAccess('+i+',this.value)">'+opts+"</select>"+
-'<div class="accBtns">'+
-(x.is_active===false
+"<br>⏳ Access until: "+until+'<select class="accSelect" onchange="setAccess('+i+',this.value)">'+opts+"</select>"+
+'<div class="accBtns">'+(x.is_active===false
 ?'<button class="onBtn" onclick="toggleAccess('+i+',true)">🟢 TURN ON</button>'
-:'<button class="offBtn" onclick="toggleAccess('+i+',false)">🔴 TURN OFF</button>')+
-"</div></div>";}).join("")
+:'<button class="offBtn" onclick="toggleAccess('+i+',false)">🔴 TURN OFF</button>')+"</div></div>";}).join("")
 :'<p class="small">👥 No users yet. New users will appear here after login.</p>';}
 async function setAccess(i,months){if(!months)return;var x=ADMIN_ROWS[i];
 var d=new Date();d.setMonth(d.getMonth()+parseInt(months,10));
@@ -790,8 +621,7 @@ if(r.error){alert("⚠️ "+r.error.message);return;}
 alert("✅ Access given until: "+d.toLocaleDateString());openAdmin();}
 async function toggleAccess(i,on){var x=ADMIN_ROWS[i];
 var r=await sb.from("user_access").update({is_active:on}).eq("user_id",x.user_id);
-if(r.error){alert("⚠️ "+r.error.message);return;}
-openAdmin();}
+if(r.error){alert("⚠️ "+r.error.message);return;}openAdmin();}
 function fixFor(name){var n=name.toLowerCase();
 if(n.indexOf("hsts")>-1)return"Add this header: Strict-Transport-Security: max-age=31536000";
 if(n.indexOf("x-frame")>-1||n.indexOf("clickjacking")>-1)return"Add this header: X-Frame-Options: SAMEORIGIN";
@@ -825,22 +655,19 @@ if(n.indexOf("https")>-1)return"Install SSL and send http to https.";
 return"Send this line to your developer, get it fixed, then run the check again.";}
 function fmtDate(s){if(!s)return"";var d=new Date(s),m=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 return d.getDate()+" "+m[d.getMonth()]+" "+d.getFullYear();}
-function domainOf(host){
-host=host.replace(/^www\./,"");
+function domainOf(host){host=host.replace(/^www\./,"");
 var suffixes=["vercel.app","netlify.app","github.io","gitlab.io","pages.dev","web.app","firebaseapp.com","herokuapp.com","onrender.com","railway.app","fly.dev","surge.sh","myshopify.com","wixsite.com","blogspot.com","azurewebsites.net","cloudfront.net","bitbucket.io","co.uk","org.uk","com.pk","net.pk","org.pk","co.in","com.au","com.br"];
-for(var i=0;i<suffixes.length;i++){var s=suffixes[i];
-if(host===s)return host;
+for(var i=0;i<suffixes.length;i++){var s=suffixes[i];if(host===s)return host;
 if(host.endsWith("."+s)){var parts=host.slice(0,-(s.length+1)).split(".");
 return parts[parts.length-1]+"."+s;}}
 var p=host.split(".");return p.length>2?p.slice(-2).join("."):host;}
-function whoText(domain,w){
-if(!w)return"🌐 Domain: "+domain+"\n⚠️ WHOIS details not available.";
+function whoText(domain,w){if(!w)return"🌐 Domain: "+domain+"\n⚠️ WHOIS details not available.";
 var ev={};(w.events||[]).forEach(function(e){ev[e.eventAction]=e.eventDate;});
 var registrar="",owner="",country="";
-(w.entities||[]).forEach(function(en){
-var roles=en.roles||[];var v=en.vcardArray&&en.vcardArray[1]?en.vcardArray[1]:[];
-var fn="",org="",adr="";
-v.forEach(function(x){if(x[0]==="fn")fn=x[3];if(x[0]==="org")org=Array.isArray(x[3])?x[3].join(" "):x[3];
+(w.entities||[]).forEach(function(en){var roles=en.roles||[];
+var v=en.vcardArray&&en.vcardArray[1]?en.vcardArray[1]:[];var fn="",org="",adr="";
+v.forEach(function(x){if(x[0]==="fn")fn=x[3];
+if(x[0]==="org")org=Array.isArray(x[3])?x[3].join(" "):x[3];
 if(x[0]==="adr"&&x[3])adr=Array.isArray(x[3])?x[3].filter(Boolean).join(", "):x[3];});
 if(roles.indexOf("registrar")>-1)registrar=fn||org;
 if(roles.indexOf("registrant")>-1){owner=fn||org;country=adr;}});
@@ -863,17 +690,15 @@ var j=await r.json();return(j.Answer||[]).map(function(a){return String(a.data||
 }catch(e){return[];}}
 async function extras(domain,host){
 var sub=host===domain?"":host.slice(0,-(domain.length+1));
-var whoLines=(LAST.who||"").split("\n").filter(function(l){
-return /Registrar|Created|Expires|DNSSEC|Status/.test(l);});
+var whoLines=(LAST.who||"").split("\n").filter(function(l){return /Registrar|Created|Expires|DNSSEC|Status/.test(l);});
 $("extra").innerHTML=
 '<div class="hist" id="exUp"><b>⏱️ UPTIME</b><br>⏳ Checking...</div>'+
 '<div class="hist" id="exEmail"><b>📧 EMAIL SECURITY</b><br>⏳ Checking...</div>'+
-'<div class="hist"><b>🌍 DOMAIN</b><br>🌐 Website: '+host+
-"<br>🏠 Main Domain: "+domain+
+'<div class="hist"><b>🌍 DOMAIN</b><br>🌐 Website: '+host+"<br>🏠 Main Domain: "+domain+
 "<br>🔎 Subdomain: "+(sub?sub:"None, this is the main domain")+
 (whoLines.length?"<br>"+whoLines.join("<br>"):"")+"</div>"+
-'<div class="hist" id="exSub"><b>🔎 SUBDOMAINS</b><br>⏳ Checking...</div>'+
-'<div id="exHist"></div>';
+'<div class="hist" id="exSec"><b>🛡️ SECURITY.TXT</b><br>⏳ Checking...</div>'+
+'<div class="hist" id="exSub"><b>🔎 SUBDOMAINS</b><br>⏳ Checking...</div><div id="exHist"></div>';
 var start=Date.now();
 try{await fetch(LAST.url,{mode:"no-cors",cache:"no-store"});var ms=Date.now()-start;
 $("exUp").innerHTML="<b>⏱️ UPTIME</b><br>"+(ms>3000?"🟠 UP but SLOW: ":"🟢 Website is UP: ")+ms+" ms";
@@ -883,39 +708,39 @@ $("exEmail").innerHTML="<b>📧 EMAIL SECURITY</b><br>"+
 (res[0].some(function(t){return t.toLowerCase().indexOf("v=spf1")===0;})?"✅ SPF ON":"⚠️ SPF MISSING")+"<br>"+
 (res[1].some(function(t){return t.toLowerCase().indexOf("v=dmarc1")===0;})?"✅ DMARC ON":"⚠️ DMARC MISSING")+"<br>"+
 (res[2].length?"✅ MX found":"⚠️ No MX");
-var found={};
-try{
+try{var secUrl="https://"+host+"/.well-known/security.txt";
+var sr=await fetch("https://api.allorigins.win/raw?url="+encodeURIComponent(secUrl));
+var st=sr.ok?await sr.text():"";if(!/contact\s*:/i.test(st))throw 0;
+var contact=(st.match(/contact\s*:\s*(.+)/i)||[])[1]||"";
+var expires=(st.match(/expires\s*:\s*(.+)/i)||[])[1]||"";
+var expired=expires&&new Date(expires)<new Date();
+$("exSec").innerHTML="<b>🛡️ SECURITY.TXT</b><br>"+(expired?"🟠 Found but EXPIRED":"✅ Found")+
+"<br>📧 Contact: "+esc(contact.trim())+
+(expires?"<br>⏳ Expires: "+esc(expires.trim()):"<br>⚠️ No Expires line")+"<br>🔗 "+secUrl;
+}catch(e){$("exSec").innerHTML="<b>🛡️ SECURITY.TXT</b><br>⚠️ Not found<br>🔧 FIX: Make a file /.well-known/security.txt with Contact and Expires.";}
+var found={};try{
 var common=["www","mail","api","admin","blog","shop","app","dev","test","staging","portal","webmail","ftp","cpanel","autodiscover","m","beta","support","login","dashboard"];
-var checks=await Promise.all(common.map(async function(c){
-var name=c+"."+domain;
-var a=await dns(name,"A");if(!a.length)a=await dns(name,"CNAME");
-return a.length?name:"";}));
-checks.forEach(function(n){if(n&&n!==host)found[n]=1;});
-}catch(e){}
-try{
-var ctrl=new AbortController();setTimeout(function(){ctrl.abort();},12000);
+var checks=await Promise.all(common.map(async function(c){var name=c+"."+domain;
+var a=await dns(name,"A");if(!a.length)a=await dns(name,"CNAME");return a.length?name:"";}));
+checks.forEach(function(n){if(n&&n!==host)found[n]=1;});}catch(e){}
+try{var ctrl=new AbortController();setTimeout(function(){ctrl.abort();},12000);
 var r=await fetch("https://crt.sh/?q="+encodeURIComponent("%."+domain)+"&output=json",{signal:ctrl.signal});
 var j=await r.json();
 j.forEach(function(c){String(c.name_value||"").split("\n").forEach(function(s){
 s=s.trim().toLowerCase().replace(/^\*\./,"");
-if(s&&s!==domain&&s.endsWith("."+domain))found[s]=1;});});
-}catch(e){}
+if(s&&s!==domain&&s.endsWith("."+domain))found[s]=1;});});}catch(e){}
 var list=Object.keys(found).sort();
 $("exSub").innerHTML="<b>🔎 SUBDOMAINS: "+list.length+"</b><br>"+
-(list.length?list.slice(0,30).map(function(s){return"🌐 "+s;}).join("<br>")
-:"⚠️ No subdomain found.");
+(list.length?list.slice(0,30).map(function(s){return"🌐 "+s;}).join("<br>"):"⚠️ No subdomain found.");
 var h=await sb.from("reports").select("score,grade,created_at").eq("user_id",USER.id).eq("website",LAST.url).order("created_at",{ascending:false}).limit(6);
 if(h.data&&h.data.length>1)$("exHist").innerHTML='<div class="hist"><b>📊 SCORE HISTORY</b><br>'+
 h.data.map(function(x){return fmtDate(x.created_at)+" — "+x.score+"/100 ("+x.grade+")";}).join("<br>")+"</div>";}
-async function checkSite(){
-await checkAccess();
+async function checkSite(){await checkAccess();
 if(!ACCESS_OK){alert("⛔ Your access is OFF or finished. Contact STONE SECURITY.");return;}
-var t=$("urlInput").value.trim();
-if(!t){alert("🌐 Enter your website.");return;}
+var t=$("urlInput").value.trim();if(!t){alert("🌐 Enter your website.");return;}
 if(!/^https?:\/\//i.test(t))t="https://"+t;
 var u;try{u=new URL(t);}catch(e){alert("⚠️ Invalid website address.");return;}
-var platform=$("platformSelect").value;
-if(!platform){alert("🧩 Select Platform");return;}
+var platform=$("platformSelect").value;if(!platform){alert("🧩 Select Platform");return;}
 var host=u.hostname.toLowerCase(),det="";
 if(host.endsWith(".netlify.app"))det="Netlify";
 else if(host.endsWith(".vercel.app"))det="Vercel";
@@ -927,15 +752,12 @@ if(det&&det!==platform){alert("⚠️ Your selected platform doesn't match.\nThi
 if(!$("scanConsent").checked){alert("✋ Confirm you own this website or have permission.");return;}
 $("scanBtn").disabled=true;$("scanBtn").textContent="⏳ SCANNING...";
 $("scanMsg").textContent="🔍 Running 100 checks...";
-try{
-var domain=domainOf(host);
+try{var domain=domainOf(host);
 var both=await Promise.all([
 fetch(SERVER_URL+"?url="+encodeURIComponent(u.href)+"&consent=1").then(function(r){return r.json();}),
 fetch("https://rdap.org/domain/"+domain).then(function(r){return r.json();}).catch(function(){return null;})]);
-var j=both[0];
-if(!j.checks||!j.checks.length)throw new Error("Scan could not finish.");
-var checks=j.checks.map(function(c,i){
-return[(i+1)+". "+String(c.name||"Check").replace(/^\s*\d+\s*[.)-]?\s*/,""),
+var j=both[0];if(!j.checks||!j.checks.length)throw new Error("Scan could not finish.");
+var checks=j.checks.map(function(c,i){return[(i+1)+". "+String(c.name||"Check").replace(/^\s*\d+\s*[.)-]?\s*/,""),
 String(c.status||"").toUpperCase()==="SECURE"?"SECURE":"RISK"];});
 var secure=checks.filter(function(c){return c[1]==="SECURE";}).length;
 var risk=checks.length-secure;
@@ -953,16 +775,14 @@ return '<div class="row"><span>'+(c[1]==="SECURE"?"✅ ":"⚠️ ")+c[0]+
 $("whoBox").textContent=who;
 var risks=checks.filter(function(c){return c[1]==="RISK";});
 $("fixBox").innerHTML=risks.length?risks.map(function(c){
-return "<b>⚠️ "+c[0]+"</b>\n🔧 FIX: "+fixFor(c[0]);}).join("\n\n")
-:"✅ No risk found. Nothing to fix.";
+return "<b>⚠️ "+c[0]+"</b>\n🔧 FIX: "+fixFor(c[0]);}).join("\n\n"):"✅ No risk found. Nothing to fix.";
 $("reportWrap").classList.remove("hide");$("scanMsg").textContent="";
 var s=await sb.from("reports").insert({user_id:USER.id,website:u.href,grade:grade,score:secure,secure_count:secure,risk_count:risk,checks:checks});
 $("saveMsg").textContent=s.error?"⚠️ Report not saved: "+s.error.message:"✅ Report saved in MY REPORTS.";
 extras(domain,host.replace(/^www\./,""));
 }catch(e){$("scanMsg").textContent="⚠️ "+e.message;}
 $("scanBtn").disabled=false;$("scanBtn").textContent="🔍 SCAN NOW - 100 CHECKS";}
-function makePDF(){
-var doc=new window.jspdf.jsPDF(),page=1,y;
+function makePDF(){var doc=new window.jspdf.jsPDF(),page=1,y;
 function head(){doc.setFillColor(10,30,58);doc.rect(0,0,210,30,"F");
 doc.setTextColor(255,255,255);doc.setFontSize(20);doc.text("STONE SECURITY",12,14);
 doc.setFontSize(10);doc.setTextColor(250,204,21);doc.text("SECURE | DETECT | PROTECT",12,21);
@@ -981,10 +801,8 @@ doc.text("Platform: "+LAST.platform,12,60);
 doc.text("Grade: "+LAST.grade+"  Secure: "+LAST.secure+"  Risk: "+LAST.risk,12,67);
 var cx=172,cy=60,rr=21,pct=LAST.secure/LAST.checks.length;
 doc.setDrawColor(226,232,240);doc.setLineWidth(4);doc.circle(cx,cy,rr,"S");
-doc.setDrawColor(14,165,233);
-var steps=Math.max(2,Math.round(pct*120));
-for(var i=0;i<steps;i++){
-var a1=-Math.PI/2+(i/120)*Math.PI*2,a2=-Math.PI/2+((i+1)/120)*Math.PI*2;
+doc.setDrawColor(14,165,233);var steps=Math.max(2,Math.round(pct*120));
+for(var i=0;i<steps;i++){var a1=-Math.PI/2+(i/120)*Math.PI*2,a2=-Math.PI/2+((i+1)/120)*Math.PI*2;
 doc.line(cx+rr*Math.cos(a1),cy+rr*Math.sin(a1),cx+rr*Math.cos(a2),cy+rr*Math.sin(a2));}
 doc.setTextColor(10,30,58);doc.setFontSize(22);
 doc.text(String(LAST.secure),cx,cy+1,{align:"center"});
@@ -1004,16 +822,13 @@ need(wl.length*4.5+10);doc.text(wl,12,y);y+=wl.length*4.5+10;
 need(20);doc.setFontSize(14);doc.text("How To Fix - All Risks",12,y);y+=9;
 var risks=LAST.checks.filter(function(c){return c[1]==="RISK";});
 if(!risks.length){doc.setFontSize(10);doc.text("No risk found. Nothing to fix.",12,y);}
-risks.forEach(function(c){
-var lines=doc.splitTextToSize("FIX: "+fixFor(c[0]),182);
+risks.forEach(function(c){var lines=doc.splitTextToSize("FIX: "+fixFor(c[0]),182);
 need(lines.length*4.5+9);
 doc.setFontSize(9.5);doc.setTextColor(185,28,28);doc.text(c[0].slice(0,70),12,y);y+=5;
 doc.setFontSize(8.5);doc.setTextColor(146,64,14);doc.text(lines,14,y);
-y+=lines.length*4.5+4;});
-return doc.output("blob");}
+y+=lines.length*4.5+4;});return doc.output("blob");}
 async function openPDF(){if(!LAST){alert("🔍 Run a check first.");return;}
-showPage("pagePdf");
-$("pdfShareBtn").setAttribute("onclick","sharePDF()");
+showPage("pagePdf");$("pdfShareBtn").setAttribute("onclick","sharePDF()");
 $("pdfSaveBtn").setAttribute("onclick","savePDF()");
 $("pdfBackBtn").setAttribute("onclick","showPage('page2')");
 $("pdfMsg").textContent="⏳ Opening PDF...";$("pdfPages").innerHTML="";
@@ -1022,16 +837,14 @@ var pdf=await pdfjsLib.getDocument({data:new Uint8Array(data)}).promise;
 for(var i=1;i<=pdf.numPages;i++){var pg=await pdf.getPage(i);
 var vp=pg.getViewport({scale:1.6});var c=document.createElement("canvas");
 c.className="pdfPage";c.width=vp.width;c.height=vp.height;
-await pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;
-$("pdfPages").appendChild(c);}
+await pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;$("pdfPages").appendChild(c);}
 $("pdfMsg").textContent="✅ PDF ready. Scroll down to read all pages.";
 }catch(e){$("pdfMsg").textContent="⚠️ "+e.message;}}
 async function sharePDF(){if(!LAST){alert("🔍 Run a check first.");return;}
 var file=new File([makePDF()],"STONE-SECURITY-Report.pdf",{type:"application/pdf"});
 if(navigator.canShare&&navigator.canShare({files:[file]})){
 try{await navigator.share({files:[file],title:"STONE SECURITY Report"});return;}
-catch(e){if(e.name==="AbortError")return;}}
-savePDF();}
+catch(e){if(e.name==="AbortError")return;}}savePDF();}
 function savePDF(){if(!LAST){alert("🔍 Run a check first.");return;}
 var a=document.createElement("a");a.href=URL.createObjectURL(makePDF());
 a.download="STONE-SECURITY-Report.pdf";document.body.appendChild(a);a.click();a.remove();}
