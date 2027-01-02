@@ -1329,4 +1329,49 @@ b.onclick=function(){if(typeof auditLog==="function")auditLog("🖨️ Report pr
 rw.appendChild(b);}},1000);
 })();
   </script>
+  <script>
+(function(){
+var map=[
+["Team member ko pehle isi website par apne email se Sign Up karna hoga. Phir tum Admin se us ko access ON karoge.","The team member must first sign up on this website with their own email. Then you turn ON their access from Admin."],
+["Ye websites meri hain ya mujhe permission hai","These are my websites, or I have permission to scan them"],
+["Har line mein ek website likho.","Write one website per line."],
+["Before/After ke liye ek hi website ko kam se kam 2 dafa scan karo.","Scan the same website at least 2 times to see Before / After."],
+["Abhi koi saved website nahi. Pehle ek scan karo.","No saved websites yet. Run a scan first."],
+["Bulk scan mukammal. Saari reports MY REPORTS mein save ho gayi hain.","Bulk scan complete. All reports are saved in MY REPORTS."],
+["Scan ho gaya, report MY REPORTS mein hai","Scan complete. The report is in MY REPORTS"],
+["Pehle permission wala box tick karo.","Please tick the permission box first."],
+["Naam aur website lazmi hai.","Name and website are required."],
+["Naam aur email lazmi hai.","Name and email are required."],
+["Invite message copy ho gaya. 【entity-WhatsApp¦canonical_name=WhatsApp】 par paste karke bhej do.","Invite message copied. Paste it in 【entity-WhatsApp¦canonical_name=WhatsApp】 and send it."],
+["Abhi koi team member nahi.","No team members yet."],
+["Abhi koi client nahi.","No clients yet."],
+["Team member ka naam","Team member name"],
+["Client ki website","Client website"],
+["Client ka naam","Client name"],
+["Us ka email","Their email"],
+["Theek hue risk:","Fixed risks:"],
+["Naye risk:","New risks:"],
+["Score wahi hai","Score unchanged"],
+["scan ho rahi hai...","is being scanned..."],
+["Websites likho.","Enter websites."],
+["Behtari:","Improvement:"],
+["Kami:","Drop:"],
+["koi nahi","none"]
+];
+function fixText(t){if(!t)return t;map.forEach(function(p){t=t.split(p[0]).join(p[1]);});return t;}
+function fixAll(root){
+var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);var n;
+while(n=w.nextNode()){var f=fixText(n.nodeValue);if(f!==n.nodeValue)n.nodeValue=f;}
+root.querySelectorAll("[placeholder]").forEach(function(e){
+var f=fixText(e.getAttribute("placeholder"));e.setAttribute("placeholder",f);});}
+var st=document.createElement("style");
+st.textContent="#sxBox{padding-top:28px!important}";
+document.head.appendChild(st);
+fixAll(document.body);
+new MutationObserver(function(){fixAll(document.body);})
+.observe(document.body,{childList:true,subtree:true,characterData:true});
+var oldAlert=window.alert;
+window.alert=function(m){oldAlert(fixText(String(m)));};
+})();
+  </script>
 </body></html>
