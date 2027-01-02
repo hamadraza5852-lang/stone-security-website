@@ -69,6 +69,8 @@ textarea{font-size:11px;height:140px;white-space:pre}.field{position:relative}.f
 .trend{display:flex;align-items:flex-end;gap:6px;height:130px;margin-top:14px}
 .trendCol{flex:1;text-align:center;font-size:11px;color:#cbd5e1}.trendBar{border-radius:6px 6px 0 0;margin:4px auto 0;width:82%}
 .barOuter{background:#0f2440;border-radius:10px;height:18px;margin:8px 0 14px;overflow:hidden}.barInner{height:100%;border-radius:10px}
+.waitSec{color:#facc15;font-weight:bold}
+.toolOut{background:#0f2440;border-radius:12px;padding:14px;margin-top:12px;word-break:break-all;line-height:1.7;color:#e5e7eb;text-align:left}
 </style></head><body>
 <div id="page1">
 <div id="headBar" class="headBar hide"><div class="brand">🛡️ STONE SECURITY</div><div class="avatar" id="avatarBox" onclick="openProfile()">👤</div></div>
@@ -80,6 +82,7 @@ textarea{font-size:11px;height:140px;white-space:pre}.field{position:relative}.f
 <button class="btnBig" onclick="showPage('page2')">🔍 SCAN NOW</button>
 <button class="btnBig" onclick="openReports()">📋 MY REPORTS</button>
 <button class="btnBig" onclick="openSoc()">🖥️ SOC DASHBOARD</button>
+<button class="btnBig" onclick="showPage('pageTools')">🧰 TOOLS</button>
 <button id="adminBtn" class="btnBig hide" onclick="openAdmin()">👑 ADMIN PANEL</button>
 </div>
 <div id="pluginCard" class="card hide">
@@ -95,6 +98,25 @@ textarea{font-size:11px;height:140px;white-space:pre}.field{position:relative}.f
 <p style="font-size:13px">💻 Code:</p><textarea id="connectCode" readonly></textarea>
 </div><p id="pluginMsg" class="msg"></p></div>
 <p class="small">🛡️ STONE SECURITY • Scan only websites you own or have permission to test.</p>
+</div>
+<div id="pageTools" class="hide pageWrap">
+<button class="backTop" onclick="goHome()">←</button>
+<div class="top"><h1 style="font-size:22px">🧰 TOOLS</h1><p>🔐 Free Security Tools</p></div>
+<div class="card"><div style="font-size:48px">🔐</div><h2>🔐 Password Strength Checker</h2>
+<p>Type a password. It stays in your phone, it is not sent anywhere.</p>
+<input id="toolPw" type="text" placeholder="Type password here" oninput="toolCheckPw()">
+<div id="toolPwOut" class="toolOut">⏳ Waiting...</div></div>
+<div class="card"><div style="font-size:48px">🎲</div><h2>🎲 Strong Password Generator</h2>
+<p>Make a strong 16 character password.</p>
+<button class="btnBig" onclick="toolGenPw()">🎲 GENERATE PASSWORD</button>
+<div id="toolGenOut" class="toolOut">⏳ Tap the button</div>
+<button class="btnBack" onclick="toolCopy('toolGenOut')">📋 COPY PASSWORD</button></div>
+<div class="card"><div style="font-size:48px">#️⃣</div><h2>#️⃣ SHA-256 Hash Generator</h2>
+<p>Write any text and get its SHA-256 hash.</p>
+<input id="toolHashIn" type="text" placeholder="Type text here">
+<button class="btnBig" onclick="toolHash()">#️⃣ MAKE HASH</button>
+<div id="toolHashOut" class="toolOut">⏳ Waiting...</div>
+<button class="btnBack" onclick="toolCopy('toolHashOut')">📋 COPY HASH</button></div>
 </div>
 <div id="pageSignup" class="hide pageWrap">
 <button class="backTop" onclick="goHome()">←</button>
@@ -212,7 +234,7 @@ var PLATFORMS=["WordPress","cPanel","Vercel","Netlify","GitHub Pages","Shopify",
 function $(id){return document.getElementById(id);}
 function isAdmin(){return USER&&USER.email.toLowerCase()===ADMIN_EMAIL;}
 function myKey(name){return name+"_"+(USER?USER.id:"guest");}
-var PAGES=["page1","pageSignup","pageLogin","pageProfile","pageReports","pageSoc","pageAdmin","page2","pagePdf"];
+var PAGES=["page1","pageSignup","pageLogin","pageProfile","pageReports","pageSoc","pageAdmin","page2","pagePdf","pageTools"];
 function showPage(id){PAGES.forEach(function(p){$(p).classList.add("hide");});$(id).classList.remove("hide");document.body.style.background=id==="pageProfile"?"#fff":"#0a1e3a";window.scrollTo(0,0);}
 function goHome(){showPage("page1");}
 function eye(id,b){var i=$(id);i.type=i.type==="password"?"text":"password";b.textContent=i.type==="password"?"👁️":"🙈";}
@@ -221,6 +243,21 @@ function pwRulesHtml(p){var r=[["8+ characters",p.length>=8],["CAPITAL letter A-
 return r.map(function(x){return '<span class="'+(x[1]?"ok":"")+'">'+(x[1]?"✅ ":"❌ ")+x[0]+"</span>";}).join("<br>");}
 function showPwRules(){$("pwRules").innerHTML=pwRulesHtml($("signupPassword").value);}
 function showLoginPwRules(){$("loginPwRules").innerHTML=pwRulesHtml($("loginPassword").value);}
+function toolCheckPw(){var p=$("toolPw").value;if(!p){$("toolPwOut").textContent="⏳ Waiting...";return;}
+var score=0;if(p.length>=8)score++;if(p.length>=12)score++;if(/[A-Z]/.test(p))score++;
+if(/[a-z]/.test(p))score++;if(/[0-9]/.test(p))score++;if(/[^A-Za-z0-9]/.test(p))score++;
+var label=score>=6?"🟢 VERY STRONG":score>=5?"🟢 STRONG":score>=3?"🟠 MEDIUM":"🔴 WEAK";
+$("toolPwOut").innerHTML=label+" ("+score+"/6)<br>"+pwRulesHtml(p);}
+function toolGenPw(){var chars="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789@#$!%*?";
+var out="";var a=new Uint32Array(16);crypto.getRandomValues(a);
+for(var i=0;i<16;i++)out+=chars[a[i]%chars.length];
+$("toolGenOut").textContent=out;}
+async function toolHash(){var t=$("toolHashIn").value;
+if(!t){$("toolHashOut").textContent="⚠️ Type text first.";return;}
+var buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));
+$("toolHashOut").textContent=Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,"0");}).join("");}
+async function toolCopy(id){var t=$(id).textContent.trim();
+try{await navigator.clipboard.writeText(t);alert("✅ Copied!");}catch(e){alert(t);}}
 function fillPlatforms(){["platformSelect","connectPlatform"].forEach(function(id){
 $(id).innerHTML='<option value="">🧩 Select Platform</option>'+PLATFORMS.map(function(p){return '<option value="'+p+'">🧩 '+p+"</option>";}).join("");});}
 async function checkAccess(){ACCESS_OK=false;$("accessMsg").textContent="";if(!USER)return;
@@ -688,78 +725,103 @@ async function dns(name,type){try{
 var r=await fetch("https://dns.google/resolve?name="+encodeURIComponent(name)+"&type="+type);
 var j=await r.json();return(j.Answer||[]).map(function(a){return String(a.data||"").replace(/"/g,"");});
 }catch(e){return[];}}
+function withTimeout(p,ms){return Promise.race([p,new Promise(function(res){setTimeout(function(){res("");},ms);})]);}
 async function getText(u){
 var tries=[
 "https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(u),
 "https://api.allorigins.win/raw?url="+encodeURIComponent(u),
 "https://corsproxy.io/?url="+encodeURIComponent(u)];
-for(var i=0;i<tries.length;i++){
-try{var r=await fetch(tries[i]);
-if(r.ok){var t=await r.text();if(t&&t.length>5)return t;}}catch(e){}}
+var results=await Promise.all(tries.map(function(t){
+return withTimeout(fetch(t).then(function(r){return r.ok?r.text():"";}).catch(function(){return "";}),9000);}));
+for(var i=0;i<results.length;i++)if(results[i]&&results[i].length>5)return results[i];
 return "";}
 async function getFirst(urls){
-for(var i=0;i<urls.length;i++){
-var t=await getText(urls[i]);
-if(t)return{text:t,url:urls[i]};}
+var results=await Promise.all(urls.map(async function(u){return{text:await getText(u),url:u};}));
+for(var i=0;i<results.length;i++)if(results[i].text)return results[i];
 return{text:"",url:urls[0]};}
+function serverSays(words){
+if(!LAST||!LAST.checks)return null;
+for(var i=0;i<LAST.checks.length;i++){
+var n=LAST.checks[i][0].toLowerCase();
+for(var j=0;j<words.length;j++)if(n.indexOf(words[j])>-1)return LAST.checks[i][1]==="SECURE";}
+return null;}
 async function extras(domain,host){
 var sub=host===domain?"":host.slice(0,-(domain.length+1));
 var whoLines=(LAST.who||"").split("\n").filter(function(l){return /Registrar|Created|Expires|DNSSEC|Status/.test(l);});
 var extra=[];
 function save(title,text){extra.push(title+"\n"+text.replace(/<br>/g,"\n").replace(/<[^>]+>/g,""));LAST.extra=extra.join("\n\n");}
+function waitBox(id,title){return '<div class="hist" id="'+id+'"><b>'+title+'</b><br>⏳ Checking... <span class="waitSec">0</span>s / 30s</div>';}
 $("extra").innerHTML=
-'<div class="hist" id="exUp"><b>⏱️ UPTIME</b><br>⏳ Checking...</div>'+
-'<div class="hist" id="exEmail"><b>📧 EMAIL SECURITY</b><br>⏳ Checking...</div>'+
+waitBox("exUp","⏱️ UPTIME")+
+waitBox("exEmail","📧 EMAIL SECURITY")+
 '<div class="hist"><b>🌍 DOMAIN</b><br>🌐 Website: '+host+"<br>🏠 Main Domain: "+domain+
 "<br>🔎 Subdomain: "+(sub?sub:"None, this is the main domain")+
 (whoLines.length?"<br>"+whoLines.join("<br>"):"")+"</div>"+
-'<div class="hist" id="exSec"><b>🛡️ SECURITY.TXT</b><br>⏳ Checking...</div>'+
-'<div class="hist" id="exRobots"><b>🤖 ROBOTS.TXT</b><br>⏳ Checking...</div>'+
-'<div class="hist" id="exSitemap"><b>🗺️ SITEMAP.XML</b><br>⏳ Checking...</div>'+
-'<div class="hist" id="exDns"><b>🌐 DNS RECORDS</b><br>⏳ Checking...</div>'+
-'<div class="hist" id="exIp"><b>📍 IP ADDRESS</b><br>⏳ Checking...</div>'+
-'<div class="hist" id="exSub"><b>🔎 SUBDOMAINS</b><br>⏳ Checking...</div><div id="exHist"></div>';
+waitBox("exSec","🛡️ SECURITY.TXT")+
+waitBox("exRobots","🤖 ROBOTS.TXT")+
+waitBox("exSitemap","🗺️ SITEMAP.XML")+
+waitBox("exDns","🌐 DNS RECORDS")+
+waitBox("exIp","📍 IP ADDRESS")+
+waitBox("exSub","🔎 SUBDOMAINS")+'<div id="exHist"></div>';
 save("DOMAIN","Website: "+host+"\nMain Domain: "+domain+"\nSubdomain: "+(sub?sub:"None"));
-var start=Date.now();
-try{await fetch(LAST.url,{mode:"no-cors",cache:"no-store"});var ms=Date.now()-start;
+var secCount=0;
+var timer=setInterval(function(){secCount++;
+document.querySelectorAll(".waitSec").forEach(function(el){el.textContent=Math.min(secCount,30);});
+if(secCount>=30)clearInterval(timer);},1000);
+var hosts=[host,"www."+domain,domain];
+async function doUp(){var start=Date.now();
+try{await withTimeout(fetch(LAST.url,{mode:"no-cors",cache:"no-store"}),9000);
+var ms=Date.now()-start;
 var up=(ms>3000?"UP but SLOW: ":"Website is UP: ")+ms+" ms";
 $("exUp").innerHTML="<b>⏱️ UPTIME</b><br>"+(ms>3000?"🟠 ":"🟢 ")+up;save("UPTIME",up);
-}catch(e){$("exUp").innerHTML="<b>⏱️ UPTIME</b><br>🔴 Website may be DOWN";save("UPTIME","Website may be DOWN");}
+}catch(e){$("exUp").innerHTML="<b>⏱️ UPTIME</b><br>🔴 Website may be DOWN";save("UPTIME","Website may be DOWN");}}
+async function doEmail(){
 var res=await Promise.all([dns(domain,"TXT"),dns("_dmarc."+domain,"TXT"),dns(domain,"MX")]);
-var emailText=
-(res[0].some(function(t){return t.toLowerCase().indexOf("v=spf1")===0;})?"✅ SPF ON":"⚠️ SPF MISSING")+"<br>"+
-(res[1].some(function(t){return t.toLowerCase().indexOf("v=dmarc1")===0;})?"✅ DMARC ON":"⚠️ DMARC MISSING")+"<br>"+
+var t=(res[0].some(function(x){return x.toLowerCase().indexOf("v=spf1")===0;})?"✅ SPF ON":"⚠️ SPF MISSING")+"<br>"+
+(res[1].some(function(x){return x.toLowerCase().indexOf("v=dmarc1")===0;})?"✅ DMARC ON":"⚠️ DMARC MISSING")+"<br>"+
 (res[2].length?"✅ MX found":"⚠️ No MX");
-$("exEmail").innerHTML="<b>📧 EMAIL SECURITY</b><br>"+emailText;save("EMAIL SECURITY",emailText);
-var hosts=[host,"www."+domain,domain];
+$("exEmail").innerHTML="<b>📧 EMAIL SECURITY</b><br>"+t;save("EMAIL SECURITY",t);}
+async function doSec(){
 var sec=await getFirst(hosts.map(function(h){return "https://"+h+"/.well-known/security.txt";}));
 if(/contact\s*:/i.test(sec.text)){
 var contact=(sec.text.match(/contact\s*:\s*(.+)/i)||[])[1]||"";
 var expires=(sec.text.match(/expires\s*:\s*(.+)/i)||[])[1]||"";
 var expired=expires&&new Date(expires)<new Date();
-var secText=(expired?"🟠 Found but EXPIRED":"✅ Found")+"<br>📧 Contact: "+esc(contact.trim())+
+var t=(expired?"🟠 Found but EXPIRED":"✅ Found")+"<br>📧 Contact: "+esc(contact.trim())+
 (expires?"<br>⏳ Expires: "+esc(expires.trim()):"<br>⚠️ No Expires line")+"<br>🔗 "+sec.url;
-$("exSec").innerHTML="<b>🛡️ SECURITY.TXT</b><br>"+secText;save("SECURITY.TXT",secText);
+$("exSec").innerHTML="<b>🛡️ SECURITY.TXT</b><br>"+t;save("SECURITY.TXT",t);
+}else if(serverSays(["security.txt","security txt"])===true){
+var t2="✅ Found<br>🔗 https://www."+domain+"/.well-known/security.txt";
+$("exSec").innerHTML="<b>🛡️ SECURITY.TXT</b><br>"+t2;save("SECURITY.TXT",t2);
 }else{$("exSec").innerHTML="<b>🛡️ SECURITY.TXT</b><br>⚠️ Not found<br>🔧 FIX: Make a file /.well-known/security.txt with Contact and Expires.";
-save("SECURITY.TXT","Not found. FIX: Make a file /.well-known/security.txt with Contact and Expires.");}
+save("SECURITY.TXT","Not found. FIX: Make a file /.well-known/security.txt with Contact and Expires.");}}
+async function doRobots(){
 var rob=await getFirst(hosts.map(function(h){return "https://"+h+"/robots.txt";}));
 if(/user-agent\s*:/i.test(rob.text)){
 var dis=(rob.text.match(/disallow\s*:/gi)||[]).length;
 var sm=(rob.text.match(/sitemap\s*:\s*(.+)/i)||[])[1]||"";
 var secret=/disallow\s*:\s*\/(admin|wp-admin|\.env|backup|config|private)/i.test(rob.text);
-var robText="✅ Found<br>🚫 Disallow rules: "+dis+
+var t="✅ Found<br>🚫 Disallow rules: "+dis+
 (sm?"<br>🗺️ Sitemap line: "+esc(sm.trim()):"<br>⚠️ No Sitemap line")+
 (secret?"<br>🟠 Warning: secret folder names are written here. Hackers can read them.":"")+"<br>🔗 "+rob.url;
-$("exRobots").innerHTML="<b>🤖 ROBOTS.TXT</b><br>"+robText;save("ROBOTS.TXT",robText);
+$("exRobots").innerHTML="<b>🤖 ROBOTS.TXT</b><br>"+t;save("ROBOTS.TXT",t);
+}else if(serverSays(["robots"])===true){
+var t2="✅ Found<br>🔗 https://www."+domain+"/robots.txt";
+$("exRobots").innerHTML="<b>🤖 ROBOTS.TXT</b><br>"+t2;save("ROBOTS.TXT",t2);
 }else{$("exRobots").innerHTML="<b>🤖 ROBOTS.TXT</b><br>⚠️ Not found<br>🔧 FIX: Make a robots.txt file. Do not write secret folder names in it.";
-save("ROBOTS.TXT","Not found. FIX: Make a robots.txt file.");}
+save("ROBOTS.TXT","Not found. FIX: Make a robots.txt file.");}}
+async function doSitemap(){
 var map=await getFirst(hosts.map(function(h){return "https://"+h+"/sitemap.xml";}));
 if(/<urlset|<sitemapindex/i.test(map.text)){
 var links=(map.text.match(/<loc>/gi)||[]).length;
-var mapText="✅ Found<br>🔗 Links inside: "+links+"<br>🔗 "+map.url;
-$("exSitemap").innerHTML="<b>🗺️ SITEMAP.XML</b><br>"+mapText;save("SITEMAP.XML",mapText);
+var t="✅ Found<br>🔗 Links inside: "+links+"<br>🔗 "+map.url;
+$("exSitemap").innerHTML="<b>🗺️ SITEMAP.XML</b><br>"+t;save("SITEMAP.XML",t);
+}else if(serverSays(["sitemap"])===true){
+var t2="✅ Found<br>🔗 https://www."+domain+"/sitemap.xml";
+$("exSitemap").innerHTML="<b>🗺️ SITEMAP.XML</b><br>"+t2;save("SITEMAP.XML",t2);
 }else{$("exSitemap").innerHTML="<b>🗺️ SITEMAP.XML</b><br>⚠️ Not found<br>🔧 FIX: Make a sitemap.xml file with your page links.";
-save("SITEMAP.XML","Not found. FIX: Make a sitemap.xml file.");}
+save("SITEMAP.XML","Not found. FIX: Make a sitemap.xml file.");}}
+async function doDnsIp(){
 var d=await Promise.all([dns(host,"A"),dns(host,"AAAA"),dns(domain,"NS"),dns(domain,"MX"),dns(domain,"TXT")]);
 var dnsText="A: "+(d[0].join(", ")||"Not found")+"<br>AAAA: "+(d[1].join(", ")||"Not found")+
 "<br>NS: "+(d[2].join(", ")||"Not found")+"<br>MX: "+(d[3].join(", ")||"Not found")+
@@ -770,7 +832,8 @@ try{if(d[0].length){var ir=await fetch("https://ipapi.co/"+d[0][0]+"/json/");
 var ij=await ir.json();
 if(ij&&ij.org)ipText+="<br>🏢 Company: "+esc(ij.org);
 if(ij&&ij.country_name)ipText+="<br>🌍 Country: "+esc(ij.country_name);}}catch(e){}
-$("exIp").innerHTML="<b>📍 IP ADDRESS</b><br>"+ipText;save("IP ADDRESS",ipText);
+$("exIp").innerHTML="<b>📍 IP ADDRESS</b><br>"+ipText;save("IP ADDRESS",ipText);}
+async function doSub(){
 var found={};try{
 var common=["www","mail","api","admin","blog","shop","app","dev","test","staging","portal","webmail","ftp","cpanel","autodiscover","m","beta","support","login","dashboard"];
 var checks=await Promise.all(common.map(async function(c){var name=c+"."+domain;
@@ -785,7 +848,9 @@ if(s&&s!==domain&&s.endsWith("."+domain))found[s]=1;});});}catch(e){}
 var list=Object.keys(found).sort();
 $("exSub").innerHTML="<b>🔎 SUBDOMAINS: "+list.length+"</b><br>"+
 (list.length?list.slice(0,30).map(function(s){return"🌐 "+s;}).join("<br>"):"⚠️ No subdomain found.");
-save("SUBDOMAINS: "+list.length,list.slice(0,30).join("\n")||"No subdomain found.");
+save("SUBDOMAINS: "+list.length,list.slice(0,30).join("\n")||"No subdomain found.");}
+await Promise.all([doUp(),doEmail(),doSec(),doRobots(),doSitemap(),doDnsIp(),doSub()]);
+clearInterval(timer);
 var h=await sb.from("reports").select("score,grade,created_at").eq("user_id",USER.id).eq("website",LAST.url).order("created_at",{ascending:false}).limit(6);
 if(h.data&&h.data.length>1)$("exHist").innerHTML='<div class="hist"><b>📊 SCORE HISTORY</b><br>'+
 h.data.map(function(x){return fmtDate(x.created_at)+" — "+x.score+"/100 ("+x.grade+")";}).join("<br>")+"</div>";}
