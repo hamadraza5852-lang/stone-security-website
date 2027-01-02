@@ -71,6 +71,7 @@ textarea{font-size:11px;height:140px;white-space:pre}.field{position:relative}.f
 .barOuter{background:#0f2440;border-radius:10px;height:18px;margin:8px 0 14px;overflow:hidden}.barInner{height:100%;border-radius:10px}
 .waitSec{color:#facc15;font-weight:bold}
 .toolOut{background:#0f2440;border-radius:12px;padding:14px;margin-top:12px;word-break:break-all;line-height:1.7;color:#e5e7eb;text-align:left}
+.toolRow{display:flex;gap:8px}.toolRow button{flex:1}
 </style></head><body>
 <div id="page1">
 <div id="headBar" class="headBar hide"><div class="brand">🛡️ STONE SECURITY</div><div class="avatar" id="avatarBox" onclick="openProfile()">👤</div></div>
@@ -117,6 +118,25 @@ textarea{font-size:11px;height:140px;white-space:pre}.field{position:relative}.f
 <button class="btnBig" onclick="toolHash()">#️⃣ MAKE HASH</button>
 <div id="toolHashOut" class="toolOut">⏳ Waiting...</div>
 <button class="btnBack" onclick="toolCopy('toolHashOut')">📋 COPY HASH</button></div>
+<div class="card"><div style="font-size:48px">🔤</div><h2>🔤 Base64 Encode / Decode</h2>
+<p>Change text into Base64 code, or bring Base64 code back to text.</p>
+<input id="toolB64In" type="text" placeholder="Type text or Base64 here">
+<div class="toolRow"><button class="btnBig" onclick="toolB64(true)">🔒 ENCODE</button>
+<button class="btnBig" onclick="toolB64(false)">🔓 DECODE</button></div>
+<div id="toolB64Out" class="toolOut">⏳ Waiting...</div>
+<button class="btnBack" onclick="toolCopy('toolB64Out')">📋 COPY RESULT</button></div>
+<div class="card"><div style="font-size:48px">🔗</div><h2>🔗 URL Encode / Decode</h2>
+<p>Make a link safe, or read a coded link in normal words.</p>
+<input id="toolUrlIn" type="text" placeholder="Type link or text here">
+<div class="toolRow"><button class="btnBig" onclick="toolUrl(true)">🔒 ENCODE</button>
+<button class="btnBig" onclick="toolUrl(false)">🔓 DECODE</button></div>
+<div id="toolUrlOut" class="toolOut">⏳ Waiting...</div>
+<button class="btnBack" onclick="toolCopy('toolUrlOut')">📋 COPY RESULT</button></div>
+<div class="card"><div style="font-size:48px">🆔</div><h2>🆔 UUID Generator</h2>
+<p>Make a unique ID code. Every ID is different.</p>
+<button class="btnBig" onclick="toolUuid()">🆔 GENERATE UUID</button>
+<div id="toolUuidOut" class="toolOut">⏳ Tap the button</div>
+<button class="btnBack" onclick="toolCopy('toolUuidOut')">📋 COPY UUID</button></div>
 </div>
 <div id="pageSignup" class="hide pageWrap">
 <button class="backTop" onclick="goHome()">←</button>
@@ -256,6 +276,20 @@ async function toolHash(){var t=$("toolHashIn").value;
 if(!t){$("toolHashOut").textContent="⚠️ Type text first.";return;}
 var buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));
 $("toolHashOut").textContent=Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,"0");}).join("");}
+function toolB64(enc){var t=$("toolB64In").value;
+if(!t){$("toolB64Out").textContent="⚠️ Type text first.";return;}
+try{$("toolB64Out").textContent=enc?btoa(unescape(encodeURIComponent(t))):decodeURIComponent(escape(atob(t.trim())));}
+catch(e){$("toolB64Out").textContent="⚠️ This is not correct Base64.";}}
+function toolUrl(enc){var t=$("toolUrlIn").value;
+if(!t){$("toolUrlOut").textContent="⚠️ Type text first.";return;}
+try{$("toolUrlOut").textContent=enc?encodeURIComponent(t):decodeURIComponent(t);}
+catch(e){$("toolUrlOut").textContent="⚠️ This link could not be read.";}}
+function toolUuid(){
+if(crypto.randomUUID){$("toolUuidOut").textContent=crypto.randomUUID();return;}
+var a=new Uint8Array(16);crypto.getRandomValues(a);
+a[6]=(a[6]&15)|64;a[8]=(a[8]&63)|128;
+var h=Array.from(a).map(function(b){return b.toString(16).padStart(2,"0");}).join("");
+$("toolUuidOut").textContent=h.slice(0,8)+"-"+h.slice(8,12)+"-"+h.slice(12,16)+"-"+h.slice(16,20)+"-"+h.slice(20);}
 async function toolCopy(id){var t=$(id).textContent.trim();
 try{await navigator.clipboard.writeText(t);alert("✅ Copied!");}catch(e){alert(t);}}
 function fillPlatforms(){["platformSelect","connectPlatform"].forEach(function(id){
