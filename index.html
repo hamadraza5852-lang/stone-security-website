@@ -787,6 +787,9 @@ function save(title,text){extra.push(title+"\n"+text.replace(/<br>/g,"\n").repla
 function waitBox(id,title){return '<div class="hist" id="'+id+'"><b>'+title+'</b><br>⏳ Checking... <span class="waitSec">0</span>s / 30s</div>';}
 $("extra").innerHTML=
 waitBox("exUp","⏱️ UPTIME")+
+waitBox("exRedirect","🔗 REDIRECT CHAIN")+
+waitBox("exCms","🧩 CMS / TECHNOLOGY")+
+waitBox("exScripts","📜 THIRD-PARTY SCRIPTS")+
 waitBox("exEmail","📧 EMAIL SECURITY")+
 '<div class="hist"><b>🌍 DOMAIN</b><br>🌐 Website: '+host+"<br>🏠 Main Domain: "+domain+
 "<br>🔎 Subdomain: "+(sub?sub:"None, this is the main domain")+
@@ -803,6 +806,60 @@ var timer=setInterval(function(){secCount++;
 document.querySelectorAll(".waitSec").forEach(function(el){el.textContent=Math.min(secCount,30);});
 if(secCount>=30)clearInterval(timer);},1000);
 var hosts=[host,"www."+domain,domain];
+async function reachable(u){
+try{await withTimeout(fetch(u,{mode:"no-cors",cache:"no-store"}),8000);return true;}
+catch(e){return false;}}
+async function doRedirect(){
+var tests=await Promise.all([
+reachable("http://"+domain+"/"),reachable("https://"+domain+"/"),
+reachable("https://www."+domain+"/")]);
+var t="1. http://"+domain+" → "+(tests[0]?"opens":"does not open")+"<br>"+
+"2. https://"+domain+" → "+(tests[1]?"✅ opens":"⚠️ does not open")+"<br>"+
+"3. https://www."+domain+" → "+(tests[2]?"✅ opens":"⚠️ does not open")+"<br>"+
+"🏁 Final address: "+LAST.url+"<br>"+
+(LAST.url.indexOf("https://")===0?"✅ HTTPS is ON":"⚠️ HTTPS is OFF. Fix: install SSL and send http to https.");
+$("exRedirect").innerHTML="<b>🔗 REDIRECT CHAIN</b><br>"+t;save("REDIRECT CHAIN",t);}
+async function doHome(){
+var html=await getText(LAST.url);
+if(!html||html.length<50){
+var t0="⚠️ Homepage could not be read, so this check is not confirmed.";
+$("exCms").innerHTML="<b>🧩 CMS / TECHNOLOGY</b><br>"+t0;save("CMS / TECHNOLOGY",t0);
+$("exScripts").innerHTML="<b>📜 THIRD-PARTY SCRIPTS</b><br>"+t0;save("THIRD-PARTY SCRIPTS",t0);return;}
+var low=html.toLowerCase(),found=[];
+var signs=[["WordPress","wp-content"],["WordPress","wp-includes"],["WooCommerce","woocommerce"],
+["Shopify","cdn.shopify.com"],["Wix","static.wixstatic.com"],["Squarespace","squarespace"],
+["Joomla","/media/jui/"],["Drupal","drupal"],["Magento","magento"],
+["Next.js","__next_data__"],["Next.js","/_next/"],["Nuxt.js","__nuxt__"],
+["React","data-reactroot"],["Vue.js","data-v-"],["Angular","ng-version"],
+["Svelte","svelte"],["Astro","astro-island"],["Laravel","laravel"],
+["jQuery","jquery"],["Bootstrap","bootstrap"],["Tailwind CSS","tailwind"],
+["Google Analytics","googletagmanager"],["Google Analytics","google-analytics"],
+["Cloudflare","cloudflare"],["Elementor","elementor"]];
+signs.forEach(function(s){if(low.indexOf(s[1])>-1&&found.indexOf(s[0])<0)found.push(s[0]);});
+var gen=(html.match(/<meta[^>]+name=["']generator["'][^>]+content=["']([^"']+)["']/i)||[])[1]||"";
+var cmsText=found.length?"✅ Detected: "+found.join(", "):"⚠️ No known CMS detected. It may be custom code.";
+if(gen)cmsText+="<br>🏷️ Generator: "+esc(gen);
+if(found.indexOf("WordPress")>-1)cmsText+="<br>🔧 Keep WordPress, themes and plugins updated.";
+$("exCms").innerHTML="<b>🧩 CMS / TECHNOLOGY</b><br>"+cmsText;save("CMS / TECHNOLOGY",cmsText);
+var srcs=[],re=/<script[^>]+src=["']([^"']+)["']/gi,m;
+while((m=re.exec(html))!==null)srcs.push(m[1]);
+var outside={};
+srcs.forEach(function(s){try{
+var u=new URL(s,LAST.url);
+if(u.hostname&&u.hostname!==host&&u.hostname!=="www."+domain&&u.hostname!==domain)outside[u.hostname]=1;
+}catch(e){}});
+var list=Object.keys(outside).sort();
+var known=[["google","Google"],["facebook","Facebook / Meta"],["cloudflare","Cloudflare"],
+["jsdelivr","jsDelivr CDN"],["cdnjs","cdnjs CDN"],["unpkg","unpkg CDN"],["jquery","jQuery"],
+["hotjar","Hotjar"],["clarity","Microsoft Clarity"],["tawk","Tawk.to Chat"],["intercom","Intercom"]];
+var names=[];list.forEach(function(h){known.forEach(function(k){
+if(h.indexOf(k[0])>-1&&names.indexOf(k[1])<0)names.push(k[1]);});});
+var scText="📜 Total scripts: "+srcs.length+"<br>🌍 Outside companies: "+list.length+
+(names.length?"<br>🏢 Found: "+names.join(", "):"")+
+(list.length?"<br>"+list.slice(0,15).map(function(h){return"• "+h;}).join("<br>"):"<br>✅ No outside script found.")+
+(list.length>10?"<br>🟠 Many outside scripts. Remove the ones you do not use.":
+list.length?"<br>✅ Keep only the scripts you really need.":"");
+$("exScripts").innerHTML="<b>📜 THIRD-PARTY SCRIPTS</b><br>"+scText;save("THIRD-PARTY SCRIPTS",scText);}
 async function doUp(){var start=Date.now();
 try{await withTimeout(fetch(LAST.url,{mode:"no-cors",cache:"no-store"}),9000);
 var ms=Date.now()-start;
@@ -883,16 +940,20 @@ var list=Object.keys(found).sort();
 $("exSub").innerHTML="<b>🔎 SUBDOMAINS: "+list.length+"</b><br>"+
 (list.length?list.slice(0,30).map(function(s){return"🌐 "+s;}).join("<br>"):"⚠️ No subdomain found.");
 save("SUBDOMAINS: "+list.length,list.slice(0,30).join("\n")||"No subdomain found.");}
-await Promise.all([doUp(),doEmail(),doSec(),doRobots(),doSitemap(),doDnsIp(),doSub()]);
+await Promise.all([doUp(),doRedirect(),doHome(),doEmail(),doSec(),doRobots(),doSitemap(),doDnsIp(),doSub()]);
 clearInterval(timer);
 var h=await sb.from("reports").select("score,grade,created_at").eq("user_id",USER.id).eq("website",LAST.url).order("created_at",{ascending:false}).limit(6);
 if(h.data&&h.data.length>1)$("exHist").innerHTML='<div class="hist"><b>📊 SCORE HISTORY</b><br>'+
 h.data.map(function(x){return fmtDate(x.created_at)+" — "+x.score+"/100 ("+x.grade+")";}).join("<br>")+"</div>";}
 async function checkSite(){await checkAccess();
 if(!ACCESS_OK){alert("⛔ Your access is OFF or finished. Contact STONE SECURITY.");return;}
-var t=$("urlInput").value.trim();if(!t){alert("🌐 Enter your website.");return;}
+var raw=$("urlInput").value,t=raw.trim();
+if(!t){alert("🌐 Enter your website.");return;}
+if(/\s/.test(t)||/['";<>\\]/.test(t)){alert("⚠️ Invalid website address.");return;}
 if(!/^https?:\/\//i.test(t))t="https://"+t;
 var u;try{u=new URL(t);}catch(e){alert("⚠️ Invalid website address.");return;}
+if(!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(u.hostname)||u.hostname.indexOf("..")>-1){
+alert("⚠️ Invalid website address.");return;}
 var platform=$("platformSelect").value;if(!platform){alert("🧩 Select Platform");return;}
 var host=u.hostname.toLowerCase(),det="";
 if(host.endsWith(".netlify.app"))det="Netlify";
