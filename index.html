@@ -1374,4 +1374,30 @@ var oldAlert=window.alert;
 window.alert=function(m){oldAlert(fixText(String(m)));};
 })();
   </script>
+  <script>
+(function(){
+var map=[
+["Team member ko pehle isi website par apne email se ","The team member must first "],
+[" karna hoga. Phir tum Admin se us ko access ON karoge."," on this website with their own email. Then you turn ON their access from Admin."],
+["Team member ka naam","Team member name"],
+["Us ka email","Their email"],
+["Abhi koi team member nahi.","No team members yet."]
+];
+function fixText(t){if(!t)return t;map.forEach(function(p){t=t.split(p[0]).join(p[1]);});return t;}
+function fixAll(root){
+var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);var n;
+while(n=w.nextNode()){var f=fixText(n.nodeValue);if(f!==n.nodeValue)n.nodeValue=f;}
+root.querySelectorAll("[placeholder]").forEach(function(e){
+e.setAttribute("placeholder",fixText(e.getAttribute("placeholder")));});}
+fixAll(document.body);
+new MutationObserver(function(){fixAll(document.body);})
+.observe(document.body,{childList:true,subtree:true,characterData:true});
+window.sxInvite=function(i){
+var list=[];try{list=JSON.parse(localStorage.getItem("stone_team")||"[]");}catch(e){}
+var m=list[i];if(!m)return;
+var msg="Hello "+m.name+", you have been added to the STONE SECURITY team. Please sign up on this website with your email "+m.email+": https://stone-security-website.vercel.app/";
+if(navigator.clipboard)navigator.clipboard.writeText(msg);
+alert("Invite message copied. Paste it in WhatsApp and send it.");};
+})();
+  </script>
 </body></html>
