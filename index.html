@@ -57,6 +57,7 @@ textarea{font-size:11px;height:140px;white-space:pre}.field{position:relative}.f
 .accBtns{display:flex;gap:8px;margin-top:10px}.accBtns button{flex:1;border:0;border-radius:10px;padding:11px 4px;font-weight:bold;font-size:13px}
 .onBtn{background:#22c55e;color:#fff}.offBtn{background:#ef4444;color:#fff}
 .delBtn{width:100%;border:0;border-radius:10px;padding:11px;margin-top:10px;font-weight:bold;font-size:14px;background:#ef4444;color:#fff}
+.dlRow{display:flex;gap:8px;margin-top:10px}.dlRow button{flex:1;border:0;border-radius:10px;padding:11px 4px;font-weight:bold;font-size:13px;background:#0ea5e9;color:#fff}
 .resolveBtn{width:100%;border:0;border-radius:10px;padding:11px;margin:8px 0 4px;font-weight:bold;font-size:14px;background:#22c55e;color:#fff}
 .reopenBtn{width:100%;border:0;border-radius:10px;padding:11px;margin:8px 0 4px;font-weight:bold;font-size:14px;background:#facc15;color:#0a1e3a}
 .noteBtn{width:100%;border:0;border-radius:10px;padding:11px;margin:8px 0 14px;font-weight:bold;font-size:14px;background:#0ea5e9;color:#fff}
@@ -69,7 +70,6 @@ textarea{font-size:11px;height:140px;white-space:pre}.field{position:relative}.f
 .trend{display:flex;align-items:flex-end;gap:6px;height:130px;margin-top:14px}
 .trendCol{flex:1;text-align:center;font-size:11px;color:#cbd5e1}.trendBar{border-radius:6px 6px 0 0;margin:4px auto 0;width:82%}
 .barOuter{background:#0f2440;border-radius:10px;height:18px;margin:8px 0 14px;overflow:hidden}.barInner{height:100%;border-radius:10px}
-.waitSec{color:#facc15;font-weight:bold}
 .toolOut{background:#0f2440;border-radius:12px;padding:14px;margin-top:12px;word-break:break-all;line-height:1.7;color:#e5e7eb;text-align:left}
 .toolRow{display:flex;gap:8px}.toolRow button{flex:1}
 </style></head><body>
@@ -185,6 +185,10 @@ textarea{font-size:11px;height:140px;white-space:pre}.field{position:relative}.f
 <div id="pageReports" class="hide pageWrap">
 <button class="backTop" onclick="goHome()">←</button>
 <div class="top"><h1 style="font-size:22px">🛡️ STONE SECURITY</h1><p>📋 My Reports</p></div>
+<div style="padding:0 15px">
+<p class="label">🔎 SEARCH REPORT</p>
+<div class="field"><span class="icon">🔎</span><input id="reportSearch" placeholder="Search website, example.com" autocapitalize="off" oninput="renderReports()"></div>
+</div>
 <p id="reportsMsg" class="msg"></p><div id="reportsList"></div>
 </div>
 <div id="pageSoc" class="hide pageWrap">
@@ -233,6 +237,8 @@ textarea{font-size:11px;height:140px;white-space:pre}.field{position:relative}.f
 <button class="btnBig" onclick="openPDF()">📄 OPEN PDF REPORT</button>
 <button class="btnBack" onclick="sharePDF()">📤 SHARE PDF</button>
 <button class="btnBack" onclick="savePDF()">⬇️ DOWNLOAD PDF</button>
+<button class="btnBack" onclick="downloadJSON()">⬇️ DOWNLOAD JSON REPORT</button>
+<button class="btnBack" onclick="downloadCSV()">⬇️ DOWNLOAD CSV REPORT</button>
 </div></div></div>
 <div id="pagePdf" class="hide pageWrap">
 <button class="backTop" onclick="document.getElementById('pdfBackBtn').click()">←</button>
@@ -413,14 +419,49 @@ document.body.appendChild(a);a.click();a.remove();
 $("pluginMsg").textContent="✅ Plugin downloaded. Now upload it in WordPress: Plugins > Add New > Upload Plugin.";
 alert("✅ Plugin downloaded!\nNow WordPress > Plugins > Add New > Upload Plugin, select stone-security.zip, Install, then Activate.");
 }catch(e){alert("⚠️ "+e.message);}}
+function fileName(site,ext){var h=String(site||"website").replace(/^https?:\/\//,"").replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"");
+return "STONE-SECURITY-"+(h||"website")+"-Report."+ext;}
+function saveFile(blob,name){var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+a.download=name;document.body.appendChild(a);a.click();a.remove();}
+function reportData(x){
+if(x)return{company:"STONE SECURITY",website:x.website,grade:x.grade,score:x.score,
+secure:x.secure_count,risk:x.risk_count,date:x.created_at,
+checks:(x.checks||[]).map(function(c){return{check:c[0],status:c[1],
+fix:c[1]==="RISK"?fixFor(c[0]):""};})};
+return{company:"STONE SECURITY",website:LAST.url,platform:LAST.platform,grade:LAST.grade,
+score:LAST.secure,secure:LAST.secure,risk:LAST.risk,date:new Date().toISOString(),
+whois:LAST.who,extraChecks:LAST.extra||"",
+checks:LAST.checks.map(function(c){return{check:c[0],status:c[1],
+fix:c[1]==="RISK"?fixFor(c[0]):""};})};}
+function downloadJSON(i){var x=(typeof i==="number")?REPORT_ROWS[i]:null;
+if(!x&&!LAST){alert("🔍 Run a check first.");return;}
+var d=reportData(x);
+saveFile(new Blob([JSON.stringify(d,null,2)],{type:"application/json"}),fileName(d.website,"json"));}
+function csvCell(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"';}
+function downloadCSV(i){var x=(typeof i==="number")?REPORT_ROWS[i]:null;
+if(!x&&!LAST){alert("🔍 Run a check first.");return;}
+var d=reportData(x);
+var lines=[["STONE SECURITY Report"],["Website",d.website],["Grade",d.grade],
+["Score",d.score],["Secure",d.secure],["Risk",d.risk],["Date",d.date],[],
+["Check","Status","Fix"]];
+d.checks.forEach(function(c){lines.push([c.check,c.status,c.fix]);});
+var csv=lines.map(function(r){return r.map(csvCell).join(",");}).join("\r\n");
+saveFile(new Blob(["\ufeff"+csv],{type:"text/csv"}),fileName(d.website,"csv"));}
 async function openReports(){showPage("pageReports");$("reportsMsg").textContent="⏳ Loading...";
 var r=await sb.from("reports").select("*").eq("user_id",USER.id).order("created_at",{ascending:false}).limit(50);
 if(r.error){$("reportsMsg").textContent="⚠️ "+r.error.message;return;}
-REPORT_ROWS=r.data;$("reportsMsg").textContent="";
-$("reportsList").innerHTML=r.data.length?r.data.map(function(x,i){
+REPORT_ROWS=r.data;$("reportsMsg").textContent="";renderReports();}
+function renderReports(){
+var q=($("reportSearch").value||"").trim().toLowerCase();
+var list=REPORT_ROWS.map(function(x,i){return{x:x,i:i};}).filter(function(o){
+return !q||String(o.x.website).toLowerCase().indexOf(q)>-1;});
+$("reportsList").innerHTML=list.length?list.map(function(o){var x=o.x,i=o.i;
 return '<div class="savedItem"><b>🌐 '+x.website+"</b><br>🏆 Grade: "+x.grade+" | 📊 Score: "+x.score+"/100<br>✅ Secure: "+x.secure_count+" | ⚠️ Risk: "+x.risk_count+"<br>📅 "+new Date(x.created_at).toLocaleString()+
+'<div class="dlRow"><button onclick="downloadJSON('+i+')">⬇️ JSON</button>'+
+'<button onclick="downloadCSV('+i+')">⬇️ CSV</button></div>'+
 '<button class="delBtn" onclick="deleteReport('+i+')">🗑️ DELETE REPORT</button></div>';}).join("")
-:'<p class="small">📭 No saved reports yet.</p>';}
+:(q?'<p class="small">🔎 No report found for "'+esc(q)+'".</p>'
+:'<p class="small">📭 No saved reports yet.</p>');}
 async function deleteReport(i){var x=REPORT_ROWS[i];
 if(!confirm("🗑️ Delete this report?\n🌐 "+x.website))return;
 var r=await sb.from("reports").delete().eq("id",x.id).eq("user_id",USER.id);
@@ -665,9 +706,7 @@ try{await navigator.share({files:[file],title:"STONE SECURITY Monthly SOC Report
 catch(e){if(e.name==="AbortError")return;}}saveMonthly();}
 function saveMonthly(){var blob=makeMonthlyPDF();
 if(!blob){alert("🖥️ Open the SOC Dashboard first.");return;}
-var a=document.createElement("a");a.href=URL.createObjectURL(blob);
-a.download="STONE-SECURITY-Monthly-SOC-Report.pdf";
-document.body.appendChild(a);a.click();a.remove();}
+saveFile(blob,"STONE-SECURITY-Monthly-SOC-Report.pdf");}
 async function openAdmin(){if(!isAdmin())return;
 showPage("pageAdmin");$("adminMsg").textContent="⏳ Loading...";await checkAccess();
 var r=await sb.from("user_access").select("*").order("created_at",{ascending:false});
@@ -764,11 +803,18 @@ async function getText(u){
 var tries=[
 "https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(u),
 "https://api.allorigins.win/raw?url="+encodeURIComponent(u),
-"https://corsproxy.io/?url="+encodeURIComponent(u)];
+"https://corsproxy.io/?url="+encodeURIComponent(u),
+"https://api.cors.lol/?url="+encodeURIComponent(u),
+"https://proxy.cors.sh/"+u,
+"https://thingproxy.freeboard.io/fetch/"+u];
 var results=await Promise.all(tries.map(function(t){
-return withTimeout(fetch(t).then(function(r){return r.ok?r.text():"";}).catch(function(){return "";}),9000);}));
-for(var i=0;i<results.length;i++)if(results[i]&&results[i].length>5)return results[i];
-return "";}
+return withTimeout(fetch(t).then(function(r){return r.ok?r.text():"";}).catch(function(){return "";}),12000);}));
+var best="";
+for(var i=0;i<results.length;i++)if(results[i]&&results[i].length>best.length)best=results[i];
+if(best&&best.length>50)return best;
+try{var r=await withTimeout(fetch("https://api.allorigins.win/get?url="+encodeURIComponent(u)),12000);
+if(r&&r.ok){var j=await r.json();if(j&&j.contents)return j.contents;}}catch(e){}
+return best;}
 async function getFirst(urls){
 var results=await Promise.all(urls.map(async function(u){return{text:await getText(u),url:u};}));
 for(var i=0;i<results.length;i++)if(results[i].text)return results[i];
@@ -784,7 +830,7 @@ var sub=host===domain?"":host.slice(0,-(domain.length+1));
 var whoLines=(LAST.who||"").split("\n").filter(function(l){return /Registrar|Created|Expires|DNSSEC|Status/.test(l);});
 var extra=[];
 function save(title,text){extra.push(title+"\n"+text.replace(/<br>/g,"\n").replace(/<[^>]+>/g,""));LAST.extra=extra.join("\n\n");}
-function waitBox(id,title){return '<div class="hist" id="'+id+'"><b>'+title+'</b><br>⏳ Checking... <span class="waitSec">0</span>s / 30s</div>';}
+function waitBox(id,title){return '<div class="hist" id="'+id+'"><b>'+title+'</b><br>⏳ Checking...</div>';}
 $("extra").innerHTML=
 waitBox("exUp","⏱️ UPTIME")+
 waitBox("exRedirect","🔗 REDIRECT CHAIN")+
@@ -801,10 +847,6 @@ waitBox("exDns","🌐 DNS RECORDS")+
 waitBox("exIp","📍 IP ADDRESS")+
 waitBox("exSub","🔎 SUBDOMAINS")+'<div id="exHist"></div>';
 save("DOMAIN","Website: "+host+"\nMain Domain: "+domain+"\nSubdomain: "+(sub?sub:"None"));
-var secCount=0;
-var timer=setInterval(function(){secCount++;
-document.querySelectorAll(".waitSec").forEach(function(el){el.textContent=Math.min(secCount,30);});
-if(secCount>=30)clearInterval(timer);},1000);
 var hosts=[host,"www."+domain,domain];
 async function reachable(u){
 try{await withTimeout(fetch(u,{mode:"no-cors",cache:"no-store"}),8000);return true;}
@@ -820,7 +862,8 @@ var t="1. http://"+domain+" → "+(tests[0]?"opens":"does not open")+"<br>"+
 (LAST.url.indexOf("https://")===0?"✅ HTTPS is ON":"⚠️ HTTPS is OFF. Fix: install SSL and send http to https.");
 $("exRedirect").innerHTML="<b>🔗 REDIRECT CHAIN</b><br>"+t;save("REDIRECT CHAIN",t);}
 async function doHome(){
-var html=await getText(LAST.url);
+var got=await getFirst([LAST.url,"https://www."+domain+"/","https://"+domain+"/"]);
+var html=got.text;
 if(!html||html.length<50){
 var t0="⚠️ Homepage could not be read, so this check is not confirmed.";
 $("exCms").innerHTML="<b>🧩 CMS / TECHNOLOGY</b><br>"+t0;save("CMS / TECHNOLOGY",t0);
@@ -941,7 +984,6 @@ $("exSub").innerHTML="<b>🔎 SUBDOMAINS: "+list.length+"</b><br>"+
 (list.length?list.slice(0,30).map(function(s){return"🌐 "+s;}).join("<br>"):"⚠️ No subdomain found.");
 save("SUBDOMAINS: "+list.length,list.slice(0,30).join("\n")||"No subdomain found.");}
 await Promise.all([doUp(),doRedirect(),doHome(),doEmail(),doSec(),doRobots(),doSitemap(),doDnsIp(),doSub()]);
-clearInterval(timer);
 var h=await sb.from("reports").select("score,grade,created_at").eq("user_id",USER.id).eq("website",LAST.url).order("created_at",{ascending:false}).limit(6);
 if(h.data&&h.data.length>1)$("exHist").innerHTML='<div class="hist"><b>📊 SCORE HISTORY</b><br>'+
 h.data.map(function(x){return fmtDate(x.created_at)+" — "+x.score+"/100 ("+x.grade+")";}).join("<br>")+"</div>";}
@@ -1069,8 +1111,7 @@ if(navigator.canShare&&navigator.canShare({files:[file]})){
 try{await navigator.share({files:[file],title:"STONE SECURITY Report"});return;}
 catch(e){if(e.name==="AbortError")return;}}savePDF();}
 function savePDF(){if(!LAST){alert("🔍 Run a check first.");return;}
-var a=document.createElement("a");a.href=URL.createObjectURL(makePDF());
-a.download="STONE-SECURITY-Report.pdf";document.body.appendChild(a);a.click();a.remove();}
+saveFile(makePDF(),"STONE-SECURITY-Report.pdf");}
 fillPlatforms();showPwRules();showLoginPwRules();refreshHome();
 sb.auth.getSession().then(function(r){
 USER=r.data.session?r.data.session.user:null;refreshHome();goHome();});
